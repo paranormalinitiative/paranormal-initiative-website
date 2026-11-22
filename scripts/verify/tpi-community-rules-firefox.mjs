@@ -47,7 +47,7 @@ try {
   await driver.get(`${base}/member-dashboard.html#community-rules`);
   await wait(800);
   const settingsState = await driver.executeScript("var panel=document.querySelector('[data-settings-panel=community-rules]'); return {visible:Boolean(panel&&!panel.hidden),heading:panel?.querySelector('h2')?.textContent.trim(),rules:Array.from(panel?.querySelectorAll('.community-rule h3')||[]).filter(function(heading){return /^Rule \\d+/.test(heading.textContent.trim());}).length,shortHref:panel?.querySelector('a[href=\"community-rules.html\"]')?.getAttribute('href')};");
-  check("Settings opens the full Community Code of Conduct", settingsState.visible && settingsState.heading === "Community Rules & Code of Conduct" && settingsState.rules === 19 && settingsState.shortHref === "community-rules.html", JSON.stringify(settingsState));
+  check("Settings opens the full Community Code of Conduct", settingsState.visible && settingsState.heading === "Community Rules & Code of Conduct" && settingsState.rules === 20 && settingsState.shortHref === "community-rules.html", JSON.stringify(settingsState));
 } catch (error) {
   check("Firefox Community Rules acceptance completed", false, error instanceof Error ? error.message : String(error));
 } finally {
