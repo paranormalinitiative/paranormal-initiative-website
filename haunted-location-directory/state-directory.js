@@ -60,7 +60,7 @@
 
   const render = items => {
     document.getElementById('entries').innerHTML = items.map(entry => {
-      const [name, city, type, history, claims, zones, address, access] = entry;
+      const [name, city, type, history, claims, zones, address, access, officialSource] = entry;
       return `<details class="tpi-entry">
         <summary>
           <div class="tpi-entry-title"><h3>${esc(name)}</h3><div class="tpi-tags"><span class="tpi-tag">${esc(type)}</span><span class="tpi-tag claim">Reported claims</span><span class="tpi-tag">Historic</span></div></div>
@@ -73,7 +73,7 @@
             <div class="tpi-box"><h4>Historical Context</h4><p>${esc(history)}</p></div>
             <div class="tpi-box"><h4>Activity Reported</h4><ul>${claims.split(';').map(item => `<li>${esc(item)}</li>`).join('')}</ul></div>
             <div class="tpi-box"><h4>Structure / Research Zones</h4><ul>${zones.split(';').map(item => `<li>${esc(item)}</li>`).join('')}</ul></div>
-            <div class="tpi-box"><h4>Location Data</h4><p><strong>Public reference:</strong> ${esc(address)}</p><p><strong>Access:</strong> ${esc(access)}</p><p><strong>Coordinates:</strong> Verify with the official site or public map before field planning.</p><p><strong>State source:</strong> <a href="${esc(state.source)}" target="_blank" rel="noopener noreferrer">${esc(state.sourceLabel)}</a></p></div>
+            <div class="tpi-box"><h4>Location Data</h4><p><strong>Public reference:</strong> ${esc(address)}</p><p><strong>Access:</strong> ${esc(access)}</p>${officialSource ? `<p><strong>Official location source:</strong> <a href="${esc(officialSource)}" target="_blank" rel="noopener noreferrer">${esc(officialSource)}</a></p>` : ''}<p><strong>Coordinates:</strong> Verify with the official site or public map before field planning.</p><p><strong>State source:</strong> <a href="${esc(state.source)}" target="_blank" rel="noopener noreferrer">${esc(state.sourceLabel)}</a></p></div>
             <div class="tpi-box"><h4>Classification</h4><p>${esc(type)}</p><p>Visitors and investigators may assess the reported activity for themselves while following the location’s access, safety, and permission requirements.</p></div>
             <div class="tpi-box"><h4>Research Status</h4><p><strong>Starter research lead — under review.</strong></p><p>Confirm the exact site identity, source trail, public access, safety conditions, and operator permission before field planning.</p></div>
           </div>

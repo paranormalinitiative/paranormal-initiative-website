@@ -766,3 +766,13 @@ present. Production release and live HTTP/image smoke checks remain pending.
 - Official reference: [The Doss House history](https://www.thedosshouse-pa.com/about-the-doss-house).
 
 This permission is specific to the supplied photograph and this TPI directory use. It is not a general reuse license for other photographs or materials from the official site.
+
+### Pennsylvania official-site additions — Cambria County Old Stone Jail and Cresson Sanatorium & Prison
+
+- `old-stone-jail-ebensburg.png` — exact exterior photograph from the Cambria County Old Stone Jail official gallery. Source: <https://old-stone-jail.com/videos/gallery/pa%20wander%20Old%20Stone%20Jail%20Part%201%20Sept%202024.png>; reuse terms were not stated on the retrieved page and require rights review.
+- `old-stone-jail-ebensburg-case-file.png` — TPI archival case-file treatment derived from the exact official-gallery photograph. It is presentation artwork, not a documentary photograph.
+- `cresson-sanatorium-prison.jpg` — exact aerial photograph from the Cresson Sanatorium & Prison official site. Source: <https://www.cressonsanatorium.com/>; reuse terms were not stated on the retrieved page and require rights review.
+- `cresson-sanatorium-prison-case-file.png` — TPI archival case-file treatment derived from the exact official-site photograph. It is presentation artwork, not a documentary photograph.
+- Official references: [Old Stone Jail](https://old-stone-jail.com/), [Cresson history](https://www.cressonsanatorium.com/cresson-history), [Cresson FAQ](https://www.cressonsanatorium.com/faq), and [Cresson paranormal investigations](https://www.cressonsanatorium.com/paranormal).
+
+These local copies keep the directory independent of remote image delivery; they do not transfer ownership or create a reuse license for the original photographs.

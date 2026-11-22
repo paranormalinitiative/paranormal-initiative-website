@@ -22,6 +22,7 @@ vm.runInContext(imageSourceSource, context);
 vm.runInContext(fs.readFileSync(path.join(directory, 'state-directory-addition-sources.js'), 'utf8'), context);
 vm.runInContext(fs.readFileSync(path.join(directory, 'state-directory-additions.js'), 'utf8'), context);
 vm.runInContext(fs.readFileSync(path.join(directory, 'pennsylvania-doss-house.js'), 'utf8'), context);
+vm.runInContext(fs.readFileSync(path.join(directory, 'pennsylvania-site-additions.js'), 'utf8'), context);
 
 const allStates = [
   ['alabama', 'Alabama'], ['alaska', 'Alaska'], ['arizona', 'Arizona'], ['arkansas', 'Arkansas'],
@@ -67,7 +68,7 @@ for (const [slug, name] of allStates) {
     const state = dataBySlug.get(slug);
     if (state.entries.length < 12) failures.push(`${name}: fewer than 12 completed directory entries (${state.entries.length})`);
     for (const entry of state.entries) {
-      if (entry.length !== 8 || entry.some(value => !String(value).trim())) {
+      if (entry.length < 8 || entry.some(value => !String(value).trim())) {
         failures.push(`${name}: incomplete entry ${entry[0] || '(unnamed)'}`);
       }
       const image = imageSources[`${name}::${entry[0]}`] || imageSources[entry[0]];
@@ -123,6 +124,9 @@ if (!rendererSource.includes('tpi-case-state-label') || !rendererSource.includes
 }
 if (!rendererSource.includes('tpi-case-image-trigger')) {
   failures.push('case-file renderer does not provide a full-image viewer trigger');
+}
+if (!rendererSource.includes('Official location source')) {
+  failures.push('case-file renderer does not display an optional official location source');
 }
 const caseFileCss = fs.readFileSync(path.join(directory, 'state-directory.css'), 'utf8');
 if (!caseFileCss.includes('object-fit:contain') || !caseFileCss.includes('tpi-image-lightbox')) {

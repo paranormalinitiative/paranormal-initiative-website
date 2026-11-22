@@ -589,6 +589,18 @@ window.TPI_CASE_FILE_SOURCES = Object.assign(window.TPI_CASE_FILE_SOURCES || {},
     "source": "https://commons.wikimedia.org/wiki/File:US-PA(1891)_p742_PITTSBURGH,_CITY_HALL.jpg",
     "credit": "This file is from the Mechanical Curator collection, a set of over 1 million images scanned from out-of-copyright books and released to Flickr Commons by the British Library in London, England. View image on Flickr View all images from book View catalogue entry for book. — Public domain"
   },
+  "Pennsylvania::Cambria County Old Stone Jail": {
+    "image": "case-file-photos/old-stone-jail-ebensburg.png",
+    "caseFileImage": "case-file-photos/old-stone-jail-ebensburg-case-file.png",
+    "source": "https://old-stone-jail.com/videos/gallery/pa%20wander%20Old%20Stone%20Jail%20Part%201%20Sept%202024.png",
+    "credit": "Cambria County Old Stone Jail official gallery photograph; reuse terms not stated — rights review required"
+  },
+  "Pennsylvania::Cresson Sanatorium & Prison": {
+    "image": "case-file-photos/cresson-sanatorium-prison.jpg",
+    "caseFileImage": "case-file-photos/cresson-sanatorium-prison-case-file.png",
+    "source": "https://static.wixstatic.com/media/299f91_239edc3ea77148dfa111ee3b5baa5991f000.jpg/v1/fill/w_980%2Ch_551%2Cal_c%2Cq_85%2Cusm_0.66_1.00_0.01%2Cenc_auto/299f91_239edc3ea77148dfa111ee3b5baa5991f000.jpg",
+    "credit": "Cresson Sanatorium & Prison official site aerial photograph; reuse terms not stated — rights review required"
+  },
   "Rhode Island::The Breakers": {
     "image": "case-file-photos/rhode-island-newport-the-breakers.jpg",
     "source": "https://commons.wikimedia.org/wiki/File:The_Breakers_Newport.jpg",
