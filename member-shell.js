@@ -619,7 +619,7 @@
         element.classList.remove("is-nav-disabled");
         element.removeAttribute("aria-disabled");
         element.removeAttribute("title");
-        if (!element.getAttribute("href")) element.setAttribute("href", "/studio/");
+        if (!element.getAttribute("href")) element.setAttribute("href", "/studio/?entry=creator-studio");
         return;
       }
       element.hidden = true;
@@ -707,7 +707,7 @@
           '<span class="mobile-nav-icon">&#9654;</span>Videos</a>' +
         '<a class="mobile-nav-link" href="#messenger" data-nav="chat" data-messenger-trigger aria-controls="member-floating-chat" aria-expanded="false">' +
           '<span class="mobile-nav-icon">&#9993;</span>Chat</a>' +
-        '<a class="mobile-nav-link" href="/studio/" data-nav="studio" data-studio-only hidden aria-label="TPI Creator Studio">' +
+        '<a class="mobile-nav-link" href="/studio/?entry=creator-studio" data-nav="studio" data-studio-only hidden aria-label="TPI Creator Studio">' +
           '<span class="mobile-nav-icon">&#9654;</span>TPI Creator Studio</a>' +
         '<a class="mobile-nav-link" href="paper-editor.html" data-nav="paper-editor" data-nova-editor-only hidden aria-label="Nova Editorial Workspace">' +
           '<span class="mobile-nav-icon">&#9998;</span>Nova Editorial Workspace</a>' +

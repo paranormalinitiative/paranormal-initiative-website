@@ -4,13 +4,13 @@
   "description": "Release baseline for the StudioFlow Nova Edit entrypoint plus the verified destination and recording-library protection repair. The source build keeps StudioFlow's production workflow intact, isolates the local RTMP companion from the authoritative Worker, and makes the selected library folder the explicit recording destination.",
   "source": {
     "repository": "/Users/toddknipple/Documents/StudioFlow/web",
-    "approvedCommit": "882237ae1944f09a4f529ef94905917910c52eff",
-    "previousApprovedCommit": "2c7c651f34839b0115596d632f1009214e4cd63d"
+    "approvedCommit": "3e4834224841ce6df2097b2783bbc4d6d3d7c35e",
+    "previousApprovedCommit": "882237ae1944f09a4f529ef94905917910c52eff"
   },
   "expectedAssets": {
     "javaScript": {
-      "name": "index-hm0AhGrG.js",
-      "sha256": "44daee0c738a86bc604658ac14eb323064f3c6c04e551b22e265c82b19d115ce"
+      "name": "index-lr-OMcTw.js",
+      "sha256": "75710f7e50fae1e08748f05505987e261b16e4b871942939ff183d33f30db2a3"
     },
     "css": {
       "name": "index-V2mQ_DP8.css",
