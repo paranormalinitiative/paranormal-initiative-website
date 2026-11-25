@@ -1,0 +1,21 @@
+#!/usr/bin/env node
+import { readFileSync } from 'node:fs';
+const read = file => readFileSync(file, 'utf8');
+const api = read('functions/api/[[path]].js');
+const home = read('member-home.html');
+const sidebar = read('member-sidebar.html');
+const shell = read('member-shell.js');
+const page = read('shared-files.html');
+const client = read('shared-files.js');
+const checks = [];
+const check = (name, pass) => { checks.push({ name, pass: Boolean(pass) }); console.log(`${pass ? 'PASS' : 'FAIL'} ${name}`); };
+check('Shared Files endpoint is member-protected', api.includes('path === "/community/shared-files"') && api.includes('requireMember(request, env, user => handleListSharedCommunityFiles'));
+check('Shared Files reads only visible community attachments', api.includes("a.media_type = 'file'") && api.includes("a.media_key LIKE 'community/%'") && api.includes("p.status = 'visible'") && api.includes("cm.status = 'visible'") );
+check('Shared Files includes uploader identity and source post metadata', api.includes('c.username AS uploaderUsername') && api.includes('c.display_name AS uploaderName') && api.includes('p.title AS postTitle') && api.includes("'comment' AS sourceType"));
+check('Shared Files supports kind and date ordering', api.includes('sharedFileKindClause') && api.includes('url.searchParams.get("sort") === "oldest" ? "ASC" : "DESC"') && page.includes('data-shared-files-kind') && page.includes('data-shared-files-sort'));
+check('Shared Files has a separate member page and download links', page.includes('<h2>Shared Files</h2>') && client.includes('Open / Download') && client.includes('/api/community/shared-files?'));
+check('Member navigation exposes Shared Files', home.includes('href="shared-files.html"') && sidebar.includes('data-nav="shared-files"') && shell.includes('"shared-files"'));
+check('Private My Files remains owner-scoped', read('lib/member-library.js').includes('WHERE owner_id=? AND kind=?') && read('member-files.html').includes('My Files'));
+const failed = checks.filter(item => !item.pass);
+console.log(JSON.stringify({ status: failed.length ? 'FAIL' : 'PASS', passed: checks.length - failed.length, total: checks.length, failed }, null, 2));
+if (failed.length) process.exit(1);

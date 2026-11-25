@@ -80,6 +80,7 @@
     "member-photos",
     "member-videos",
     "member-files",
+    "shared-files",
     "member-notifications",
     "friends",
     "bug-report",

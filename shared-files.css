@@ -1,0 +1,11 @@
+.shared-files-controls { display:flex; flex-wrap:wrap; gap:12px; align-items:end; margin:20px 0; padding:14px; background:var(--bg-secondary); border:1px solid var(--border-default); border-radius:16px; }
+.shared-files-controls label { display:grid; gap:6px; color:var(--text-secondary); font-size:12px; font-weight:700; }
+.shared-files-controls select { min-width:180px; padding:9px 12px; color:var(--text-primary); background:var(--bg-card); border:1px solid var(--border-default); border-radius:9px; font:inherit; }
+.shared-file-card { display:grid; gap:8px; }
+.shared-file-card h3 { margin:0; }
+.shared-file-kind { color:var(--text-accent); font-size:11px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; }
+.shared-file-meta { display:grid; gap:4px; color:var(--text-secondary); font-size:12px; line-height:1.5; }
+.shared-file-meta a { color:var(--accent); }
+.shared-file-source { padding-top:8px; border-top:1px solid var(--border-default); color:var(--text-tertiary); font-size:11px; }
+.shared-file-source a { color:var(--accent); }
+@media(max-width:600px) { .shared-files-controls { align-items:stretch; flex-direction:column; } .shared-files-controls select { width:100%; } }

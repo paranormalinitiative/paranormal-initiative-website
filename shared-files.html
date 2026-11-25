@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Shared Files | The Paranormal Initiative</title>
+<link rel="stylesheet" href="style.css?v=92">
+<link rel="stylesheet" href="member-shell.css?v=65">
+<link rel="stylesheet" href="member-library.css?v=1">
+<link rel="stylesheet" href="shared-files.css?v=1">
+</head>
+<body class="workspace-page">
+<div id="site-header"></div>
+<div data-member-content hidden>
+<div class="member-main-inner">
+<section class="member-library shared-files-page" data-shared-files>
+<header class="library-heading member-page-header">
+  <div><p class="portal-kicker">Community repository</p><h2>Shared Files</h2><p>Office documents and other files attached to visible community posts, organized by kind and date.</p></div>
+  <a href="/member-home">Back to Feed</a>
+</header>
+<nav class="library-navigation" aria-label="File libraries">
+  <a href="member-files.html">My Files</a>
+  <a href="shared-files.html" aria-current="page">Shared Files</a>
+</nav>
+<div class="shared-files-controls" aria-label="Shared file filters">
+  <label>Kind<select data-shared-files-kind>
+    <option value="">All kinds</option><option value="pdf">PDF</option><option value="document">Documents</option><option value="spreadsheet">Spreadsheets</option><option value="text">Text and JSON</option><option value="archive">Archives</option><option value="other">Other files</option>
+  </select></label>
+  <label>Order<select data-shared-files-sort><option value="newest">Newest first</option><option value="oldest">Oldest first</option></select></label>
+</div>
+<p class="library-status" data-shared-files-status role="status">Loading Shared Files…</p>
+<div class="library-grid shared-files-grid" data-shared-files-grid></div>
+<button type="button" class="library-more" data-shared-files-more hidden>Load More</button>
+</section>
+</div>
+</div>
+<div id="site-footer"></div>
+<script src="includes.js?v=19"></script>
+<script src="member-shell.js?v=66"></script>
+<script src="shared-files.js?v=1"></script>
+</body>
+</html>

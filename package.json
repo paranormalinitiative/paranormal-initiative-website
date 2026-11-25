@@ -78,6 +78,8 @@
     "verify:education-destinations-browser": "node scripts/verify/tpi-education-center-destinations.mjs",
     "verify:community-workstation": "node scripts/qa/community-workstation.mjs",
     "verify:friends-layout": "node scripts/verify/tpi-friends-layout.mjs",
+    "verify:shared-files": "node scripts/verify/tpi-shared-files.mjs",
+    "verify:shared-files-browser": "node scripts/verify/tpi-shared-files-browser.mjs",
     "verify:member-messenger": "node scripts/verify/tpi-member-messenger.mjs",
     "verify:messenger-media-roundtrip": "node scripts/qa/tpi-messenger-media-roundtrip.mjs",
     "verify:member-profile-feed": "node scripts/verify/tpi-member-profile-feed.mjs",

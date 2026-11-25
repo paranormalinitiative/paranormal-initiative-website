@@ -348,6 +348,7 @@ export async function onRequest(context) {
     // see FORUM_DEPENDENCY_AUDIT.md and migrations 0032–0034.
     if (request.method === "GET" && path === "/community/categories") return handleListCommunityCategories(env);
     if (request.method === "GET" && path === "/community/posts") return handleListCommunityPosts(request, env);
+    if (request.method === "GET" && path === "/community/shared-files") return requireMember(request, env, user => handleListSharedCommunityFiles(request, env, user));
     if (request.method === "POST" && path === "/community/posts") return requireMember(request, env, user => handleCreateCommunityPost(request, env, user));
     if (request.method === "PUT" && path.match(/^\/community\/posts\/[^/]+$/)) return requireMember(request, env, user => handleUpdateCommunityPost(path, request, env, user));
     if (request.method === "DELETE" && path.match(/^\/community\/posts\/[^/]+$/)) return requireMember(request, env, user => handleDeleteCommunityPost(path, env, user));
@@ -7149,6 +7150,70 @@ async function handleListCommunityPosts(request, env) {
   await attachCommunityMedia(env, posts, "post");
   await attachCommunityReactions(env, posts, "post", user?.id);
   return json({ posts, total: posts.length });
+}
+
+function sharedFileKindClause(kind) {
+  const content = "LOWER(COALESCE(a.content_type, ''))";
+  const name = "LOWER(COALESCE(a.name, ''))";
+  const groups = {
+    pdf: `(${content} = 'application/pdf' OR ${name} LIKE '%.pdf')`,
+    document: `(${content} IN ('application/msword', 'application/rtf', 'application/vnd.oasis.opendocument.text', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document') OR ${name} LIKE '%.doc' OR ${name} LIKE '%.docx' OR ${name} LIKE '%.odt' OR ${name} LIKE '%.rtf')`,
+    spreadsheet: `(${content} IN ('application/vnd.ms-excel', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'text/csv') OR ${name} LIKE '%.xls' OR ${name} LIKE '%.xlsx' OR ${name} LIKE '%.csv')`,
+    text: `(${content} = 'text/plain' OR ${name} LIKE '%.txt' OR ${name} LIKE '%.json')`,
+    archive: `(${content} IN ('application/zip', 'application/octet-stream') OR ${name} LIKE '%.zip')`
+  };
+  if (groups[kind]) return groups[kind];
+  if (kind === "other") return `NOT (${Object.values(groups).join(" OR ")})`;
+  return "1 = 1";
+}
+
+function sharedFileKind(row) {
+  const content = String(row.contentType || "").toLowerCase();
+  const name = String(row.name || "").toLowerCase();
+  if (content === "application/pdf" || name.endsWith(".pdf")) return "PDF";
+  if (/(word|rtf|opendocument.text)/.test(content) || /\.(doc|docx|odt|rtf)$/.test(name)) return "Document";
+  if (/(excel|spreadsheet|csv)/.test(content) || /\.(xls|xlsx|csv)$/.test(name)) return "Spreadsheet";
+  if (content === "text/plain" || /\.(txt|json)$/.test(name)) return "Text file";
+  if (content === "application/zip" || /\.zip$/.test(name)) return "Archive";
+  return "File";
+}
+
+async function handleListSharedCommunityFiles(request, env, user) {
+  const url = new URL(request.url);
+  const limit = Math.min(Math.max(Number(url.searchParams.get("limit")) || 30, 1), 60);
+  const offset = Math.max(Number(url.searchParams.get("offset")) || 0, 0);
+  const kind = clean(url.searchParams.get("kind")).toLowerCase();
+  const sort = url.searchParams.get("sort") === "oldest" ? "ASC" : "DESC";
+  const kindClause = sharedFileKindClause(kind);
+  const cte = `
+    WITH shared_files AS (
+      SELECT a.id, a.url, a.media_key AS mediaKey, a.name, a.content_type AS contentType,
+        a.created_at AS createdAt, p.id AS postId, p.title AS postTitle,
+        c.username AS uploaderUsername, c.display_name AS uploaderName, 'post' AS sourceType
+      FROM community_attachments a
+      JOIN community_posts p ON a.target_type = 'post' AND a.target_id = p.id
+      LEFT JOIN contributors c ON c.id = p.author_id
+      WHERE a.media_type = 'file' AND a.media_key LIKE 'community/%' AND p.status = 'visible' AND ${kindClause}
+      UNION ALL
+      SELECT a.id, a.url, a.media_key AS mediaKey, a.name, a.content_type AS contentType,
+        a.created_at AS createdAt, p.id AS postId, p.title AS postTitle,
+        c.username AS uploaderUsername, c.display_name AS uploaderName, 'comment' AS sourceType
+      FROM community_attachments a
+      JOIN community_comments cm ON a.target_type = 'comment' AND a.target_id = cm.id
+      JOIN community_posts p ON p.id = cm.post_id
+      LEFT JOIN contributors c ON c.id = cm.author_id
+      WHERE a.media_type = 'file' AND a.media_key LIKE 'community/%' AND cm.status = 'visible' AND p.status = 'visible' AND ${kindClause}
+    )`;
+  try {
+    const { results } = await env.TPI_DB.prepare(`${cte}
+      SELECT id, url, mediaKey, name, contentType, createdAt, postId, postTitle, uploaderUsername, uploaderName, sourceType
+      FROM shared_files ORDER BY createdAt ${sort}, id ${sort} LIMIT ? OFFSET ?`).bind(limit, offset).all();
+    const count = await env.TPI_DB.prepare(`${cte} SELECT COUNT(*) AS total FROM shared_files`).first();
+    const items = (results || []).map(item => ({ ...item, kind: sharedFileKind(item) }));
+    return json({ items, total: Number(count?.total || 0), viewer: user.username });
+  } catch (error) {
+    return json({ error: "The Shared Files repository is not available yet." }, 503);
+  }
 }
 
 async function handleCreateCommunityPost(request, env, user) {
