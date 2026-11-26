@@ -5,6 +5,7 @@ const api = read("functions/api/[[path]].js");
 const auth = read("lib/auth.js");
 const entitlements = read("lib/membership-entitlements.js");
 const worker = read("worker.js");
+const novaEntryGate = worker.slice(worker.indexOf("const isNovaEditorialPage"), worker.indexOf("const isContributorManagementPage"));
 const shell = read("member-shell.js");
 const sidebar = read("member-sidebar.html");
 const paperEditor = read("paper-editor.js");
@@ -24,6 +25,7 @@ const checks = [
   ["Creator Studio nav is entitlement-gated on desktop and mobile", sidebar.includes("data-studio-only hidden") && shell.includes("data-studio-only hidden") && shell.includes("user.creatorStudioAccess")],
   ["Founding Contributor/All-Access Nova capability is returned by the server", api.includes("novaEditorialWorkspaceAccess") && api.includes("CAPABILITY.CONTRIBUTOR")],
   ["Nova Editorial navigation uses the server-derived capability", sidebar.includes("data-nova-editor-only") && shell.includes("user.novaEditorialWorkspaceAccess") && paperEditor.includes("novaEditorialWorkspaceAccess")],
+  ["Nova entry page uses the same capability boundary as its APIs", worker.includes("async function hasNovaEditorialWorkspaceAccess") && novaEntryGate.includes("await hasNovaEditorialWorkspaceAccess(env, user)") && novaEntryGate.includes("return servePageAsset(request, env);") && !novaEntryGate.includes('const hasContributorAccess = user && ["owner", "admin", "contributor"].includes(user.role);')],
   ["Unauthorized Studio nav is hidden rather than presented as a disabled privilege", shell.includes('document.querySelectorAll("[data-studio-only]")') && shell.includes("element.hidden = !canUseCreatorStudio")],
   ["Live and podcast launch controls use Studio capability", liveVideo.includes("data-studio-only hidden") && podcast.includes("data-studio-only hidden")],
   ["Administration Center remains separate owner/admin navigation", sidebar.includes("data-admin-only hidden") && shell.includes("canUseAdminPanel") && api.includes("async function requireAdmin")],

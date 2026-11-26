@@ -276,6 +276,21 @@ async function hasAdministrationCenterAccess(env, user) {
   }
 }
 
+// Nova Editorial Workspace uses the same authorization boundary as its
+// protected editorial APIs: an active Contributor capability or an effective
+// editorial-management appointment. Do not infer access from the legacy
+// contributors.role column alone; founding members intentionally retain the
+// base `member` role while their active membership supplies the capability.
+async function hasNovaEditorialWorkspaceAccess(env, user) {
+  if (!user) return false;
+  try {
+    if (hasAdministrationCenterRole(await effectiveStaffRole(env, user))) return true;
+    return await memberHasCapability(env, user, CAPABILITY.CONTRIBUTOR);
+  } catch (error) {
+    return false;
+  }
+}
+
 // The Internal Help Center is broader than the Administration Center: a
 // moderator needs the operational procedures even when the moderator cannot
 // open every admin dashboard section. The content remains server-gated for an
@@ -535,15 +550,28 @@ export default {
       return servePageAsset(request, env);
     }
 
-    // Contributor management pages contain authoring and creator controls.
-    // Keep the entry documents server-gated so direct URLs cannot expose the
-    // management surface to public visitors or ordinary members. API routes
-    // remain independently protected by requireContributor and ownership
-    // checks in functions/api/[[path]].js.
-    const isContributorManagementPage = [
+    // Nova Editorial Workspace is server-gated by the same capability resolver
+    // used by its protected APIs. This is important for founding members: an
+    // All-Access or Contributor member normally keeps the legacy `member` role.
+    const isNovaEditorialPage = [
       "/paper-editor.html",
       "/paper-editor",
-      "/paper-editor/",
+      "/paper-editor/"
+    ].includes(url.pathname);
+    if (isNovaEditorialPage) {
+      const user = await getSessionUser(request, env);
+      if (!await hasNovaEditorialWorkspaceAccess(env, user)) {
+        return new Response(CONTRIBUTOR_GATE_HTML, {
+          status: 403,
+          headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" }
+        });
+      }
+      return servePageAsset(request, env);
+    }
+
+    // Creator-video management remains a separate protected surface. Its
+    // existing role gate is intentionally unchanged by the Nova repair.
+    const isContributorManagementPage = [
       "/creator-videos.html",
       "/creator-videos",
       "/creator-videos/"

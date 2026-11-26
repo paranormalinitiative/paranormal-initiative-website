@@ -28,7 +28,7 @@ const checks = [
   ["document rows pass their loaded record into the single open path", editor.includes('editContentArticle(article.id, article)') && editor.includes('selectedArticle || novaHomeArticles.find(item => item.id === articleId)') && editor.includes('openLinkedNovaArticle(article.id, isCurrent, article)')],
   ["workflow refresh cannot delay the visible Nova editor", editor.includes('setStatus("Nova document loaded")') && editor.includes('void refreshWorkflowState(articleId).catch(() => {})')],
   ["workspace removal uses the document-scoped route while admin moderation stays separate", editor.includes("window.TPIApi.deleteArticle(articleId)") && client.includes("deleteAdminArticle:") && api.includes('path.match(/^\\/admin\\/articles\\/[^/]+$/)')],
-  ["login exposes the server-resolved staff appointment to the editor", api.includes("staffIdentity: await publicStaffIdentity(env, user)") && editor.includes("staffIdentity: result.user.staffIdentity")],
+  ["login exposes the server-resolved staff appointment to the editor", api.includes("try { staffIdentity = await publicStaffIdentity(env, user); } catch (error) {}") && api.includes("staffIdentity,") && editor.includes("staffIdentity: result.user.staffIdentity")],
 ];
 
 for (const [label, passed] of checks) console.log(`${passed ? "PASS" : "FAIL"} ${label}`);
