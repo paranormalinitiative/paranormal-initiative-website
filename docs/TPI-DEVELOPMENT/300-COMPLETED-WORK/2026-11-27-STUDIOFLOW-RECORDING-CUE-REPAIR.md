@@ -29,14 +29,20 @@ recording-stop path to finish instead of leaving the production stuck in a
 stopping state. Abort errors from browser media startup are reported with a
 specific recovery message.
 
+The refresh path now rehydrates saved Intro/Outro `blobKey` metadata whenever
+workspace activation delivers it after the first render. Automatic production
+cues require a playable local or server URL; when a saved Intro is still
+hydrating, recording retries it briefly and then continues on the live scene.
+The visible stage also explicitly starts the clip after media data is loaded.
+
 ## Implementation evidence
 
 - Authoritative StudioFlow source commit:
-  `6dd85f7958fd6c8155614d8a1320fe126d611ee7`
+  `8854ee28320e4a1185a4cec74970615da9c62412`
 - Deterministic staging command:
   `node scripts/stage-studioflow-authoritative.mjs --apply`
 - Reproducible source builds: passed.
-- Focused playback verification: 17/17 passed.
+- Focused playback verification: 21/21 passed.
 - Source build: passed with TypeScript and Vite.
 
 ## Intentional contract change

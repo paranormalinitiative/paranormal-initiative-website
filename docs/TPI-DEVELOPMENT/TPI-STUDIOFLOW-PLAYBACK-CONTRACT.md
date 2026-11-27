@@ -101,6 +101,9 @@ self-sustaining child-list churn.
 ### Intro Video
 
 - Uses the assigned Intro Video from Video Clips.
+- On refresh or Studio activation, a saved local `blobKey` is rehydrated from
+  browser media storage whenever the workspace metadata arrives, so the
+  automatic recording cue never treats metadata alone as a playable clip.
 - First click starts playback.
 - Second click stops playback.
 - Every playback starts at 00:00.
@@ -115,6 +118,8 @@ self-sustaining child-list churn.
 ### Outro Video
 
 - Uses the assigned Outro Video from Video Clips.
+- Saved local clip metadata is rehydrated after delayed workspace activation in
+  the same way as Intro media, preserving the closing cue after refresh.
 - First click starts playback.
 - Second click stops playback.
 - Every playback starts at 00:00.

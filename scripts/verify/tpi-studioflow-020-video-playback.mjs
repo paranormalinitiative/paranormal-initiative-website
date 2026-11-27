@@ -20,7 +20,11 @@ check("switching scenes stops the previous program moment", bridge.includes("!se
 check("production start clears preview state without starting playback", bridge.includes('label === "record" || label === "go live"') && bridge.includes("Do not start playback here"));
 check("recording starts the assigned Intro or falls back to the demo scene", source.includes('queueAutomaticRecordingScene("intro")') && source.includes('function queueAutomaticRecordingScene'));
 check("recording stop plays the assigned Outro before finalizing", source.includes('queueAutomaticRecordingScene("outro")') && source.includes("finalizeProgramRecordingStop"));
+check("refreshed Intro/Outro metadata rehydrates when it arrives after the first render", source.includes("videoClips.intro?.blobKey") && source.includes("videoClips.outro?.blobKey") && source.includes("loadRecordingBlob(clip.blobKey)"));
+check("automatic production cues require a playable URL rather than metadata alone", source.includes("A blobKey is only metadata") && source.includes("if (!mediaAssetUrl(clip))"));
+check("recording retries a refreshed Intro briefly before falling back to the live scene", source.includes("recordingIntroPendingRef") && source.includes("recordingIntroRetryTimerRef") && source.includes("Recording is on — restoring Intro"));
 check("clip playback errors restore the production scene", source.includes("onError={() => finishVideoClipPlayback(activeScene?.kind)}"));
+check("loaded clips are explicitly started in the visible stage", source.includes("onLoadedData={(event) => { void event.currentTarget.play().catch(() => undefined); }}"));
 check("playback position is not persisted as workspace state", !bridge.includes("localStorage") && !bridge.includes("sessionStorage"));
 check("the production compositor clip is one-shot rather than looping", source.includes("clipVideo.loop = false") && bundle.includes(".loop=!1"));
 check("recording and livestream controls remain outside the playback bridge", !bridge.includes("MediaRecorder") && !bridge.includes("getUserMedia") && !bridge.includes("stopLiveStream"));
