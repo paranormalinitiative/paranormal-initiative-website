@@ -2,7 +2,7 @@
 
 Date: 2026-11-27
 
-Status: **IMPLEMENTED — GUARDED RELEASE PENDING**
+Status: **DEPLOYED AND LIVE VERIFIED**
 
 ## Scope
 
@@ -42,5 +42,11 @@ blindly, but they do not hold back current members or new contributors.
 - Community formatter checks passed.
 - Existing Community Feed interaction checks passed **43/43**.
 - Shared Files checks passed **7/7**.
-- Full guarded preflight and live Firefox acceptance remain required before
-  this Worker/API change is called deployed.
+- Full guarded preflight passed **40/40**.
+- Live anonymous production smoke passed **10/10**.
+- Isolated Firefox Developer Edition production acceptance passed **65/65**.
+- Release `rel-86e7c3d02331-9f59687a2ed9` deployed Worker version
+  `c43f7e48-6c9c-43ea-a69d-7befb8a5b725` to **100% traffic**.
+- StudioFlow source was not changed. Its guarded production acceptance passed
+  as part of the full release profile; remaining StudioFlow work is polish,
+  not a release-blocking health failure.

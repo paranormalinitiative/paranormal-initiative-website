@@ -23,7 +23,7 @@ Maintenance Lock](300-COMPLETED-WORK/2026-11-18-PROTECTED-APPLICATION-MAINTENANC
 
 ## 2026-11-27 — Community Feed formatting and compatibility audit
 
-Status: **IMPLEMENTED — GUARDED RELEASE PENDING.** Community posts and comments
+Status: **DEPLOYED AND LIVE VERIFIED.** Community posts and comments
 now normalize safe plain text at the Worker boundary, preserve paragraph
 structure from rich clipboard pastes, and render readable paragraph spacing and
 intentional line breaks across the shared feed and member profile feeds. The
@@ -40,7 +40,12 @@ direct publishing with owner/administrator moderation after publication.
 Existing posts receive the improved renderer immediately. A post already saved
 as one flat paragraph cannot be safely re-divided without its source formatting,
 so the new rich-paste path preserves that structure for future posts and edits.
-See [Community Feed Formatting and Site-Wide Compatibility Audit](300-COMPLETED-WORK/2026-11-27-COMMUNITY-FEED-FORMATTING-AND-LEGACY-AUDIT.md).
+The full guarded preflight passed **40/40**, live anonymous production smoke
+passed **10/10**, and isolated Firefox Developer Edition production acceptance
+passed **65/65**. Release `rel-86e7c3d02331-9f59687a2ed9` deployed Worker
+`c43f7e48-6c9c-43ea-a69d-7befb8a5b725` to **100% traffic**. StudioFlow source
+was not changed; its guarded acceptance passed as part of the full release
+profile. See [Community Feed Formatting and Site-Wide Compatibility Audit](300-COMPLETED-WORK/2026-11-27-COMMUNITY-FEED-FORMATTING-AND-LEGACY-AUDIT.md).
 
 ## 2026-11-27 — Imported content wording and contributor publishing correction
 

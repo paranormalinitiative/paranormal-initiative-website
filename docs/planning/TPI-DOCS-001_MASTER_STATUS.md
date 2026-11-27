@@ -38,7 +38,12 @@ structure from rich clipboard pastes, and render consistent paragraph spacing an
 line breaks in shared and member-specific feeds. The active normal-member and
 normal-contributor paths have no legacy access or publication blocker. Historical
 states and records remain compatibility-only so account access and audit history
-are preserved. See the [completion record](../TPI-DEVELOPMENT/300-COMPLETED-WORK/2026-11-27-COMMUNITY-FEED-FORMATTING-AND-LEGACY-AUDIT.md).
+are preserved. The full guarded preflight passed **40/40**, live anonymous smoke
+passed **10/10**, and isolated Firefox Developer Edition acceptance passed
+**65/65**. Release `rel-86e7c3d02331-9f59687a2ed9` is serving Worker
+`c43f7e48-6c9c-43ea-a69d-7befb8a5b725` at **100% traffic**. StudioFlow source
+was not changed; its guarded acceptance passed as part of the full release
+profile. See the [completion record](../TPI-DEVELOPMENT/300-COMPLETED-WORK/2026-11-27-COMMUNITY-FEED-FORMATTING-AND-LEGACY-AUDIT.md).
 
 ### Latest production security release — November 14, 2026
 
