@@ -535,7 +535,7 @@
           <div>
             <p class="portal-kicker">Reader Response</p>
             <h2>Engage With This Paper</h2>
-            <p class="paper-engagement-note">Signed-in members can leave a simple response or open the author's profile to read more published work.</p>
+            <p class="paper-engagement-note">Like or love this work, then join the discussion below.</p>
           </div>
           <div class="paper-engagement-actions">
             ${reactionLabels.map(item => `
@@ -545,7 +545,6 @@
                 <em>0</em>
               </button>
             `).join("")}
-            <a class="paper-profile-button" href="#" hidden>View Author Profile</a>
           </div>
           <p class="paper-engagement-status" aria-live="polite"></p>
         </div>
@@ -553,7 +552,6 @@
 
       const status = engagement.querySelector(".paper-engagement-status");
       const buttons = [...engagement.querySelectorAll(".paper-reaction-button")];
-      const profileButton = engagement.querySelector(".paper-profile-button");
       let signedIn = false;
       let currentReaction = null;
 
@@ -611,13 +609,20 @@
 
       function renderAuthorProfile() {
         const profile = getAuthorProfile();
-        if (!profile) {
-          profileButton.hidden = true;
-          return;
+        const article = document.querySelector("#published-article-root .lesson-reading-block") ||
+          [...document.querySelectorAll("main .lesson-reading-block")].pop();
+        if (!profile || !article) return;
+
+        let footer = article.querySelector(".paper-author-footer");
+        if (!footer) {
+          footer = document.createElement("div");
+          footer.className = "paper-author-footer";
+          article.appendChild(footer);
         }
-        profileButton.hidden = false;
-        profileButton.href = profile.href;
-        profileButton.textContent = profile.label;
+        footer.innerHTML = `
+          <span>Continue exploring this author's work.</span>
+          <a href="${profile.href}">${profile.label}</a>
+        `;
       }
 
       async function loadEngagement() {
@@ -813,6 +818,8 @@
 
     installPaperEngagement();
     footerHost.before(section);
+    const engagement = document.querySelector(".paper-engagement");
+    if (engagement) section.querySelector(".tpi-comments-inner").prepend(engagement);
     renderComments();
     loadCloudflareComments();
     loadMemberSession();

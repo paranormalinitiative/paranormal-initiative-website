@@ -64,6 +64,7 @@ check("The member-home refresh notice detects a newly published article as well 
 check("Published article reactions remain member-authenticated and migration-aware", api.includes("handleArticleReactions") && api.includes("requireMember(request, env, user => handleSetArticleReaction") && api.includes("migrationRequired: true") && sharedIncludes.includes("/articles/reactions?pageId="));
 check("Article comments require an authenticated member and use server identity", api.includes('Member login required to comment as yourself.') && api.includes('const status = "approved";') && api.includes("user.display_name") && api.includes("contributor_id") && !api.includes("useContributor ? user && data.useContributorProfile"));
 check("Article comment UI has no anonymous author or local fallback path", !sharedIncludes.includes("Anonymous Contributor") && !sharedIncludes.includes("useContributorProfile") && !sharedIncludes.includes("local-prototype") && sharedIncludes.includes("Sign in as a TPI member to comment"));
+check("Article reactions sit with comments and the author profile stays attached to the article", sharedIncludes.includes('section.querySelector(".tpi-comments-inner").prepend(engagement)') && sharedIncludes.includes('footer.className = "paper-author-footer"') && !sharedIncludes.includes('<a class="paper-profile-button" href="#" hidden>'));
 
 const failed = checks.filter(row => !row.pass);
 console.log(`\nMember interaction verification: ${checks.length - failed.length}/${checks.length} passed`);

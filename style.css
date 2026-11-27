@@ -6708,7 +6708,8 @@ body.feed-app-page .member-explore-item-shell {
 }
 
 .paper-engagement {
-    padding-top: 28px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid color-mix(in srgb, var(--accent) 24%, transparent);
 }
 
 .paper-engagement-inner {
@@ -6716,12 +6717,7 @@ body.feed-app-page .member-explore-item-shell {
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 18px;
     align-items: center;
-    padding: 22px 24px;
-    background:
-        radial-gradient(circle at top left, color-mix(in srgb, var(--accent) 10%, transparent), transparent 30%),
-        var(--bg-card);
-    border: 1px solid var(--border-default);
-    border-radius: var(--radius-md);
+    padding: 0;
 }
 
 .paper-engagement h2,
@@ -6731,7 +6727,7 @@ body.feed-app-page .member-explore-item-shell {
 
 .paper-engagement h2 {
     color: var(--text-primary);
-    font-size: 22px;
+    font-size: 18px;
 }
 
 .paper-engagement-note,
@@ -6747,7 +6743,8 @@ body.feed-app-page .member-explore-item-shell {
 }
 
 .paper-reaction-button,
-.paper-profile-button {
+.paper-profile-button,
+.paper-author-footer a {
     display: inline-flex;
     min-height: 38px;
     align-items: center;
@@ -6784,14 +6781,16 @@ body.feed-app-page .member-explore-item-shell {
 
 .paper-reaction-button:hover:not(:disabled),
 .paper-reaction-button.is-selected,
-.paper-profile-button:hover {
+.paper-profile-button:hover,
+.paper-author-footer a:hover {
     color: #ffffff;
     background: rgba(18, 38, 52, 0.96);
     border-color: color-mix(in srgb, var(--accent) 76%, transparent);
 }
 
 .paper-reaction-button:hover:not(:disabled),
-.paper-profile-button:hover {
+.paper-profile-button:hover,
+.paper-author-footer a:hover {
     transform: translateY(-1px);
 }
 
@@ -6802,6 +6801,24 @@ body.feed-app-page .member-explore-item-shell {
 
 .paper-profile-button {
     border-color: color-mix(in srgb, var(--accent) 56%, transparent);
+}
+
+.paper-author-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-top: 24px;
+    padding-top: 18px;
+    border-top: 1px solid color-mix(in srgb, var(--accent) 24%, transparent);
+    color: var(--text-secondary);
+    font-size: 13px;
+}
+
+.paper-author-footer a {
+    min-height: 34px;
+    padding: 7px 12px;
+    font-size: 11px;
 }
 
 .paper-engagement-status {
