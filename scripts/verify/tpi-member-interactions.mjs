@@ -65,6 +65,7 @@ check("Published article reactions remain member-authenticated and migration-awa
 check("Article comments require an authenticated member and use server identity", api.includes('Member login required to comment as yourself.') && api.includes('const status = "approved";') && api.includes("user.display_name") && api.includes("contributor_id") && !api.includes("useContributor ? user && data.useContributorProfile"));
 check("Article comment UI has no anonymous author or local fallback path", !sharedIncludes.includes("Anonymous Contributor") && !sharedIncludes.includes("useContributorProfile") && !sharedIncludes.includes("local-prototype") && sharedIncludes.includes("Sign in as a TPI member to comment"));
 check("Article reactions sit with comments and the author profile stays attached to the article", sharedIncludes.includes('section.querySelector(".tpi-comments-inner").prepend(engagement)') && sharedIncludes.includes('footer.className = "paper-author-footer"') && !sharedIncludes.includes('<a class="paper-profile-button" href="#" hidden>'));
+check("Published articles adopt the member navigation for authenticated readers", read("published-article.html").includes('member-shell.css?v=65') && read("published-article.html").includes('member-shell.js?v=66') && read("member-shell.js").includes('"published-article"') && read("member-shell.js").includes("signed-in members should keep the same"));
 
 const failed = checks.filter(row => !row.pass);
 console.log(`\nMember interaction verification: ${checks.length - failed.length}/${checks.length} passed`);

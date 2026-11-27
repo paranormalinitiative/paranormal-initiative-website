@@ -92,6 +92,11 @@
     // Worker's server-side role/entitlement check.
     // Future: "activity", "chat", "saved"
   ];
+  // Public content pages that should adopt the member shell automatically for
+  // authenticated members, while remaining publicly readable when signed out.
+  var AUTHENTICATED_MEMBER_SHELL_PAGES = [
+    "published-article"
+  ];
 
   if (document.readyState === "loading") {
     await new Promise(function (resolve) {
@@ -126,6 +131,18 @@
       }
       // Not authenticated on a member-only page — will redirect to login
       return true;
+    }
+
+    // Published work is public, but signed-in members should keep the same
+    // navigation shell when they open an article directly or from an older
+    // link that does not carry ?member=1.
+    if (AUTHENTICATED_MEMBER_SHELL_PAGES.indexOf(slug) !== -1) {
+      var authenticatedUser = await quickSessionCheck();
+      if (authenticatedUser) {
+        try { localStorage.setItem(STORAGE_KEY, "1"); } catch (e) {}
+        return true;
+      }
+      return false;
     }
 
     // 2. Explicit opt-in via ?member=1 query param (dual-mode pages)
