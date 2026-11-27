@@ -2411,8 +2411,8 @@ body.member-mode section + section {
    The general member-section rule above intentionally expands public sections,
    but the article response and comments belong to the paper's reading width. */
 body.member-mode .published-article-root,
-body.member-mode .member-main > .paper-engagement,
-body.member-mode .member-main > .tpi-comments {
+body.member-mode .member-main .paper-engagement,
+body.member-mode .member-main .tpi-comments {
     width: 100%;
     max-width: 980px;
     margin-left: auto;
