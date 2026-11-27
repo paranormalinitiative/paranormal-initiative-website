@@ -49,6 +49,7 @@ import {
   SocialDestinationError,
   buildAuthorizationUrl,
   completeAuthorization,
+  createLiveIngest,
   destinationPayload,
   disconnectConnection,
   listConnections,
@@ -81,11 +82,12 @@ export async function onRequest(context) {
   try {
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: corsHeaders() });
     if (request.method === "GET" && path === "/auth/me") return handleMe(request, env);
-    if (request.method === "GET" && path === "/social/destinations") return requireDestinationAdmin(request, env, user => handleSocialDestinations(env, user));
-    if (request.method === "GET" && path === "/social/destinations/capabilities") return requireDestinationAdmin(request, env, user => handleSocialDestinationCapabilities(env, user));
-    if (request.method === "GET" && path.match(/^\/social\/oauth\/(facebook|youtube)\/start$/)) return requireDestinationAdmin(request, env, user => handleSocialOAuthStart(path, request, env, user));
+    if (request.method === "GET" && path === "/social/destinations") return requireDestinationAccess(request, env, user => handleSocialDestinations(env, user));
+    if (request.method === "GET" && path === "/social/destinations/capabilities") return requireDestinationAccess(request, env, user => handleSocialDestinationCapabilities(env, user));
+    if (request.method === "GET" && path.match(/^\/social\/oauth\/(facebook|youtube)\/start$/)) return requireDestinationAccess(request, env, user => handleSocialOAuthStart(path, request, env, user));
     if (request.method === "GET" && path.match(/^\/social\/oauth\/(facebook|youtube)\/callback$/)) return handleSocialOAuthCallback(path, request, env);
-    if (request.method === "POST" && path.match(/^\/social\/destinations\/[^/]+\/disconnect$/)) return requireDestinationAdmin(request, env, user => handleSocialDestinationDisconnect(path, env, user));
+    if (request.method === "POST" && path.match(/^\/social\/destinations\/[^/]+\/live$/)) return requireDestinationAccess(request, env, user => handleSocialDestinationLive(path, request, env, user));
+    if (request.method === "POST" && path.match(/^\/social\/destinations\/[^/]+\/disconnect$/)) return requireDestinationAccess(request, env, user => handleSocialDestinationDisconnect(path, env, user));
     if (request.method === "POST" && path === "/social/share/facebook") return requireDestinationAdmin(request, env, user => handleSocialFacebookShare(request, env, user));
     if (path === "/me/personalization") return requireMember(request, env, user => handlePersonalization(request, env, user));
     if (request.method === "POST" && path === "/contributors/me/theme") return requireMember(request, env, user => handleSiteTheme(request, env, user));
@@ -1033,22 +1035,49 @@ async function handleSocialOAuthCallback(path, request, env) {
   const state = clean(url.searchParams.get("state"));
   const code = clean(url.searchParams.get("code"));
   const errorCode = clean(url.searchParams.get("error"));
-  const redirectFailure = (codeValue) => socialDestinationRedirect(request, `/admin-panel?social_error=${encodeURIComponent(codeValue)}#destinations`);
+  let stateRow = null;
+  const redirectFailure = (codeValue) => {
+    const target = safeReturnPath(stateRow?.return_path || "/admin-panel#destinations");
+    const redirect = new URL(target, request.url);
+    redirect.searchParams.set("social_error", codeValue);
+    return Response.redirect(redirect.toString(), 302);
+  };
   if (errorCode) return redirectFailure("provider_denied");
   if (!state || !code || !provider) return redirectFailure("invalid_callback");
   const sessionUser = await getSessionUser(request, env);
   if (!sessionUser) return Response.redirect(new URL("/member-login.html?returnTo=/admin-panel%23destinations", request.url).toString(), 302);
   const role = await effectiveStaffRole(env, sessionUser);
-  if (!hasAdministrationCenterRole(role)) return redirectFailure("not_authorized");
-  const stateRow = await env.TPI_DB.prepare("SELECT state, owner_id, provider, return_path, expires_at FROM social_oauth_states WHERE state = ? LIMIT 1").bind(state).first();
+  if (!hasAdministrationCenterRole(role) && !(await hasCreatorStudioAccess(env, sessionUser))) return redirectFailure("not_authorized");
+  stateRow = await env.TPI_DB.prepare("SELECT state, owner_id, provider, return_path, expires_at FROM social_oauth_states WHERE state = ? LIMIT 1").bind(state).first();
   await env.TPI_DB.prepare("DELETE FROM social_oauth_states WHERE state = ?").bind(state).run();
   if (!stateRow || stateRow.owner_id !== sessionUser.id || stateRow.provider !== provider || Date.parse(stateRow.expires_at) <= Date.now()) return redirectFailure("expired_callback");
   try {
     const connections = await completeAuthorization(env, request, stateRow, code);
     await writeAdminAuditLog(env, sessionUser, "social.destination.connected", "social_destination", connections[0]?.id || provider, { provider, connectionCount: connections.length });
-    return socialDestinationRedirect(request, "/admin-panel?social=connected#destinations");
+    const target = safeReturnPath(stateRow.return_path);
+    const redirect = new URL(target, request.url);
+    redirect.searchParams.set("social", "connected");
+    return Response.redirect(redirect.toString(), 302);
   } catch (error) {
     return redirectFailure(error instanceof SocialDestinationError ? error.code : "connection_failed");
+  }
+}
+
+async function handleSocialDestinationLive(path, request, env, user) {
+  const connectionId = clean(decodeURIComponent(path.match(/^\/social\/destinations\/([^/]+)\/live$/)?.[1] || ""));
+  if (!connectionId) return json({ error: "Connected destination id is required." }, 400);
+  const data = await readJson(request);
+  try {
+    const result = await createLiveIngest(env, user.id, {
+      connectionId,
+      provider: clean(data.provider).toLowerCase(),
+      title: clean(data.title),
+      description: clean(data.description),
+    });
+    await writeAdminAuditLog(env, user, "social.destination.live_created", "social_destination", connectionId, { provider: result.provider, providerBroadcastId: result.providerBroadcastId || null });
+    return json(result, 200, { "Cache-Control": "no-store" });
+  } catch (error) {
+    return socialDestinationErrorResponse(error);
   }
 }
 
@@ -1090,6 +1119,14 @@ async function requireDestinationAdmin(request, env, handler) {
   const role = await effectiveStaffRole(env, user);
   if (!hasAdministrationCenterRole(role)) return json({ error: "Owner, Executive, or Administrator authorization required." }, 403);
   return handler(user);
+}
+
+async function requireDestinationAccess(request, env, handler) {
+  const user = await getSessionUser(request, env);
+  if (!user) return json({ error: "An authenticated StudioFlow or administrative account is required." }, 403);
+  const role = await effectiveStaffRole(env, user);
+  if (hasAdministrationCenterRole(role) || await hasCreatorStudioAccess(env, user)) return handler(user);
+  return json({ error: "Creator Studio or administration access is required." }, 403);
 }
 
 async function handleMe(request, env) {
