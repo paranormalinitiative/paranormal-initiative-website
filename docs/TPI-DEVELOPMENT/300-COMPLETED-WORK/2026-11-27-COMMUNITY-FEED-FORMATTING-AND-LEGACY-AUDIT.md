@@ -23,6 +23,9 @@ contributors.
   is not rewritten or guessed at; content that was already pasted as one flat
   paragraph cannot be safely divided into new paragraphs without the author's
   source formatting.
+- The identified Bill Heiland post was repaired in production as a one-time
+  data correction: artificial line-wrap breaks were removed, four natural
+  paragraph breaks were restored, and the wording was preserved.
 - The same normalization is applied on create and edit for posts and comments,
   including line-ending, non-breaking-space, zero-width-character, tab, and
   excessive-blank-line cleanup.
