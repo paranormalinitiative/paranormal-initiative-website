@@ -23,7 +23,7 @@ Maintenance Lock](300-COMPLETED-WORK/2026-11-18-PROTECTED-APPLICATION-MAINTENANC
 
 ## 2026-11-27 — Imported content wording and new-document workflow repair
 
-Status: **IMPLEMENTED LOCALLY — PENDING GUARDED RELEASE.**
+Status: **DEPLOYED AND LIVE VERIFIED.**
 
 The current create-article path now treats every new normal Education Center
 document as a Nova workflow document: it is created with public status `draft`
@@ -43,9 +43,14 @@ member-facing labels no longer call it “legacy.”
 
 The repair also updates the Nova content library, staff/entitlement messages,
 and compatibility import notices so new members see current workflow language
-without losing access to older material. Verification and guarded production
-release evidence will be added to the completion record after the release
-checks and isolated Firefox acceptance pass.
+without losing access to older material. The full guarded preflight passed
+**40/40** gates for source commit
+`087eb77e96e9acc1dd2e8891a839c6a7500098b2`; isolated API/member-access E2E
+passed, and isolated Firefox Developer Edition acceptance passed **65/65**.
+Production schema readiness passed with no pending migrations. Live anonymous
+production smoke passed **10/10**. Release
+`rel-087eb77e96e9-9ab596803449` is live at 100% traffic on Worker version
+`2a8c8bbd-7660-4f36-8a33-292757aa08cb`.
 
 See [Imported Content Wording and New-Document Workflow Repair](300-COMPLETED-WORK/2026-11-27-IMPORTED-CONTENT-WORKFLOW-REPAIR.md).
 
@@ -105,9 +110,9 @@ Education Center article, and renders exactly one matching article card in the
 Member Feed with its canonical article link. The disposable article and test
 accounts were removed after the run.
 
-The legacy compatibility editor remains intentionally protected for older
+The compatibility editor remains intentionally protected for older imported
 records and is checked as a source boundary. It will not be removed until the
-remaining legacy inventory is migrated and verified. This change adds the
+remaining imported inventory is migrated and verified. This change adds the
 browser guard and documentation only; it does not require a Worker deployment.
 See [Site-Wide Component Boundary Audit](200-AUDITS/2026-11-18-SITE-WIDE-COMPONENT-BOUNDARY-AUDIT.md).
 

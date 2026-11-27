@@ -2,7 +2,7 @@
 
 Date: 2026-11-27
 
-Status: **IMPLEMENTED LOCALLY — PENDING GUARDED RELEASE**
+Status: **DEPLOYED AND LIVE VERIFIED**
 
 ## Scope
 
@@ -45,18 +45,29 @@ facing wording.
 
 ## Verification
 
-Pending the guarded release run. The focused regression updates cover new draft
-creation, direct-publication refusal, grandfathered compatibility, and the
-member-facing wording boundary. `git diff --check`, the Nova editorial content
-control contract, the revision lifecycle regression, and the full release
-preflight will be recorded here after execution.
+The focused regression updates cover new draft creation, direct-publication
+refusal, imported-content compatibility, and the member-facing wording
+boundary. `git diff --check` passed. The Nova editorial content-control
+contract passed **22/22**; the revision and compatibility regression passed
+**30/30**; the maintained Nova workflow suites passed **47/23/47/67**; and
+the release-impact audit passed **15/15**.
+
+The guarded full-platform preflight passed **40/40** gates. The isolated
+multi-user API/member-access E2E passed, the local authentication lifecycle
+passed **38/38** at each checkpoint, and isolated Firefox Developer Edition
+acceptance passed **65/65** without using the owner's browser profile or
+production member data.
 
 ## Release and live acceptance
 
-Pending. This section will record the release identifier, Worker version,
-preflight result, live anonymous smoke result, and isolated Firefox Developer
-Edition acceptance result. No release claim is made by this document until
-those checks pass.
+Release `rel-087eb77e96e9-9ab596803449` deployed source commit
+`087eb77e96e9acc1dd2e8891a839c6a7500098b2` to Worker
+`theparanormalinitiative`, version
+`2a8c8bbd-7660-4f36-8a33-292757aa08cb`. Production schema readiness passed
+with no pending migrations. Live anonymous production smoke passed **10/10**;
+live isolated Firefox Developer Edition acceptance passed **65/65**; and the
+new Worker was confirmed at **100% traffic**. Rollback target captured by the
+guarded release was `561c6090-4eca-4de3-8ac4-5707fd64d3d5`.
 
 ## Files changed
 
@@ -74,7 +85,7 @@ those checks pass.
 
 ## Data safety and rollback
 
-The change is source-only until deployment. It does not rewrite existing
-production rows. If guarded live acceptance fails, the release procedure must
-roll back to the last verified Worker version; the compatibility records remain
-untouched.
+The change did not rewrite existing production rows. Existing compatibility
+records remain untouched, and no member settings, entitlements, account roles,
+or route permissions were mass-converted. The guarded release retained the
+captured rollback target above and completed live acceptance successfully.
