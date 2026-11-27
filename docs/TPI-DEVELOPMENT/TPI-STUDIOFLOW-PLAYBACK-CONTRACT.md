@@ -143,6 +143,9 @@ self-sustaining child-list churn.
   microphone-volume preference exists in browser storage, the default gain is
   full volume; an absent preference must never be interpreted as zero. A
   deliberately saved volume preference remains authoritative.
+- The setup screen and Settings > Audio microphone meters observe the active
+  input stream continuously. Their analyser graph uses a zero-gain sink to
+  stay active without routing microphone monitoring to speakers or headphones.
 - A completed browser recording is decode-checked before it is indexed in the
   Library. A failed decode keeps the recovery checkpoint and reports that the
   recording was not safely saved.

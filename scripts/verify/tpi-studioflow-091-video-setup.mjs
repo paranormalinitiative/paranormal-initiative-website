@@ -61,6 +61,13 @@ try {
   check('display name and headline persist on entry', profileData.displayName === 'QA setup host' && profileData.headline === 'QA headline', JSON.stringify(profileData));
   const currentTracks = await js("var v=Array.from(document.querySelectorAll('video')).find(x=>x.srcObject&&x.srcObject.getAudioTracks().length);if(!v)return null;return {audio:v.srcObject.getAudioTracks()[0].getSettings().deviceId,video:v.srcObject.getVideoTracks()[0]?.getSettings().deviceId}");
   check('selected capture devices remain active on entry', Boolean(currentTracks) && currentTracks.audio === microphoneBefore && currentTracks.video === cameraBefore, JSON.stringify(currentTracks));
+  await js("var settings=Array.from(document.querySelectorAll('.production-bar button')).find(function(b){return b.querySelector('svg.lucide-settings');});if(!settings)throw new Error('Settings button not found');settings.click();");
+  await wait('settings dialog', async () => (await driver.findElements(By.css('.settings-dialog'))).length === 1);
+  await js("var audioTab=Array.from(document.querySelectorAll('.settings-tabs button')).find(function(b){return b.textContent.trim()==='Audio';});if(!audioTab)throw new Error('Audio settings tab not found');audioTab.click();");
+  await wait('audio settings panel', async () => (await driver.findElements(By.css('.settings-panel .inline-meter .meter'))).length === 1);
+  const settingsMeter = await wait('settings microphone meter responds to synthetic audio', async () => js("return parseInt(document.querySelector('.settings-panel .inline-meter .meter').style.getPropertyValue('--level'),10)||0"), 20000).catch(() => 0);
+  check('settings microphone meter responds to synthetic audio', settingsMeter > 0, settingsMeter);
+  await js("var close=document.querySelector('.settings-titlebar .icon-button');if(close)close.click();");
   await wait('Voice FX navigation', async () => (await driver.findElements(By.css('[data-studio-panel-tab="Voice FX"]'))).length);
   await driver.findElement(By.css('[data-studio-panel-tab="Voice FX"]')).click();
   await wait('in-Studio Voice FX panel', async () => (await driver.findElements(By.css('.voice-fx-panel'))).length);
