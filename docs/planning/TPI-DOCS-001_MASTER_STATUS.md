@@ -8,21 +8,22 @@ historical records.
 
 ### Latest workflow and compatibility repair — November 27, 2026
 
-New normal Education Center documents now enter the Nova Editorial Workspace
-workflow as drafts. Direct publication at creation is refused server-side, while
-existing imported records remain readable through the protected compatibility
-path until they are explicitly prepared in Nova. Member-facing wording now uses
-“Imported Content” and “Compatibility Editor” instead of “legacy.” Existing
-authentication, entitlement, account-role, and route compatibility remains in
-place so older members and newly joining members retain the access they are
-entitled to. No production data rows were mass-converted. See the [current
-development status](../TPI-DEVELOPMENT/TPI-CURRENT-DEVELOPMENT-STATUS.md) and
-[completion record](../TPI-DEVELOPMENT/300-COMPLETED-WORK/2026-11-27-IMPORTED-CONTENT-WORKFLOW-REPAIR.md).
-The repair is deployed and live verified: guarded preflight passed **40/40**,
-live anonymous smoke passed **10/10**, isolated Firefox Developer Edition
-acceptance passed **65/65**, and release
-`rel-087eb77e96e9-9ab596803449` is serving Worker
-`2a8c8bbd-7660-4f36-8a33-292757aa08cb` at 100% traffic.
+Contributors with the required Nova/Contributor access may create, edit, and
+publish their own normal articles and papers directly. A draft is an authoring
+state only; there is no pre-publication contributor review queue or approval
+requirement. Owner and Administrator-level moderation authority may remove
+published work afterward when it violates TPI Community Rules, Standards &
+Ethics, privacy, safety, or other applicable requirements. That moderation
+authority is not a publication approval process.
+
+Existing historical workflow records remain readable for compatibility and
+their audit history is preserved, but they do not define the normal contributor
+policy. Member-facing wording uses “Imported Content” and “Compatibility
+Editor” instead of “legacy,” and existing authentication, entitlement,
+account-role, and route compatibility remains in place for current and new
+members. No production data rows or member settings were mass-converted. See
+the [current development status](../TPI-DEVELOPMENT/TPI-CURRENT-DEVELOPMENT-STATUS.md)
+and [completion record](../TPI-DEVELOPMENT/300-COMPLETED-WORK/2026-11-27-IMPORTED-CONTENT-WORKFLOW-REPAIR.md).
 
 ### Latest production security release — November 14, 2026
 

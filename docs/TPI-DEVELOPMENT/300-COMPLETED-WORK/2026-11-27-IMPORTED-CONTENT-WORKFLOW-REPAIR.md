@@ -1,4 +1,4 @@
-# Imported Content Wording and New-Document Workflow Repair
+# Imported Content Wording and Contributor Publishing Correction
 
 Date: 2026-11-27
 
@@ -7,27 +7,31 @@ Status: **DEPLOYED AND LIVE VERIFIED**
 ## Scope
 
 This repair addresses the site-wide “legacy” wording audit and the recurring
-member-access concern around new Nova Editorial Workspace content. The goal is
-to give new members a current, predictable workflow without removing the
-compatibility needed by older content and older account records.
+member-access concern around Nova Editorial Workspace content. The governing
+policy is direct contributor publishing: a contributor with access may create,
+edit, and publish their own permitted work without a pre-publication review
+queue. Draft is an authoring state, not an approval state.
 
 ## Root cause
 
-The article-create endpoint still inserted every new normal article with the
-internal `editorial_status='legacy'` value. That contradicted the current Nova
-workflow documentation and allowed a new document to enter the grandfathered
-direct-publish path. The same compatibility state was also exposed through
+The earlier compatibility repair accidentally turned the internal editorial
+state into a publication gate: normal contributor documents were forced into a
+draft/review path and direct publication returned
+`editorial_workflow_publish_refused`. That did not match TPI's actual
+contributor policy. The same compatibility state was also exposed through
 member-facing labels such as “Legacy editor” and “Legacy Conversion Queue.”
 
 ## Implementation
 
-- New normal articles are stored with public status `draft` and editorial status
-  `draft`.
-- A new normal article request that asks for `status='published'` returns
-  `409 editorial_workflow_publish_refused` with instructions to save the draft
-  and submit it through Nova Editorial Workspace.
-- Existing imported or historical records retain their internal compatibility
-  state and direct-publish behavior until they are explicitly prepared in Nova.
+- New Nova documents may be created as drafts while the contributor is
+  authoring them.
+- A contributor may publish a normal document directly from Nova when ready;
+  the server no longer refuses that publication or requires editorial approval.
+- Existing historical workflow rows remain readable and retain their audit
+  history for compatibility, but they are not the normal contributor policy.
+- Owner and Administrator-level moderation authority may remove published work
+  afterward when it violates TPI Community Rules, Standards & Ethics, privacy,
+  safety, or other applicable requirements. Removal is moderation, not review.
 - TPI Video keeps its separate leadership-only authoring and publication path.
 - Visible compatibility wording now uses “Imported Content,” “Imported Site
   Page,” and “Compatibility Editor.”
@@ -45,12 +49,12 @@ facing wording.
 
 ## Verification
 
-The focused regression updates cover new draft creation, direct-publication
-refusal, imported-content compatibility, and the member-facing wording
-boundary. `git diff --check` passed. The Nova editorial content-control
-contract passed **22/22**; the revision and compatibility regression passed
-**30/30**; the maintained Nova workflow suites passed **47/23/47/67**; and
-the release-impact audit passed **15/15**.
+The focused regression updates cover new draft creation, direct contributor
+publication, imported-content compatibility, administrative removal, and the
+member-facing wording boundary. `git diff --check` passed. The Nova
+editorial content-control contract passed **22/22**; the revision and
+compatibility regression passed **30/30**; the maintained Nova workflow suites
+passed **47/23/47/67**; and the release-impact audit passed **15/15**.
 
 The guarded full-platform preflight passed **40/40** gates. The isolated
 multi-user API/member-access E2E passed, the local authentication lifecycle

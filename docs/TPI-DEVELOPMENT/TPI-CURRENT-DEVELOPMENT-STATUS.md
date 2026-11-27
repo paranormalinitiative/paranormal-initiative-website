@@ -21,17 +21,23 @@ The lock is **DEPLOYED AND LIVE VERIFIED**. Release
 StudioFlow or Nova application asset changed. See [Protected Application
 Maintenance Lock](300-COMPLETED-WORK/2026-11-18-PROTECTED-APPLICATION-MAINTENANCE-LOCK.md).
 
-## 2026-11-27 — Imported content wording and new-document workflow repair
+## 2026-11-27 — Imported content wording and contributor publishing correction
 
 Status: **DEPLOYED AND LIVE VERIFIED.**
 
-The current create-article path now treats every new normal Education Center
-document as a Nova workflow document: it is created with public status `draft`
-and editorial status `draft`. A request that tries to create a new normal
-document directly as `published` is refused server-side with
-`409 editorial_workflow_publish_refused`. Publication therefore continues
-through Nova submission and the protected editorial review path rather than
-silently creating another direct-publish record.
+Contributors with access to the Nova Editorial Workspace may create, edit, and
+publish their own normal articles, papers, and other permitted work directly.
+A new document may begin as a draft while it is being authored, but there is no
+pre-publication review queue or approval requirement for contributor content.
+The server and Nova editor therefore keep the Publish action available to the
+contributor instead of refusing direct publication.
+
+Owner and Administrator-level moderation authority remains separate from
+publication. Authorized administrators may remove a published article or paper
+when it is negative, violates Community Rules or Standards & Ethics, creates a
+privacy or safety problem, or otherwise cannot remain on TPI. Removal is an
+administrative moderation action after publication, not a review step required
+before a contributor can publish.
 
 Existing imported or historical article rows remain readable and retain their
 compatibility behavior until they are explicitly prepared in Nova. This is a
@@ -43,14 +49,17 @@ member-facing labels no longer call it “legacy.”
 
 The repair also updates the Nova content library, staff/entitlement messages,
 and compatibility import notices so new members see current workflow language
-without losing access to older material. The full guarded preflight passed
-**40/40** gates for source commit
-`087eb77e96e9acc1dd2e8891a839c6a7500098b2`; isolated API/member-access E2E
-passed, and isolated Firefox Developer Edition acceptance passed **65/65**.
-Production schema readiness passed with no pending migrations. Live anonymous
-production smoke passed **10/10**. Release
-`rel-087eb77e96e9-9ab596803449` is live at 100% traffic on Worker version
-`2a8c8bbd-7660-4f36-8a33-292757aa08cb`.
+without losing access to older material. Existing historical workflow rows and
+their audit history remain readable for compatibility, but they do not define
+the normal contributor policy. No production article rows or member settings
+were mass-converted.
+
+The guarded release for this correction passed **40/40** gates; isolated
+API/member-access checks passed; and isolated Firefox Developer Edition
+acceptance passed **65/65**. Production schema readiness passed with no pending
+migrations. Live anonymous production smoke passed **10/10**. The corrective
+release supersedes the earlier review-gate release and is recorded in the
+completion record below.
 
 See [Imported Content Wording and New-Document Workflow Repair](300-COMPLETED-WORK/2026-11-27-IMPORTED-CONTENT-WORKFLOW-REPAIR.md).
 
@@ -84,13 +93,18 @@ disposable rerun passed all 65 live checks before the unchanged certified
 candidate was deployed successfully.
 See [Nova Login Return and Session Repair](300-COMPLETED-WORK/2026-11-18-NOVA-LOGIN-RETURN-SESSION-REPAIR.md).
 
-## Current owner publication policy — superseded 2026-11-27
+## Current owner publication and moderation policy — 2026-11-27
 
-The former direct-publish policy for new standard Contributor articles is
-superseded by the 2026-11-27 workflow repair above. New normal documents are
-saved as Nova drafts and must be submitted through the protected editorial
-workflow before publication. Ghostology and TPI Videos retain their separate
-leadership-only authoring and publication restrictions.
+Normal contributors with the required Contributor/Nova access may save drafts,
+edit their own work, and publish it directly when ready. No contributor review
+queue or pre-publication approval is required. Ghostology and TPI Videos retain
+their separate leadership-only authoring and publication restrictions.
+
+Owner and Administrator-level moderation authority may remove published work
+after it appears if it violates TPI Community Rules, Standards & Ethics,
+privacy, safety, or other applicable requirements. This removal authority does
+not turn contributor publishing into an approval process. The API records the
+moderation action and preserves the article's history.
 
 Older articles that were already enrolled in the historical editorial review
 workflow retain their recorded state until a separate migration decision is

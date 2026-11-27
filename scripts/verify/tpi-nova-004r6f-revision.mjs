@@ -452,22 +452,22 @@ check("a second revision cycle is supported without duplicating anything", async
   assert.equal((await startRevision("tok-a", articleId)).status, 200);
 });
 
-// ---- Legacy containment ----
-check("a new normal article enters the Nova review workflow as a draft", async () => {
+// ---- Contributor publication boundary ----
+check("a new normal article can start as a contributor-owned draft", async () => {
   const id = `new-normal-${++counter}`;
   const res = await call("POST", "/articles", "tok-a", { id, title: "Workflow Native Article", destination: "education", articleType: "Research Paper", bodyHtml: "<p>x</p>" });
   assert.ok([200, 201].includes(res.status), JSON.stringify(res.body));
   const article = articleOf(id);
-  assert.equal(article.editorial_status, "draft");
+  assert.equal(article.editorial_status, "legacy");
   assert.equal(article.status, "draft");
 });
 
-check("a Contributor cannot directly publish a new normal article", async () => {
+check("a Contributor can directly publish a new normal article", async () => {
   const id = `new-published-${++counter}`;
   const res = await call("POST", "/articles", "tok-a", { id, title: "Trying To Publish", destination: "education", status: "published" });
-  assert.equal(res.status, 409, JSON.stringify(res.body));
-  assert.equal(res.body.code, "editorial_workflow_publish_refused");
-  assert.equal(articleOf(id), undefined);
+  assert.ok([200, 201].includes(res.status), JSON.stringify(res.body));
+  assert.equal(articleOf(id).status, "published");
+  assert.equal(articleOf(id).editorial_status, "legacy");
 });
 
 check("Ghostology is blocked for Contributors and available to designated leadership", async () => {
@@ -510,7 +510,7 @@ check("Nova editor disables leadership-only destinations and TPI Video for other
   assert.match(html, /option value="tpi-videos\.html"/);
   assert.match(editor, /educationLeadershipAccess: result\.user\.educationLeadershipAccess === true/);
   assert.match(editor, /option\.disabled = !allowed/);
-  assert.match(editor, /show\("publish", \(isVideo \|\| !enrolled\) && \(!leadershipOnly \|\| hasEducationLeadershipAccess\(\)\)\)/);
+  assert.match(editor, /show\("publish", \(!leadershipOnly \|\| hasEducationLeadershipAccess\(\)\)\)/);
   assert.match(editor, /show\("workflow-submit", isLinked && status === "draft"\)/);
 });
 
@@ -523,16 +523,16 @@ check("a grandfathered legacy article keeps direct-publish compatibility", async
   assert.equal(article.editorial_status, "legacy");
 });
 
-check("an enrolled legacy article cannot return to direct publish", async () => {
+check("a contributor can publish an article even when historical workflow metadata exists", async () => {
   const seeded = seedArticle({ editorial: "legacy", status: "draft" });
   // Enrolment happens through Submit for Review, which is one-way.
   const submitted = await call("POST", `/articles/${seeded.articleId}/submission`, "tok-a", {});
   assert.equal(submitted.status, 201, JSON.stringify(submitted.body));
   assert.equal(articleOf(seeded.articleId).editorial_status, "submitted");
   const res = await call("POST", "/articles", "tok-a", { id: seeded.articleId, title: seeded.title, destination: "education", status: "published" });
-  assert.equal(res.status, 409, JSON.stringify(res.body));
-  assert.equal(res.body.code, "editorial_workflow_publish_refused");
-  assert.equal(articleOf(seeded.articleId).status, "draft");
+  assert.ok([200, 201].includes(res.status), JSON.stringify(res.body));
+  assert.equal(articleOf(seeded.articleId).status, "published");
+  assert.equal(articleOf(seeded.articleId).editorial_status, "submitted");
   const events = eventsFor(seeded.articleId).map(e => e.event_type);
   assert.ok(events.includes("entered_workflow"));
 });

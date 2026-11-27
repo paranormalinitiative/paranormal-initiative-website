@@ -5239,9 +5239,10 @@ async function handleCreateArticle(request, env, user) {
       return json({ error: "Only designated TPI leadership can create or edit Ghostology and TPI Videos content.", code: "education_leadership_required" }, 403);
     }
   }
-  // Standard Education contributions are now workflow-native. Keep existing
-  // enrolled drafts on their current workflow state while imported records
-  // remain compatible until they are explicitly prepared in Nova.
+  // Standard Education contributions belong to the contributor who creates
+  // them. A draft is an authoring state, not a pre-publication approval gate.
+  // Administrative moderation remains available separately for content that
+  // violates TPI standards after it is posted.
   const editorialManager = await hasEditorialContentManagementAccess(env, user);
   // Members keep ownership of their own work. Owner, Executive, Full
   // Administrator, and Administrator appointments may manage another author's
@@ -5249,30 +5250,11 @@ async function handleCreateArticle(request, env, user) {
   if (existingArticle && existingArticle.created_by !== user.id && !editorialManager) {
     return json({ error: "This article belongs to another contributor." }, 403);
   }
-  // New normal documents enter Nova's protected editorial workflow as drafts.
-  // Only grandfathered imported records retain the compatibility direct-publish
-  // path; TPI Video continues to use its separate leadership workflow.
-  const isNewWorkflowArticle = !existingArticle
-    && !isLeadershipOnlyEducationDestination(destination)
-    && contributionType.toLowerCase() !== "tpi video";
-  if (isNewWorkflowArticle && status === "published") {
-    return json({
-      error: "New documents must be saved as drafts and submitted through Nova Editorial Workspace before publication.",
-      code: "editorial_workflow_publish_refused"
-    }, 409);
-  }
-  // TPI-NOVA-004R6C: enrolled articles cannot be published or edited outside the
-  // editorial workflow. Imported articles keep the existing direct-publish behavior.
-  if (existingArticle && existingArticle.editorial_status && existingArticle.editorial_status !== "legacy") {
-    if (status === "published") {
-      return json({ error: "This article is in the editorial workflow. Publication is handled by editorial review, not by direct publish.", code: "editorial_workflow_publish_refused" }, 409);
-    }
-    if (isNovaLocked(existingArticle.editorial_status)) {
-      return json({ error: "This article is locked while it is submitted for editorial review.", code: "editorial_locked" }, 409);
-    }
-  }
-  const storedStatus = isNewWorkflowArticle ? "draft" : status;
-  const editorialStatus = isNewWorkflowArticle ? "draft" : (existingArticle?.editorial_status || "legacy");
+  // Contributor access includes the ability to publish. Preserve an existing
+  // workflow state for historical rows, but do not require a review round or
+  // refuse direct publication from the normal contributor path.
+  const storedStatus = status;
+  const editorialStatus = existingArticle?.editorial_status || "legacy";
   const upsertResult = await env.TPI_DB.prepare(`
     INSERT INTO articles (id, destination, href, title, subtitle, article_type, author, source, body_html, article_html, labels, status, editorial_status, created_by, updated_at)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)

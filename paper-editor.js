@@ -1180,16 +1180,16 @@
         }
       }
     }
-    const enrolled = status !== "legacy";
     show("workflow-submit", isLinked && status === "draft");
     show("workflow-resubmit", isLinked && status === "changes_requested");
     show("workflow-withdraw", isLinked && status === "submitted");
     // TPI-NOVA-004R6F: the server decides eligibility (canStartRevision); the button
     // only reflects it.
     show("workflow-start-revision", isLinked && payload?.canStartRevision === true);
-    // Enrolled articles never get the direct Publish action; the server refuses it too.
+    // Contributor access includes direct publication. Existing workflow labels
+    // remain readable for historical records, but they do not remove Publish.
     const leadershipOnly = isLeadershipOnlyDestination(payload?.destination) || payload?.contributionType === "TPI Video";
-    show("publish", (isVideo || !enrolled) && (!leadershipOnly || hasEducationLeadershipAccess()));
+    show("publish", (!leadershipOnly || hasEducationLeadershipAccess()));
     if (novaMode.handle && novaMode.handle.setReadOnly) {
       novaMode.handle.setReadOnly(locked);
     }
@@ -2072,7 +2072,7 @@ ${articleHtml}
           <button type="button" data-action="content-library-close">Close</button>
         </div>
         <div class="media-modal-body content-library-body">
-          <p class="access-note">${hasEditorialManagerAccess() ? "Authorized editorial managers can review, edit, or safely remove any article. Workflow-native documents remain subject to the protected review boundary." : "Open drafts and published articles to edit them here. Imported pages are a review queue: once an imported page is saved in Nova, it leaves the imported list."}</p>
+          <p class="access-note">${hasEditorialManagerAccess() ? "Authorized administrators can edit or remove any article when TPI standards require it. Contributors can create, edit, and publish their own work." : "Open drafts and published articles to edit them here. Contributors can publish their own work when it is ready; administrators may remove content that violates TPI standards."}</p>
           <div id="content-library-list" class="content-library-list"><p class="access-note">Loading content...</p></div>
         </div>
       </div>
@@ -2300,7 +2300,8 @@ ${articleHtml}
     await renderNovaHome();
   }
 
-  // Creates a workflow-native, unpublished editorial draft and links a Nova document.
+  // Creates a contributor-owned draft and links a Nova document. Draft is only
+  // the author's working state; publication does not require editorial review.
   // A client-generated ID makes retries idempotent: the server upserts the same row,
   // so a failed link can be retried without creating a duplicate draft.
   let pendingNovaDraft = null;
@@ -2563,7 +2564,7 @@ ${articleHtml}
       htmlView.value = cleanHtml(editor.innerHTML);
       focusEditorStart();
       document.getElementById("content-library-modal")?.remove();
-      setStatus("Imported page is ready in Nova. Review it, then save the draft and submit it for review.");
+      setStatus("Imported page is ready in Nova. Review it, then save or publish it when ready.");
     } catch (error) {
       setStatus(error.message || "Imported content setup failed");
     }
@@ -2577,7 +2578,7 @@ ${articleHtml}
         setStatus("No imported pages remain to review");
         return;
       }
-      if (!window.confirm(`Prepare ${legacyArticles.length} imported page${legacyArticles.length === 1 ? "" : "s"} as editable drafts? They are not published; each one must go through editorial review.`)) return;
+      if (!window.confirm(`Prepare ${legacyArticles.length} imported page${legacyArticles.length === 1 ? "" : "s"} as editable drafts? You can review and publish each one when ready.`)) return;
 
       const useCloudflare = Boolean(window.TPIApi && await window.TPIApi.isAvailable());
       const localArticles = useCloudflare ? [] : getPublishedArticles();
@@ -2587,8 +2588,8 @@ ${articleHtml}
         setStatus(`Preparing ${converted + 1} of ${legacyArticles.length}: ${legacyArticle.title}`);
         const record = await buildLegacyConversionRecord(legacyArticle);
         if (useCloudflare) {
-          // TPI-NOVA-004R6F: converted pages are created as drafts. Publication is an
-          // editorial workflow step, never a side effect of the historical import.
+          // Imported pages start as drafts so the contributor can check them
+          // before publication; no separate approval round is required.
           await window.TPIApi.createArticle({
             ...record,
             articleHtml: record.fullHtml || "",
@@ -2779,14 +2780,6 @@ ${articleHtml}
 
     if (isTpiVideoType()) {
       await publishTpiVideo();
-      return;
-    }
-
-    // TPI-NOVA-004R6F: only grandfathered legacy articles keep direct publication.
-    // New normal content is workflow-native, so its public snapshot changes only
-    // through editorial publication. The server enforces the same rule.
-    if (workflowState.status !== "legacy") {
-      setStatus("This article is in the editorial workflow. Save it and submit for review; publication happens after editorial approval.");
       return;
     }
 
