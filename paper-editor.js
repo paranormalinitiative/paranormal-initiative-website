@@ -386,7 +386,7 @@
       subtitle: article.subtitle,
       href: article.href,
       destination: article.destination || "",
-      contributionType: article.contributionType || "Legacy Site Page",
+      contributionType: article.contributionType || "Imported Site Page",
       status: "legacy-published",
       legacy: true
     }));
@@ -932,7 +932,7 @@
       novaMode.active = false;
       editor.hidden = false;
       document.getElementById("nova-content-editor").hidden = true;
-      setStatus("Legacy editor");
+      setStatus("Compatibility editor");
       return;
     }
     try {
@@ -1109,7 +1109,7 @@
   // TPI-NOVA-004R6C1: Contributor workflow controls. Server state is authoritative;
   // buttons and the editor lock are derived from it, never from local recovery content.
   const WORKFLOW_LABELS = {
-    legacy: "Direct Publishing",
+    legacy: "Imported Content",
     draft: "Draft",
     submitted: "Submitted for Review",
     in_review: "In Review",
@@ -2072,7 +2072,7 @@ ${articleHtml}
           <button type="button" data-action="content-library-close">Close</button>
         </div>
         <div class="media-modal-body content-library-body">
-          <p class="access-note">${hasEditorialManagerAccess() ? "Authorized editorial managers can review, edit, or safely remove any article. Workflow-native documents remain subject to the protected review boundary." : "Open drafts and published articles to edit them here. Legacy pages are a conversion queue: once a legacy page is saved or published from the editor, it leaves the legacy list."}</p>
+          <p class="access-note">${hasEditorialManagerAccess() ? "Authorized editorial managers can review, edit, or safely remove any article. Workflow-native documents remain subject to the protected review boundary." : "Open drafts and published articles to edit them here. Imported pages are a review queue: once an imported page is saved in Nova, it leaves the imported list."}</p>
           <div id="content-library-list" class="content-library-list"><p class="access-note">Loading content...</p></div>
         </div>
       </div>
@@ -2220,7 +2220,7 @@ ${articleHtml}
 
   function novaWorkflowLabel(workflowState) {
     if (NOVA_CHIP_LABELS[workflowState]) return NOVA_CHIP_LABELS[workflowState];
-    return "Legacy";
+    return "Imported Content";
   }
 
   function formatNovaTime(value) {
@@ -2378,7 +2378,7 @@ ${articleHtml}
       ${renderContentLibrarySection("Drafts", drafts)}
       ${renderContentLibrarySection("Published", published)}
       ${renderContentLibrarySection("Removed", removed)}
-      ${renderContentLibrarySection("Legacy Conversion Queue", legacy)}
+      ${renderContentLibrarySection("Imported Content Review", legacy)}
     `;
   }
 
@@ -2388,7 +2388,7 @@ ${articleHtml}
       Drafts: "No drafts yet. Saved drafts will appear here so you can keep working on them.",
       Published: "No published articles yet. Once you publish from the editor, those articles will appear here.",
       Removed: "No removed articles. Removed content is kept out of public pages with its history preserved.",
-      "Legacy Conversion Queue": "No remaining legacy pages found for this profile."
+      "Imported Content Review": "No remaining imported pages found for this profile."
     };
     if (!items.length) {
       return `
@@ -2409,15 +2409,15 @@ ${articleHtml}
         <div class="content-library-section-header">
           <h4>${escapeHtml(title)}</h4>
           <span>${escapeHtml(countLabel)}</span>
-          ${title === "Legacy Conversion Queue" ? `<button class="content-library-header-button" type="button" data-action="content-import-all-legacy">Convert All Legacy</button>` : ""}
+          ${title === "Imported Content Review" ? `<button class="content-library-header-button" type="button" data-action="content-import-all-legacy">Review All Imported</button>` : ""}
         </div>
         ${items.map(article => `
           <div class="content-library-row" data-article-id="${escapeHtml(article.id)}" ${article.legacy ? `data-legacy="true"` : ""}>
             <div>
               <strong>${escapeHtml(article.title || "Untitled Content")}</strong>
-          <span>${escapeHtml([article.legacy ? "Legacy Conversion" : article.contributionType || article.articleType, article.subtitle || article.destination || "Research paper", article.legacy ? article.contributionType : ""].filter(Boolean).join(" · "))}</span>
-          ${article.legacy ? `<em class="legacy-archive-note">Needs conversion - open it as-is or convert it into an editable Nova Editorial Workspace article.</em>` : ""}
-          ${!article.legacy && getLegacySourceTitle(article.source) ? `<em class="legacy-archive-note">Converted from legacy page: ${escapeHtml(getLegacySourceTitle(article.source))}</em>` : ""}
+          <span>${escapeHtml([article.legacy ? "Imported Content" : article.contributionType || article.articleType, article.subtitle || article.destination || "Research paper", article.legacy ? article.contributionType : ""].filter(Boolean).join(" · "))}</span>
+          ${article.legacy ? `<em class="legacy-archive-note">Needs Nova setup - open it as-is or convert it into an editable Nova Editorial Workspace article.</em>` : ""}
+          ${!article.legacy && getLegacySourceTitle(article.source) ? `<em class="legacy-archive-note">Imported from earlier TPI content: ${escapeHtml(getLegacySourceTitle(article.source))}</em>` : ""}
             </div>
             <div class="content-library-actions">
               ${article.status === "deleted" ? `<span class="access-note">Removed from public view</span>` : `<button type="button" data-action="${article.legacy ? "content-import-legacy" : "content-edit"}" data-article-id="${escapeHtml(article.id)}">${article.legacy ? "Convert" : "Edit"}</button>`}
@@ -2482,7 +2482,7 @@ ${articleHtml}
   async function importLegacyArticle(articleId) {
     const legacyArticle = (await loadEditorArticles()).find(article => article.id === articleId && article.legacy);
     if (!legacyArticle) {
-      setStatus("Legacy page could not be found");
+      setStatus("Imported page could not be found");
       return;
     }
     await importLegacyPage(legacyArticle);
@@ -2503,9 +2503,9 @@ ${articleHtml}
   }
 
   async function buildLegacyConversionRecord(legacyArticle) {
-    if (!legacyArticle?.href) throw new Error("Legacy page could not be found");
+    if (!legacyArticle?.href) throw new Error("Imported page could not be found");
     const response = await fetch(legacyArticle.href, { cache: "no-store" });
-    if (!response.ok) throw new Error(`Legacy page unavailable: ${legacyArticle.title || legacyArticle.href}`);
+    if (!response.ok) throw new Error(`Imported page unavailable: ${legacyArticle.title || legacyArticle.href}`);
     const html = await response.text();
     const documentCopy = new DOMParser().parseFromString(html, "text/html");
     const importHtml = getLegacyImportHtml(documentCopy);
@@ -2524,7 +2524,7 @@ ${articleHtml}
     return {
       id,
       href: `published-article.html?id=${encodeURIComponent(id)}`,
-      title: title.trim() || legacyArticle.title || "Imported Legacy Page",
+      title: title.trim() || legacyArticle.title || "Imported Site Page",
       subtitle: subtitle.trim(),
       contributionType,
       destination: legacyArticle.destination || destinationInput.value,
@@ -2532,7 +2532,7 @@ ${articleHtml}
       author: authorInput.value.trim() || currentUser?.displayName || currentUser?.username || "",
       authorUsername: currentUser?.username || "",
       source: legacyArticle.href,
-      labels: "Imported, Legacy Site Page",
+      labels: "Imported, Site Page",
       bodyHtml,
       fullHtml: "",
       status: "published",
@@ -2542,7 +2542,7 @@ ${articleHtml}
 
   async function importLegacyPage(legacyArticle) {
     if (!legacyArticle?.href) {
-      setStatus("Legacy page could not be found");
+      setStatus("Imported page could not be found");
       return;
     }
 
@@ -2563,9 +2563,9 @@ ${articleHtml}
       htmlView.value = cleanHtml(editor.innerHTML);
       focusEditorStart();
       document.getElementById("content-library-modal")?.remove();
-      setStatus("Legacy page converted into the editor. Review it, then Save Draft or Publish Article.");
+      setStatus("Imported page is ready in Nova. Review it, then save the draft and submit it for review.");
     } catch (error) {
-      setStatus(error.message || "Legacy import failed");
+      setStatus(error.message || "Imported content setup failed");
     }
   }
 
@@ -2574,17 +2574,17 @@ ${articleHtml}
       const articles = await loadEditorArticles();
       const legacyArticles = articles.filter(article => article.status === "legacy-published");
       if (!legacyArticles.length) {
-        setStatus("No legacy pages remain to convert");
+        setStatus("No imported pages remain to review");
         return;
       }
-      if (!window.confirm(`Convert ${legacyArticles.length} legacy page${legacyArticles.length === 1 ? "" : "s"} into editable drafts? They are not published; each one must go through editorial review.`)) return;
+      if (!window.confirm(`Prepare ${legacyArticles.length} imported page${legacyArticles.length === 1 ? "" : "s"} as editable drafts? They are not published; each one must go through editorial review.`)) return;
 
       const useCloudflare = Boolean(window.TPIApi && await window.TPIApi.isAvailable());
       const localArticles = useCloudflare ? [] : getPublishedArticles();
       let converted = 0;
 
       for (const legacyArticle of legacyArticles) {
-        setStatus(`Converting ${converted + 1} of ${legacyArticles.length}: ${legacyArticle.title}`);
+        setStatus(`Preparing ${converted + 1} of ${legacyArticles.length}: ${legacyArticle.title}`);
         const record = await buildLegacyConversionRecord(legacyArticle);
         if (useCloudflare) {
           // TPI-NOVA-004R6F: converted pages are created as drafts. Publication is an
@@ -2606,10 +2606,10 @@ ${articleHtml}
       }
 
       if (!useCloudflare) savePublishedArticles(localArticles);
-      setStatus(`Converted ${converted} legacy page${converted === 1 ? "" : "s"} into draft articles`);
+      setStatus(`Prepared ${converted} imported page${converted === 1 ? "" : "s"} as draft articles`);
       await renderContentLibraryList();
     } catch (error) {
-      setStatus(error.message || "Bulk legacy conversion failed");
+      setStatus(error.message || "Imported content review failed");
     }
   }
 
@@ -3165,7 +3165,7 @@ ${articleHtml}
       await importLegacyPage(getLegacyEditorArticles(currentUser).find(article => article.href === legacyHref) || {
         id: `legacy:${legacyHref}`,
         title: "Imported Site Page",
-        subtitle: "Legacy Site Page",
+        subtitle: "Imported Site Page",
         href: legacyHref,
         legacy: true
       });

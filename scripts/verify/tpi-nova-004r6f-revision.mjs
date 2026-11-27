@@ -453,21 +453,21 @@ check("a second revision cycle is supported without duplicating anything", async
 });
 
 // ---- Legacy containment ----
-check("a new normal article stays outside review workflow for direct publishing", async () => {
+check("a new normal article enters the Nova review workflow as a draft", async () => {
   const id = `new-normal-${++counter}`;
   const res = await call("POST", "/articles", "tok-a", { id, title: "Workflow Native Article", destination: "education", articleType: "Research Paper", bodyHtml: "<p>x</p>" });
   assert.ok([200, 201].includes(res.status), JSON.stringify(res.body));
   const article = articleOf(id);
-  assert.equal(article.editorial_status, "legacy");
+  assert.equal(article.editorial_status, "draft");
   assert.equal(article.status, "draft");
 });
 
-check("a Contributor can directly publish a new open-subject article", async () => {
+check("a Contributor cannot directly publish a new normal article", async () => {
   const id = `new-published-${++counter}`;
   const res = await call("POST", "/articles", "tok-a", { id, title: "Trying To Publish", destination: "education", status: "published" });
-  assert.ok([200, 201].includes(res.status), JSON.stringify(res.body));
-  assert.equal(articleOf(id).status, "published");
-  assert.equal(articleOf(id).editorial_status, "legacy");
+  assert.equal(res.status, 409, JSON.stringify(res.body));
+  assert.equal(res.body.code, "editorial_workflow_publish_refused");
+  assert.equal(articleOf(id), undefined);
 });
 
 check("Ghostology is blocked for Contributors and available to designated leadership", async () => {

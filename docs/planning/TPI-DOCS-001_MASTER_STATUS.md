@@ -6,6 +6,19 @@ This snapshot supersedes older “current,” “next,” and release-state stat
 where later work has changed the status. Those older sections are retained as dated
 historical records.
 
+### Latest workflow and compatibility repair — November 27, 2026
+
+New normal Education Center documents now enter the Nova Editorial Workspace
+workflow as drafts. Direct publication at creation is refused server-side, while
+existing imported records remain readable through the protected compatibility
+path until they are explicitly prepared in Nova. Member-facing wording now uses
+“Imported Content” and “Compatibility Editor” instead of “legacy.” Existing
+authentication, entitlement, account-role, and route compatibility remains in
+place so older members and newly joining members retain the access they are
+entitled to. No production data rows were mass-converted. See the [current
+development status](../TPI-DEVELOPMENT/TPI-CURRENT-DEVELOPMENT-STATUS.md) and
+[completion record](../TPI-DEVELOPMENT/300-COMPLETED-WORK/2026-11-27-IMPORTED-CONTENT-WORKFLOW-REPAIR.md).
+
 ### Latest production security release — November 14, 2026
 
 Password storage modernization is complete, deployed, and live verified.

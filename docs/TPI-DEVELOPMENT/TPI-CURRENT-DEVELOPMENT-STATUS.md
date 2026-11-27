@@ -21,6 +21,34 @@ The lock is **DEPLOYED AND LIVE VERIFIED**. Release
 StudioFlow or Nova application asset changed. See [Protected Application
 Maintenance Lock](300-COMPLETED-WORK/2026-11-18-PROTECTED-APPLICATION-MAINTENANCE-LOCK.md).
 
+## 2026-11-27 — Imported content wording and new-document workflow repair
+
+Status: **IMPLEMENTED LOCALLY — PENDING GUARDED RELEASE.**
+
+The current create-article path now treats every new normal Education Center
+document as a Nova workflow document: it is created with public status `draft`
+and editorial status `draft`. A request that tries to create a new normal
+document directly as `published` is refused server-side with
+`409 editorial_workflow_publish_refused`. Publication therefore continues
+through Nova submission and the protected editorial review path rather than
+silently creating another direct-publish record.
+
+Existing imported or historical article rows remain readable and retain their
+compatibility behavior until they are explicitly prepared in Nova. This is a
+deliberate access-safety boundary: no production article rows were mass-
+converted, no member settings were changed, and no old login, entitlement,
+account-role, or route compatibility was removed. The compatibility state is
+now presented to members as **Imported Content** or **Compatibility Editor**;
+member-facing labels no longer call it “legacy.”
+
+The repair also updates the Nova content library, staff/entitlement messages,
+and compatibility import notices so new members see current workflow language
+without losing access to older material. Verification and guarded production
+release evidence will be added to the completion record after the release
+checks and isolated Firefox acceptance pass.
+
+See [Imported Content Wording and New-Document Workflow Repair](300-COMPLETED-WORK/2026-11-27-IMPORTED-CONTENT-WORKFLOW-REPAIR.md).
+
 ## 2026-11-18 — Nova login-return and transient session repair
 
 Status: **DEPLOYED AND LIVE VERIFIED.**
@@ -51,14 +79,13 @@ disposable rerun passed all 65 live checks before the unchanged certified
 candidate was deployed successfully.
 See [Nova Login Return and Session Repair](300-COMPLETED-WORK/2026-11-18-NOVA-LOGIN-RETURN-SESSION-REPAIR.md).
 
-## Current owner publication policy — 2026-11-16
+## Current owner publication policy — superseded 2026-11-27
 
-Standard Contributor articles in open Education Center subjects are not sent
-through an approval queue anymore. A Contributor with the required publishing
-access can select **Publish**, and the article becomes live in the Education
-Center and discoverable in the Member Feed. Saving without publishing remains
-a draft. Ghostology and TPI Videos retain their separate leadership-only
-authoring and publication restriction.
+The former direct-publish policy for new standard Contributor articles is
+superseded by the 2026-11-27 workflow repair above. New normal documents are
+saved as Nova drafts and must be submitted through the protected editorial
+workflow before publication. Ghostology and TPI Videos retain their separate
+leadership-only authoring and publication restrictions.
 
 Older articles that were already enrolled in the historical editorial review
 workflow retain their recorded state until a separate migration decision is

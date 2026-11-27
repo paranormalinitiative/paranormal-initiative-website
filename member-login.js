@@ -313,7 +313,7 @@
       subtitle: article.subtitle,
       href: article.href,
       destination: article.destination || "",
-      contributionType: article.contributionType || "Legacy Site Page",
+      contributionType: article.contributionType || "Imported Site Page",
       status: "legacy-published",
       legacy: true
     }));

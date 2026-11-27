@@ -2045,7 +2045,7 @@ async function handleAdminRevokeCreatorStudioAccess(path, request, env, actingUs
     FROM member_entitlements WHERE id = ?
   `).bind(entitlementId).first();
   if (!entitlement || entitlement.capability !== CAPABILITY.CREATOR || entitlement.sourceType !== "admin_grant") {
-    return json({ error: "Only a direct administrative Creator Studio grant can be revoked here. Membership and legacy sources are protected." }, 409, { "Cache-Control": "no-store" });
+    return json({ error: "Only a direct administrative Creator Studio grant can be revoked here. Membership and existing approved sources are protected." }, 409, { "Cache-Control": "no-store" });
   }
   try {
     const result = await revokeCapability(env, {
@@ -3402,7 +3402,7 @@ async function handleAdminStaffDirectory(request, env) {
       capabilities: definition.capabilities,
       areas: definition.areas,
       active: row.accountActive !== 0,
-      source: row.accountRole === "owner" || (!row.appointmentId && row.accountRole === "admin") ? "legacy account role" : "active appointment",
+      source: row.accountRole === "owner" || (!row.appointmentId && row.accountRole === "admin") ? "existing account role" : "active appointment",
       officeTitle: row.officeTitle || "",
       appointment: row.appointmentId ? {
         id: row.appointmentId,
@@ -5239,9 +5239,9 @@ async function handleCreateArticle(request, env, user) {
       return json({ error: "Only designated TPI leadership can create or edit Ghostology and TPI Videos content.", code: "education_leadership_required" }, 403);
     }
   }
-  // Standard Education contributions publish directly by owner choice; they do
-  // not need a reviewer/publisher approval round. Keep existing enrolled drafts
-  // on their current workflow state while new content remains outside it.
+  // Standard Education contributions are now workflow-native. Keep existing
+  // enrolled drafts on their current workflow state while imported records
+  // remain compatible until they are explicitly prepared in Nova.
   const editorialManager = await hasEditorialContentManagementAccess(env, user);
   // Members keep ownership of their own work. Owner, Executive, Full
   // Administrator, and Administrator appointments may manage another author's
@@ -5249,8 +5249,20 @@ async function handleCreateArticle(request, env, user) {
   if (existingArticle && existingArticle.created_by !== user.id && !editorialManager) {
     return json({ error: "This article belongs to another contributor." }, 403);
   }
+  // New normal documents enter Nova's protected editorial workflow as drafts.
+  // Only grandfathered imported records retain the compatibility direct-publish
+  // path; TPI Video continues to use its separate leadership workflow.
+  const isNewWorkflowArticle = !existingArticle
+    && !isLeadershipOnlyEducationDestination(destination)
+    && contributionType.toLowerCase() !== "tpi video";
+  if (isNewWorkflowArticle && status === "published") {
+    return json({
+      error: "New documents must be saved as drafts and submitted through Nova Editorial Workspace before publication.",
+      code: "editorial_workflow_publish_refused"
+    }, 409);
+  }
   // TPI-NOVA-004R6C: enrolled articles cannot be published or edited outside the
-  // editorial workflow. Legacy articles keep the existing direct-publish behavior.
+  // editorial workflow. Imported articles keep the existing direct-publish behavior.
   if (existingArticle && existingArticle.editorial_status && existingArticle.editorial_status !== "legacy") {
     if (status === "published") {
       return json({ error: "This article is in the editorial workflow. Publication is handled by editorial review, not by direct publish.", code: "editorial_workflow_publish_refused" }, 409);
@@ -5259,9 +5271,11 @@ async function handleCreateArticle(request, env, user) {
       return json({ error: "This article is locked while it is submitted for editorial review.", code: "editorial_locked" }, 409);
     }
   }
+  const storedStatus = isNewWorkflowArticle ? "draft" : status;
+  const editorialStatus = isNewWorkflowArticle ? "draft" : (existingArticle?.editorial_status || "legacy");
   const upsertResult = await env.TPI_DB.prepare(`
     INSERT INTO articles (id, destination, href, title, subtitle, article_type, author, source, body_html, article_html, labels, status, editorial_status, created_by, updated_at)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'legacy', ?, CURRENT_TIMESTAMP)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
     ON CONFLICT(id) DO UPDATE SET
       destination = excluded.destination,
       href = excluded.href,
@@ -5288,7 +5302,8 @@ async function handleCreateArticle(request, env, user) {
     String(data.bodyHtml || ""),
     String(data.articleHtml || ""),
     labels,
-    status,
+    storedStatus,
+    editorialStatus,
     user.id,
     editorialManager ? 1 : 0
   ).run();
@@ -5298,7 +5313,7 @@ async function handleCreateArticle(request, env, user) {
     return json({ error: "This article belongs to another contributor." }, 403);
   }
 
-  if (status === "published" && existingArticle?.status !== "published") {
+  if (storedStatus === "published" && existingArticle?.status !== "published") {
     await notifyActiveMembers(env, {
       title: `New educational content: ${title}`,
       body: subtitle || `${contributionType} by ${author || user.display_name || user.username}`,
@@ -5313,12 +5328,12 @@ async function handleCreateArticle(request, env, user) {
     await writeAdminAuditLog(env, user, "article.updated_by_manager", "article", id, {
       title,
       ownerId: existingArticle.created_by,
-      status,
+      status: storedStatus,
       editorialHistoryPreserved: true
     });
   }
 
-  return json({ article: { id, href, destination, title, subtitle, contributionType, author, source, labels, status } });
+  return json({ article: { id, href, destination, title, subtitle, contributionType, author, source, labels, status: storedStatus, editorialStatus } });
 }
 
 async function handleAdminArticles(request, env, actingUser) {
@@ -5878,7 +5893,7 @@ async function handleDeleteArticle(path, env, user) {
         documentAvailable: false,
         removedFromPublic: false,
         publicEducationCenterPreserved: true,
-        message: "The published Education Center article remains live. This legacy item has no separate Nova working document to remove."
+        message: "The published Education Center article remains live. This imported item has no separate Nova working document to remove."
       });
     }
     const novaItem = await env.TPI_DB.prepare("SELECT id, owner_id AS ownerId, status, version FROM nova_items WHERE id = ? AND owner_id = ?").bind(article.novaItemId, article.created_by).first();

@@ -32,7 +32,7 @@
         const label = row.roleCode === "executive" ? row.officeTitle : row.roleCode.replaceAll("_", " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
         const current = row.status === "active";
         return `<tr><td><strong>${esc(row.displayName || row.username)}</strong><small>${esc(row.username)}</small></td><td>${esc(label)}</td><td>${esc(row.status)}</td><td>${esc(row.appointedAt || "—")}</td><td>${esc(row.status === "active" ? row.reason : row.changeNote || row.reason || "—")}</td><td>${current ? `<button type="button" class="admin-center-refresh" data-admin-staff-revoke="${esc(row.id)}">Revoke</button>` : "—"}</td></tr>`;
-      }).join("") : '<tr><td colspan="6">No staff appointments yet. Legacy Owner and Administrator account roles remain recognized.</td></tr>';
+      }).join("") : '<tr><td colspan="6">No staff appointments yet. Existing Owner and Administrator account roles remain recognized.</td></tr>';
     } catch (error) {
       host.innerHTML = `<tr><td colspan="6">${esc(error.message)}. Staff appointment management is available to Owner and Executive leadership.</td></tr>`;
     }
