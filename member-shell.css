@@ -2407,6 +2407,19 @@ body.member-mode section + section {
     margin-top: 24px;
 }
 
+/* Published articles keep one centered reading column inside the member shell.
+   The general member-section rule above intentionally expands public sections,
+   but the article response and comments belong to the paper's reading width. */
+body.member-mode .published-article-root,
+body.member-mode .member-main > .paper-engagement,
+body.member-mode .member-main > .tpi-comments {
+    width: 100%;
+    max-width: 980px;
+    margin-left: auto;
+    margin-right: auto;
+    box-sizing: border-box;
+}
+
 /* Restyle global h2 inside member mode */
 body.member-mode .member-main h2 {
     font-size: 20px;
