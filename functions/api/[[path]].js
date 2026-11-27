@@ -12,6 +12,7 @@ import { fetchExternalLinkPreview, isSafePreviewUrl } from "../../lib/link-previ
 import { isLocalEnvironment, localFetch } from "../../lib/outbound-fetch.js";
 import { passwordResetEmail, randomCode, sendEmail, verificationEmail } from "../../lib/email.js";
 import { hashPassword, hashRateLimitKey, isLegacyPasswordHash, verifyPassword } from "../../lib/passwords.js";
+import { normalizeCommunityText } from "../../lib/community-text.js";
 import {
   CAPABILITY,
   MEMBERSHIP_CLASSES,
@@ -7219,7 +7220,7 @@ async function handleCreateCommunityPost(request, env, user) {
   const data = await readJson(request);
   const categoryId = clean(data.categoryId) || "general";
   const title = clean(data.title).slice(0, 160);
-  const body = clean(data.body).slice(0, 6000);
+  const body = normalizeCommunityText(data.body).slice(0, 6000).trim();
   const attachments = sanitizeCommunityAttachments(data.attachments);
   if (!title || !body) return json({ error: "Post title and message are required." }, 400);
 
@@ -7246,7 +7247,7 @@ async function handleUpdateCommunityPost(path, request, env, user) {
   if (!postId) return json({ error: "Post id is required." }, 400);
   const data = await readJson(request);
   const title = clean(data.title).slice(0, 160);
-  const body = clean(data.body).slice(0, 6000);
+  const body = normalizeCommunityText(data.body).slice(0, 6000).trim();
   if (!title && !body) return json({ error: "Nothing to update." }, 400);
 
   // Owner or admin only.
@@ -7351,7 +7352,7 @@ async function handleCreateCommunityComment(path, request, env, user) {
   if (accessError) return json({ error: accessError }, 403);
   const postId = clean(decodeURIComponent(path.match(/^\/community\/posts\/([^/]+)\/comments$/)?.[1] || ""));
   const data = await readJson(request);
-  const body = clean(data.body).slice(0, 6000);
+  const body = normalizeCommunityText(data.body).slice(0, 6000).trim();
   const attachments = sanitizeCommunityAttachments(data.attachments);
   if (!postId || !body) return json({ error: "Post id and message are required." }, 400);
 

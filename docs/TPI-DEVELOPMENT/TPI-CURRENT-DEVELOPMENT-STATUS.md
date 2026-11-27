@@ -21,6 +21,27 @@ The lock is **DEPLOYED AND LIVE VERIFIED**. Release
 StudioFlow or Nova application asset changed. See [Protected Application
 Maintenance Lock](300-COMPLETED-WORK/2026-11-18-PROTECTED-APPLICATION-MAINTENANCE-LOCK.md).
 
+## 2026-11-27 — Community Feed formatting and compatibility audit
+
+Status: **IMPLEMENTED — GUARDED RELEASE PENDING.** Community posts and comments
+now normalize safe plain text at the Worker boundary, preserve paragraph
+structure from rich clipboard pastes, and render readable paragraph spacing and
+intentional line breaks across the shared feed and member profile feeds. The
+change does not permit author HTML; links remain safely linkified by the feed
+renderer.
+
+The site-wide compatibility audit found no active legacy gate blocking normal
+members, Nova contributors, or ordinary publication. Historical database states,
+password records, route aliases, imported content, and editorial audit rows are
+compatibility-only and remain protected until a deliberate migration; removing
+them blindly would risk access or history. The current contributor rule remains
+direct publishing with owner/administrator moderation after publication.
+
+Existing posts receive the improved renderer immediately. A post already saved
+as one flat paragraph cannot be safely re-divided without its source formatting,
+so the new rich-paste path preserves that structure for future posts and edits.
+See [Community Feed Formatting and Site-Wide Compatibility Audit](300-COMPLETED-WORK/2026-11-27-COMMUNITY-FEED-FORMATTING-AND-LEGACY-AUDIT.md).
+
 ## 2026-11-27 — Imported content wording and contributor publishing correction
 
 Status: **DEPLOYED AND LIVE VERIFIED.**

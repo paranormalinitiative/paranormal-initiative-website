@@ -2213,8 +2213,18 @@
             color: #c3cfda;
             font-size: 14px;
             line-height: 1.55;
-            white-space: pre-wrap;
+            white-space: normal;
             word-break: break-word;
+        }
+
+        .feed-card-body p,
+        .feed-comment-body p {
+            margin: 0 0 0.9em;
+        }
+
+        .feed-card-body p:last-child,
+        .feed-comment-body p:last-child {
+            margin-bottom: 0;
         }
 
         .feed-card-post-title {
@@ -4603,7 +4613,7 @@
                 ? event.target.closest("textarea[data-composer-body], textarea[data-comment-input], textarea[data-edit-textarea]")
                 : null;
             if (!target || !event.clipboardData || typeof event.clipboardData.getData !== "function") return;
-            var text = event.clipboardData.getData("text/plain");
+            var text = getCommunityPasteText(event.clipboardData);
             if (text === null || text === undefined) return;
             event.preventDefault();
             var start = typeof target.selectionStart === "number" ? target.selectionStart : target.value.length;
@@ -4615,6 +4625,41 @@
             }
             target.dispatchEvent(new Event("input", { bubbles: true }));
         }, true);
+    }
+
+    function normalizeCommunityText(value) {
+        return String(value || "")
+            .replace(/\r\n?/g, "\n")
+            .replace(/\u00a0/g, " ")
+            .replace(/[\u200B-\u200D\uFEFF]/g, "")
+            .split("\n")
+            .map(function(line) { return line.replace(/\t/g, "    ").replace(/[ \t]+$/g, ""); })
+            .join("\n")
+            .replace(/\n{3,}/g, "\n\n")
+            .trim();
+    }
+
+    function getCommunityPasteText(clipboard) {
+        var plain = clipboard.getData("text/plain");
+        var rich = clipboard.getData("text/html");
+        if (!rich || !/<(?:p|div|br|h[1-6]|li|blockquote|pre)\b/i.test(rich) || typeof DOMParser === "undefined") {
+            return normalizeCommunityText(plain);
+        }
+        try {
+            var documentCopy = new DOMParser().parseFromString(rich, "text/html");
+            var blockTags = { P: true, DIV: true, H1: true, H2: true, H3: true, H4: true, H5: true, H6: true, LI: true, BLOCKQUOTE: true, PRE: true };
+            function read(node) {
+                if (node.nodeType === Node.TEXT_NODE) return node.nodeValue || "";
+                if (node.nodeType !== Node.ELEMENT_NODE) return "";
+                if (node.tagName === "BR") return "\n";
+                var content = Array.from(node.childNodes || []).map(read).join("");
+                return blockTags[node.tagName] ? "\n" + content.trim() + "\n" : content;
+            }
+            var converted = normalizeCommunityText(read(documentCopy.body));
+            return converted || normalizeCommunityText(plain);
+        } catch (error) {
+            return normalizeCommunityText(plain);
+        }
     }
 
     function renderPreviews() {
@@ -4779,7 +4824,7 @@
     }
 
     async function submitPost() {
-        var body = composerBody ? composerBody.value.trim() : "";
+        var body = composerBody ? normalizeCommunityText(composerBody.value) : "";
         var hasMedia = pendingAttachments.length > 0;
         if (!body && !hasMedia) return;
         var title = autoTitle(body) || (hasMedia ? "Shared media" : "");
@@ -5046,7 +5091,7 @@
     }
 
     function renderFeedBody(body, previewLimit) {
-        var text = String(body || "");
+        var text = normalizeCommunityText(body);
         var preview = previewLimit && text.length > previewLimit;
         if (preview) {
             var clipped = text.substring(0, previewLimit);
@@ -5055,21 +5100,26 @@
             text = clipped.trimEnd() + "…";
         }
         var urlPattern = /https?:\/\/[^\s<>"']+|\/(?:education-center|published-article|paper-editor|member-home)(?:\?[^\s<>"']*)?(?:#[^\s<>"']*)?/gi;
-        var html = "";
-        var cursor = 0;
-        text.replace(urlPattern, function(match, offset) {
-            var cleanMatch = match;
-            var trailing = cleanMatch.match(/[),.!?;:]+$/);
-            if (trailing) cleanMatch = cleanMatch.slice(0, -trailing[0].length);
-            html += escapeHtml(text.slice(cursor, offset));
-            var href = /^https?:\/\//i.test(cleanMatch) ? cleanMatch : (window.preserveMemberMode ? window.preserveMemberMode(cleanMatch) : cleanMatch);
-            html += '<a href="' + escapeAttr(href) + '"' + (/^https?:\/\//i.test(cleanMatch) ? ' target="_blank" rel="noopener noreferrer ugc"' : '') + '>' + escapeHtml(cleanMatch) + '</a>';
-            if (trailing) html += escapeHtml(trailing[0]);
-            cursor = offset + match.length;
-            return match;
-        });
-        html += escapeHtml(text.slice(cursor));
-        return html;
+        function linkify(value) {
+            var html = "";
+            var cursor = 0;
+            value.replace(urlPattern, function(match, offset) {
+                var cleanMatch = match;
+                var trailing = cleanMatch.match(/[),.!?;:]+$/);
+                if (trailing) cleanMatch = cleanMatch.slice(0, -trailing[0].length);
+                html += escapeHtml(value.slice(cursor, offset));
+                var href = /^https?:\/\//i.test(cleanMatch) ? cleanMatch : (window.preserveMemberMode ? window.preserveMemberMode(cleanMatch) : cleanMatch);
+                html += '<a href="' + escapeAttr(href) + '"' + (/^https?:\/\//i.test(cleanMatch) ? ' target="_blank" rel="noopener noreferrer ugc"' : '') + '>' + escapeHtml(cleanMatch) + '</a>';
+                if (trailing) html += escapeHtml(trailing[0]);
+                cursor = offset + match.length;
+                return match;
+            });
+            return html + escapeHtml(value.slice(cursor));
+        }
+        return text.split(/\n{2,}/).map(function(paragraph) {
+            var paragraphHtml = linkify(paragraph).replace(/\n/g, "<br>");
+            return paragraphHtml ? "<p>" + paragraphHtml + "</p>" : "";
+        }).join("");
     }
 
     // ===== LINK PREVIEW CARDS (Facebook-style) =====
@@ -5451,9 +5501,9 @@
         saveBtn.disabled = true;
         saveBtn.textContent = "Saving...";
         try {
-            var result = await window.TPIApi.updateCommunityPost(postId, { body: ta.value.trim() });
+            var result = await window.TPIApi.updateCommunityPost(postId, { body: normalizeCommunityText(ta.value) });
             var bodyWrap = card.querySelector("[data-body-wrap]");
-            var newText = result.body || ta.value.trim();
+            var newText = result.body || normalizeCommunityText(ta.value);
             bodyWrap.innerHTML = (card.querySelector(".feed-card-post-title") ? card.querySelector(".feed-card-post-title").outerHTML : "") + '<div class="feed-card-body">' + renderFeedBody(newText) + '</div>';
             delete bodyWrap.dataset.editing;
             delete bodyWrap.dataset.originalHtml;
@@ -5505,7 +5555,7 @@
                         '<span class="feed-comment-date">' + escapeHtml(formatDate(c.createdAt)) + (c.editedAt ? ' &middot; Edited' : '') + '</span>' +
                         (isOwn ? '<button type="button" class="feed-comment-delete" data-comment-delete="' + escapeAttr(c.id) + '" title="Delete comment" aria-label="Delete comment">&times;</button>' : "") +
                     '</div>' +
-                    '<p class="feed-comment-body">' + escapeHtml(c.body || "") + '</p>' +
+                    '<div class="feed-comment-body">' + renderFeedBody(c.body || "", 0) + '</div>' +
                     '<div class="feed-comment-actions">' +
                         '<button type="button" class="feed-comment-like' + (c.userReaction ? ' is-liked' : '') + '" data-comment-reaction="' + escapeAttr(c.id) + '">&#128077; ' + (c.userReaction ? "Liked" : "Like") + (likes ? ' <span class="action-count">' + likes + '</span>' : "") + '</button>' +
                     '</div>' +

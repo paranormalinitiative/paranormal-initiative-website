@@ -31,6 +31,15 @@ Edition acceptance passed **65/65**, and release
 `406c0411-4e5c-47e1-ad27-9060616a2990` at 100% traffic. The rollback target is
 `2a8c8bbd-7660-4f36-8a33-292757aa08cb`.
 
+### Latest Community Feed formatting and compatibility audit — November 27, 2026
+
+Community posts and comments now normalize safe plain text, preserve paragraph
+structure from rich clipboard pastes, and render consistent paragraph spacing and
+line breaks in shared and member-specific feeds. The active normal-member and
+normal-contributor paths have no legacy access or publication blocker. Historical
+states and records remain compatibility-only so account access and audit history
+are preserved. See the [completion record](../TPI-DEVELOPMENT/300-COMPLETED-WORK/2026-11-27-COMMUNITY-FEED-FORMATTING-AND-LEGACY-AUDIT.md).
+
 ### Latest production security release — November 14, 2026
 
 Password storage modernization is complete, deployed, and live verified.
