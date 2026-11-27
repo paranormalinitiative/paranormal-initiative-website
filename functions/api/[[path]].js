@@ -7507,17 +7507,18 @@ async function handleListComments(request, env) {
 async function handleCreateComment(request, env) {
   const data = await readJson(request);
   const user = await getSessionUser(request, env);
-  if (user) {
-    const accessError = await getMemberActionAccessError(env, user, "comment");
-    if (accessError) return json({ error: accessError }, 403);
-  }
+  if (!user) return json({ error: "Member login required to comment as yourself.", code: "auth_required" }, 401);
+  const accessError = await getMemberActionAccessError(env, user, "comment");
+  if (accessError) return json({ error: accessError }, 403);
   const id = crypto.randomUUID();
   const pageId = clean(data.pageId);
   const text = clean(data.text);
   if (!pageId || !text) return json({ error: "pageId and text are required." }, 400);
 
-  const useContributor = Boolean(user && data.useContributorProfile !== false);
-  const status = useContributor ? "approved" : "pending";
+  // Comments are always attributed to the authenticated member.  Ignore legacy
+  // client-provided identity fields so stale pages cannot post anonymously or
+  // impersonate another contributor.
+  const status = "approved";
   await env.TPI_DB.prepare(`
     INSERT INTO comments (id, page_id, parent_id, name, author_title, text, status, contributor_id)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?)
@@ -7525,14 +7526,23 @@ async function handleCreateComment(request, env) {
     id,
     pageId,
     clean(data.parentId),
-    useContributor ? user.display_name : clean(data.name),
-    useContributor ? user.title || user.role : clean(data.authorTitle),
+    user.display_name,
+    user.title || user.role,
     text,
     status,
-    useContributor ? user.id : null
+    user.id
   ).run();
 
-  return json({ ok: true, id, status });
+  return json({
+    ok: true,
+    id,
+    status,
+    author: {
+      username: user.username,
+      displayName: user.display_name,
+      title: user.title || user.role
+    }
+  });
 }
 
 const LIVE_REACTIONS = new Set(["like", "love", "care", "haha", "wow", "sad", "angry"]);
@@ -12723,6 +12733,24 @@ async function attachCommunityMedia(env, items, targetType) {
     safeItems.forEach(item => { item.attachments = item.attachments || []; });
   }
   return safeItems;
+}
+
+const ARTICLE_REACTIONS = new Set(["like", "love"]);
+
+function isAllowedArticleReaction(value) {
+  return ARTICLE_REACTIONS.has(String(value || "").toLowerCase());
+}
+
+async function getArticleReactionSummary(env, pageId) {
+  const { results } = await env.TPI_DB.prepare(`
+    SELECT reaction, COUNT(*) AS count
+    FROM article_reactions
+    WHERE page_id = ?
+    GROUP BY reaction
+  `).bind(pageId).all();
+  return Object.fromEntries((results || [])
+    .filter(row => isAllowedArticleReaction(row.reaction))
+    .map(row => [row.reaction, Number(row.count || 0)]));
 }
 
 const COMMUNITY_REACTIONS = new Set(["like", "love", "care", "haha", "wow", "sad", "angry"]);

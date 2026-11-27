@@ -20,6 +20,7 @@ const shell = read("member-shell.js");
 const login = read("member-login.js");
 const home = read("member-home.html");
 const api = read("functions/api/[[path]].js");
+const sharedIncludes = read("includes.js");
 const profile = read("member-profile.html");
 const productionConfig = read("wrangler.toml");
 
@@ -60,6 +61,9 @@ check("Member Home Friends shortcut opens the existing Friends workspace", home.
 check("Community file uploads are recorded in Files and attached to the feed post", home.includes("window.TPIApi.uploadCommunityMedia") && home.includes("window.TPIApi.createCommunityPost") && api.includes("handleCommunityMediaUpload") && api.includes("const libraryId = await recordMemberUpload(env, user, key, upload)") && api.includes('await insertCommunityAttachments(env, postId, "post", attachments)') && read("lib/member-library.js").includes("WHERE owner_id=? AND kind=?"));
 check("Published Nova Education articles are part of the shared member-home discovery feed", api.includes("const socialOnly = url.searchParams.get(\"scope\") === \"community\";") && api.includes("'article' AS type") && home.includes("window.TPIApi.communityFeed(FEED_LIMIT, feedOffset);" ) && home.includes("window.TPIApi.userFeed(profileUser.username, FEED_LIMIT, feedOffset)"));
 check("The member-home refresh notice detects a newly published article as well as a new community post", home.includes("var latest = (latestData.items || [])[0];") && home.includes("getAttribute(\"data-article-id\")") && home.includes("var latestKey = latest ? String(latest.type || \"\")"));
+check("Published article reactions remain member-authenticated and migration-aware", api.includes("handleArticleReactions") && api.includes("requireMember(request, env, user => handleSetArticleReaction") && api.includes("migrationRequired: true") && sharedIncludes.includes("/articles/reactions?pageId="));
+check("Article comments require an authenticated member and use server identity", api.includes('Member login required to comment as yourself.') && api.includes('const status = "approved";') && api.includes("user.display_name") && api.includes("contributor_id") && !api.includes("useContributor ? user && data.useContributorProfile"));
+check("Article comment UI has no anonymous author or local fallback path", !sharedIncludes.includes("Anonymous Contributor") && !sharedIncludes.includes("useContributorProfile") && !sharedIncludes.includes("local-prototype") && sharedIncludes.includes("Sign in as a TPI member to comment"));
 
 const failed = checks.filter(row => !row.pass);
 console.log(`\nMember interaction verification: ${checks.length - failed.length}/${checks.length} passed`);

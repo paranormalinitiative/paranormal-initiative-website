@@ -153,6 +153,8 @@ async function browserFetch(path, options = {}) {
 
 async function cleanupArticle(articleId) {
   if (!articleId || !driver) return;
+  await driver.manage().deleteCookie("tpi_session").catch(() => {});
+  await driver.manage().addCookie({ name: "tpi_session", value: author.token, path: "/" }).catch(() => {});
   await browserFetch(`/api/articles/${encodeURIComponent(articleId)}`, { method: "DELETE" }).catch(() => {});
 }
 
@@ -252,6 +254,45 @@ try {
     const card = document.querySelector(`[data-feed-type='article'][data-article-id='${CSS.escape(id)}']`);
     return Boolean(card?.querySelector("a[href*='published-article.html']"));
   }, articleId));
+
+  // The same disposable journey now verifies the article interaction APIs
+  // immediately after publication. The source contract separately verifies
+  // that the published page exposes no anonymous identity controls.
+  const reactionsBefore = await browserFetch(`/api/articles/reactions?pageId=${encodeURIComponent(`published-article:${articleId}`)}`);
+  check("published article reactions load without a migration warning", reactionsBefore.status === 200 && !reactionsBefore.body?.migrationRequired, JSON.stringify(reactionsBefore.body));
+
+  const likeResult = await browserFetch("/api/articles/reactions", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ pageId: `published-article:${articleId}`, reaction: "like" })
+  });
+  check("signed-in member can Like a published article", likeResult.status === 200 && likeResult.body?.userReaction === "like" && Number(likeResult.body?.reactionCounts?.like) === 1, JSON.stringify(likeResult.body));
+
+  const loveResult = await browserFetch("/api/articles/reactions", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ pageId: `published-article:${articleId}`, reaction: "love" })
+  });
+  check("signed-in member can Love a published article", loveResult.status === 200 && loveResult.body?.userReaction === "love" && Number(loveResult.body?.reactionCounts?.love) === 1 && !loveResult.body?.reactionCounts?.like, JSON.stringify(loveResult.body));
+
+  const commentText = `Reader comment ${runId}`;
+  const commentResult = await browserFetch("/api/comments", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ pageId: `published-article:${articleId}`, name: "Anonymous Contributor", text: commentText })
+  });
+  const commentsAfter = await browserFetch(`/api/comments?pageId=${encodeURIComponent(`published-article:${articleId}`)}`);
+  const savedComment = (commentsAfter.body?.comments || []).find(item => item.text === commentText);
+  check("signed-in member can comment with server-owned identity", commentResult.status === 200 && savedComment?.name === "Combined Paper Author" && savedComment?.authorUsername === author.username, JSON.stringify({ comment: commentResult.body, savedComment }));
+
+  await driver.manage().deleteCookie("tpi_session");
+  const anonymousComment = await browserFetch("/api/comments", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ pageId: `published-article:${articleId}`, name: "Anonymous Contributor", text: "must be rejected" })
+  });
+  check("anonymous article comments are rejected server-side", anonymousComment.status === 401 && anonymousComment.body?.code === "auth_required", JSON.stringify(anonymousComment.body));
+  await driver.manage().addCookie({ name: "tpi_session", value: author.token, path: "/" });
 } catch (error) {
   check("combined Nova editor-to-feed browser journey completes", false, error instanceof Error ? error.message : String(error));
 } finally {

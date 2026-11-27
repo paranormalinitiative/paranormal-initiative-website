@@ -688,7 +688,6 @@
             <label><span>Affiliation</span><input name="affiliation" type="text"></label>
             <label><span>Organization</span><input name="organization" type="text"></label>
             <label><span>Website</span><input name="website" type="url"></label>
-            <label class="access-checkbox"><input name="commentSignature" type="checkbox" checked><span>Use this name and title automatically on comments and replies.</span></label>
             <button type="submit">Add Contributor</button>
           </form>
           <div class="contributor-list">
@@ -725,7 +724,7 @@
       affiliation: String(data.get("affiliation") || "").trim(),
       organization: String(data.get("organization") || "").trim(),
       website: String(data.get("website") || "").trim(),
-      commentSignatureEnabled: data.get("commentSignature") === "on",
+      commentSignatureEnabled: true,
       active: true
     });
     saveUsers(users);
@@ -2115,7 +2114,7 @@ ${articleHtml}
   }
 
   function renderEditorModerationComment(comment, statusFilter) {
-    const author = [comment.name || "Anonymous Contributor", comment.authorTitle].filter(Boolean).join(" - ");
+    const author = [comment.name || "TPI Member", comment.authorTitle].filter(Boolean).join(" - ");
     const pageUrl = comment.pageId || "";
     const date = comment.createdAt ? new Date(comment.createdAt).toLocaleString() : "";
     return `

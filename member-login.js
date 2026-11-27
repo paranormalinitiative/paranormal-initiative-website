@@ -1527,7 +1527,7 @@
   }
 
   function renderModerationComment(comment, statusFilter) {
-    const author = [comment.name || "Anonymous Contributor", comment.authorTitle].filter(Boolean).join(" - ");
+    const author = [comment.name || "TPI Member", comment.authorTitle].filter(Boolean).join(" - ");
     const pageUrl = comment.pageId || "";
     const date = comment.createdAt ? new Date(comment.createdAt).toLocaleString() : "";
     return `
@@ -1846,7 +1846,6 @@
         profileForm.bio.oninput = updateBioCount;
         updateBioCount();
       }
-      profileForm.commentSignature.checked = user.commentSignatureEnabled !== false;
     }
   }
 
@@ -2296,7 +2295,7 @@
         photoUrl,
         profileBannerUrl,
         bio: String(data.get("bio") || "").trim(),
-        commentSignatureEnabled: data.get("commentSignature") === "on"
+        commentSignatureEnabled: true
       };
       if (isProtectedOrgTitle(payload.title)) {
         let currentRole = "";
@@ -2552,7 +2551,7 @@
             displayName,
             email,
             title: "Member",
-            commentSignatureEnabled: data.get("commentSignature") === "on",
+            commentSignatureEnabled: true,
             communityRulesVersion: window.TPICommunityRules?.version || "2026-11-21"
           });
           if (!registration?.signedIn) throw new Error("Account was created, but the sign-in session was not ready. Use Member Login above.");
@@ -2586,7 +2585,7 @@
         correspondence: email,
         title: "Member",
         role: "member",
-        commentSignatureEnabled: data.get("commentSignature") === "on",
+        commentSignatureEnabled: true,
         communityRulesVersion: window.TPICommunityRules?.version || "2026-11-21",
         active: true
       });
@@ -2676,7 +2675,7 @@
           affiliation: String(data.get("affiliation") || "").trim(),
           organization: String(data.get("organization") || "").trim(),
           website: String(data.get("website") || "").trim(),
-          commentSignatureEnabled: data.get("commentSignature") === "on",
+          commentSignatureEnabled: true,
           communityRulesVersion: window.TPICommunityRules?.version || "2026-11-21"
         });
         setStatus("Contributor login created. Go to Member Login and sign in.", false);
@@ -2711,7 +2710,7 @@
       affiliation: String(data.get("affiliation") || "").trim(),
       organization: String(data.get("organization") || "").trim(),
       website: String(data.get("website") || "").trim(),
-      commentSignatureEnabled: data.get("commentSignature") === "on",
+      commentSignatureEnabled: true,
       communityRulesVersion: window.TPICommunityRules?.version || "2026-11-21",
       active: true
     });

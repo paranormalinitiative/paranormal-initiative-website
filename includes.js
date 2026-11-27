@@ -180,7 +180,7 @@
     if (!document.querySelector("link[data-tpi-member-shell-css]")) {
       const stylesheet = document.createElement("link");
       stylesheet.rel = "stylesheet";
-      stylesheet.href = "/member-shell.css?v=64";
+      stylesheet.href = "/member-shell.css?v=65";
       stylesheet.dataset.tpiMemberShellCss = "1";
       document.head.appendChild(stylesheet);
     }
@@ -190,7 +190,7 @@
 
     await new Promise((resolve, reject) => {
       const script = document.createElement("script");
-      script.src = "/member-shell.js?v=63";
+      script.src = "/member-shell.js?v=66";
       script.dataset.tpiMemberShellAuto = "1";
       script.onload = resolve;
       script.onerror = reject;
@@ -432,9 +432,9 @@
     const pageId = isPublishedArticleRoute && articleId ? `published-article:${articleId}` : currentPage;
     if (!shouldShowComments(currentPage, isPublishedArticleRoute)) return;
 
-    const storageKey = `tpiComments:${pageId}`;
-    const contributorSignature = getContributorSignature();
-    let cloudflareComments = null;
+    let cloudflareComments = [];
+    let commentsLoaded = false;
+    let signedInUser = null;
 
     async function apiRequest(path, options = {}) {
       const response = await fetch(`/api${path}`, {
@@ -443,8 +443,13 @@
         ...options,
         body: options.body ? JSON.stringify(options.body) : undefined
       });
-      if (!response.ok) throw new Error("Cloudflare API request failed.");
-      return response.json();
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        const error = new Error(data.error || "Cloudflare API request failed.");
+        error.status = response.status;
+        throw error;
+      }
+      return data;
     }
 
     function shouldShowComments(currentPage, isPublishedArticleRoute) {
@@ -481,38 +486,30 @@
     }
 
     function getComments() {
-      if (cloudflareComments) return cloudflareComments;
-      try {
-        const comments = JSON.parse(localStorage.getItem(storageKey) || "[]");
-        let changed = false;
-        const normalized = comments.map(comment => {
-          const normalizedComment = {
-            ...comment,
-            id: comment.id || makeCommentId(),
-            replies: Array.isArray(comment.replies) ? comment.replies : []
-          };
-          if (!comment.id || !Array.isArray(comment.replies)) changed = true;
-          return normalizedComment;
-        });
-        if (changed) saveComments(normalized);
-        return normalized;
-      } catch (error) {
-        return [];
-      }
-    }
-
-    function saveComments(comments) {
-      localStorage.setItem(storageKey, JSON.stringify(comments));
+      return Array.isArray(cloudflareComments) ? cloudflareComments : [];
     }
 
     async function loadCloudflareComments() {
       try {
         const data = await apiRequest(`/comments?pageId=${encodeURIComponent(pageId)}`);
         cloudflareComments = data.comments || [];
-        renderComments();
+        commentsLoaded = true;
       } catch (error) {
-        cloudflareComments = null;
+        cloudflareComments = [];
+        commentsLoaded = false;
       }
+      renderComments();
+    }
+
+    async function loadMemberSession() {
+      try {
+        const data = await apiRequest("/auth/me");
+        signedInUser = data.user || null;
+      } catch (error) {
+        signedInUser = null;
+      }
+      renderCommentComposer();
+      renderComments();
     }
 
     function escapeComment(value) {
@@ -690,45 +687,10 @@
       });
     }
 
-    function getContributorSignature() {
-      const username = localStorage.getItem("tpiEditorSession");
-      if (!username) return null;
-
-      let users = [];
-      try {
-        users = JSON.parse(localStorage.getItem("tpiEditorContributors") || "[]");
-      } catch (error) {
-        users = [];
-      }
-
-      const user = users.find(candidate => candidate.username === username && candidate.active !== false);
-      if (!user || user.commentSignatureEnabled === false) return null;
-
-      const name = user.displayName || user.username || "";
-      const title = user.title || user.role || "";
-      if (!name) return null;
-      return { name, title, username: user.username || "" };
-    }
-
-    function getSubmittedIdentity(form, nameField, useProfileField) {
-      const useProfile = contributorSignature && form.querySelector(`[name='${useProfileField}']`)?.checked;
-      if (useProfile) {
-        return {
-          name: contributorSignature.name,
-          authorTitle: contributorSignature.title,
-          authorUsername: contributorSignature.username
-        };
-      }
-
-      return {
-        name: String(new FormData(form).get(nameField) || "").trim(),
-        authorTitle: "",
-        authorUsername: ""
-      };
-    }
-
     function renderCommentAuthor(name, authorTitle, fallback, authorUsername) {
-      const displayName = escapeComment(name || fallback);
+      const suppliedName = String(name || "").trim();
+      const safeName = suppliedName && !/^anonymous contributor$/i.test(suppliedName) ? suppliedName : fallback;
+      const displayName = escapeComment(safeName);
       const nameHtml = authorUsername
         ? `<a href="contributor-profile.html?username=${encodeURIComponent(authorUsername)}">${displayName}</a>`
         : displayName;
@@ -745,17 +707,8 @@
     section.innerHTML = `
       <div class="tpi-comments-inner">
         <h2>Comments</h2>
-        <p>${contributorSignature ? `Signed in comments can use your contributor name and title automatically.` : `You may comment anonymously or add your name if you would like it shown.`}</p>
-        <form class="tpi-comment-form">
-          ${contributorSignature ? `
-          <label class="tpi-comment-profile">
-            <input name="useContributorProfile" type="checkbox" checked>
-            <span>Post as ${escapeComment(contributorSignature.name)}${contributorSignature.title ? ` - ${escapeComment(contributorSignature.title)}` : ""}</span>
-          </label>` : ""}
-          <label>
-            <span>Name (optional)</span>
-            <input name="name" type="text" placeholder="Anonymous Contributor">
-          </label>
+        <p class="tpi-comment-auth-state" role="status" aria-live="polite"></p>
+        <form class="tpi-comment-form" hidden>
           <label>
             <span>Comment</span>
             <textarea name="comment" rows="4" required></textarea>
@@ -766,13 +719,27 @@
       </div>
     `;
 
+    function renderCommentComposer() {
+      const authState = section.querySelector(".tpi-comment-auth-state");
+      const form = section.querySelector(".tpi-comment-form");
+      if (!signedInUser) {
+        authState.innerHTML = `Sign in as a TPI member to comment. <a href="member-login.html?next=${encodeURIComponent(window.location.pathname + window.location.search)}">Sign in to comment</a>`;
+        form.hidden = true;
+        return;
+      }
+      const name = escapeComment(signedInUser.displayName || signedInUser.username || "TPI member");
+      const title = signedInUser.title ? ` - ${escapeComment(signedInUser.title)}` : "";
+      authState.textContent = `Posting publicly as ${name}${title}.`;
+      form.hidden = false;
+    }
+
     function renderComments() {
       const list = section.querySelector(".tpi-comment-list");
       const comments = getComments();
       list.innerHTML = comments.length ? comments.map(comment => `
         <article class="tpi-comment">
           <div class="tpi-comment-meta">
-            ${renderCommentAuthor(comment.name, comment.authorTitle, "Anonymous Contributor", comment.authorUsername)}
+            ${renderCommentAuthor(comment.name, comment.authorTitle, "TPI Member", comment.authorUsername)}
             <time>${escapeComment(formatCommentDate(comment.createdAt))}</time>
           </div>
           <p>${escapeComment(comment.text)}</p>
@@ -789,128 +756,66 @@
               `).join("")}
             </div>
           ` : ""}
-          <form class="tpi-reply-form" data-comment-id="${escapeComment(comment.id || "")}">
-            ${contributorSignature ? `
-            <label class="tpi-comment-profile">
-              <input name="useContributorProfile" type="checkbox" checked>
-              <span>Reply as ${escapeComment(contributorSignature.name)}${contributorSignature.title ? ` - ${escapeComment(contributorSignature.title)}` : ""}</span>
-            </label>` : ""}
-            <label>
-              <span>Reply name (optional)</span>
-              <input name="name" type="text" placeholder="TPI Reply">
-            </label>
+          ${signedInUser ? `<form class="tpi-reply-form" data-comment-id="${escapeComment(comment.id || "")}">
             <label>
               <span>Reply</span>
               <textarea name="reply" rows="3" required></textarea>
             </label>
             <button type="submit">Reply</button>
-          </form>
+          </form>` : ""}
         </article>
       `).join("") : `<p class="tpi-comment-empty">No comments yet.</p>`;
     }
 
     section.addEventListener("submit", async event => {
       event.preventDefault();
+      if (!signedInUser) return;
       const replyForm = event.target.closest(".tpi-reply-form");
       if (replyForm) {
         const data = new FormData(replyForm);
-        const identity = getSubmittedIdentity(replyForm, "name", "useContributorProfile");
         const text = String(data.get("reply") || "").trim();
         if (!text) return;
 
         const comments = getComments();
         const comment = comments.find(item => item.id === replyForm.dataset.commentId);
         if (!comment) return;
-
-        if (cloudflareComments) {
-          try {
-            const result = await apiRequest("/comments", {
-              method: "POST",
-              body: {
-                pageId,
-                parentId: comment.id,
-                name: identity.name,
-                authorTitle: identity.authorTitle,
-                authorUsername: identity.authorUsername,
-                text,
-                useContributorProfile: Boolean(contributorSignature && replyForm.querySelector("[name='useContributorProfile']")?.checked)
-              }
-            });
-            replyForm.reset();
-            if (result.status === "pending") {
-              window.alert("Your reply was received and is waiting for approval.");
-            }
-            await loadCloudflareComments();
-            return;
-          } catch (error) {
-            // Fall back to local prototype below.
-          }
+        if (!commentsLoaded) return;
+        try {
+          await apiRequest("/comments", {
+            method: "POST",
+            body: { pageId, parentId: comment.id, text }
+          });
+          replyForm.reset();
+          await loadCloudflareComments();
+        } catch (error) {
+          window.alert(error.message || "Your reply could not be posted.");
         }
-
-        comment.replies = Array.isArray(comment.replies) ? comment.replies : [];
-        comment.replies.push({
-          name: identity.name,
-          authorTitle: identity.authorTitle,
-          authorUsername: identity.authorUsername,
-          text,
-          createdAt: new Date().toISOString()
-        });
-        saveComments(comments);
-        replyForm.reset();
-        renderComments();
         return;
       }
 
       const commentForm = event.target.closest(".tpi-comment-form");
       if (!commentForm) return;
       const data = new FormData(commentForm);
-      const identity = getSubmittedIdentity(commentForm, "name", "useContributorProfile");
       const text = String(data.get("comment") || "").trim();
       if (!text) return;
-
-      if (cloudflareComments) {
-        try {
-          const result = await apiRequest("/comments", {
-            method: "POST",
-            body: {
-              pageId,
-              name: identity.name,
-              authorTitle: identity.authorTitle,
-              text,
-              useContributorProfile: Boolean(contributorSignature && commentForm.querySelector("[name='useContributorProfile']")?.checked)
-            }
-          });
-          commentForm.reset();
-          if (result.status === "pending") {
-            window.alert("Your comment was received and is waiting for approval.");
-          }
-          await loadCloudflareComments();
-          return;
-        } catch (error) {
-          // Fall back to local prototype below.
-        }
+      if (!commentsLoaded) return;
+      try {
+        await apiRequest("/comments", {
+          method: "POST",
+          body: { pageId, text }
+        });
+        commentForm.reset();
+        await loadCloudflareComments();
+      } catch (error) {
+        window.alert(error.message || "Your comment could not be posted.");
       }
-
-      const comments = getComments();
-      comments.push({
-        id: makeCommentId(),
-        name: identity.name,
-        authorTitle: identity.authorTitle,
-        authorUsername: identity.authorUsername,
-        text,
-        replies: [],
-        status: "local-prototype",
-        createdAt: new Date().toISOString()
-      });
-      saveComments(comments);
-      commentForm.reset();
-      renderComments();
     });
 
     installPaperEngagement();
     footerHost.before(section);
     renderComments();
     loadCloudflareComments();
+    loadMemberSession();
   }
 
   function installPublishedArticleCards() {
