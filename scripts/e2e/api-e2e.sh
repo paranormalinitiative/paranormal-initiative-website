@@ -588,19 +588,19 @@ R=$(req GET "/contributors/me/articles" tok-a)
 check "member cannot list contributor articles" 403 "$R"
 R=$(req POST /articles tok-a '{"id":"e2e-forbidden","destination":"education-area-general.html","title":"nope","bodyHtml":"<p>x</p>","status":"draft"}')
 check "ordinary member cannot create articles" 403 "$R"
-R=$(req POST /articles tok-admin '{"id":"e2e-pub-article","destination":"education-area-general.html","title":"E2E Editorial Draft","subtitle":"editorial workflow test","articleType":"Research Paper","bodyHtml":"<p>draft body</p>","status":"draft"}')
-check "admin creates an editorial draft" 200 "$R" "d['article']['status']=='draft'"
-R=$(req POST /articles tok-admin '{"id":"e2e-pub-article","destination":"education-area-general.html","title":"E2E Published","subtitle":"published test","articleType":"Research Paper","bodyHtml":"<p>published body</p>","status":"published"}')
-check "new open-subject publication is routed through Nova review" 409 "$R" "d.get('code')=='editorial_workflow_publish_refused'"
+R=$(req POST /articles tok-contrib '{"id":"e2e-pub-article","destination":"education-area-general.html","title":"E2E Contributor Draft","subtitle":"contributor publishing test","articleType":"Research Paper","bodyHtml":"<p>draft body</p>","status":"draft"}')
+check "contributor creates an editorial draft" 200 "$R" "d['article']['status']=='draft'"
+R=$(req POST /articles tok-contrib '{"id":"e2e-pub-article","destination":"education-area-general.html","title":"E2E Published","subtitle":"published test","articleType":"Research Paper","bodyHtml":"<p>published body</p>","status":"published"}')
+check "contributor-access publication is direct" 200 "$R" "d['article']['status']=='published'"
 R=$(req GET "/articles" tok-a)
-check "direct-publication attempt is absent from member listings" 200 "$R" "not any(a.get('id')=='e2e-pub-article' for a in (d.get('articles') or []))"
-# Saving an editorial draft does not notify members; publication notification
-# behavior remains covered by the dedicated Nova editorial workflow suite.
+check "directly published article is visible in member listings" 200 "$R" "any(a.get('id')=='e2e-pub-article' for a in (d.get('articles') or []))"
+# Direct contributor publication creates one education notification; later
+# authoring changes do not send a second publication notification.
 R=$(req GET /notifications tok-b); N1=$(split "$R"; echo "$SPLIT_BODY" | python3 -c "import json,sys;print(len([n for n in json.load(sys.stdin)['notifications'] if n.get('type')=='education']))")
-R=$(req POST /articles tok-admin '{"id":"e2e-pub-article","destination":"education-area-general.html","title":"E2E Editorial Draft (edit)","subtitle":"editorial workflow test","articleType":"Research Paper","bodyHtml":"<p>draft body v2</p>","status":"draft"}')
-check "re-saving an editorial draft does not re-notify" 200 "$R" "d['article']['status']=='draft'"
+R=$(req POST /articles tok-contrib '{"id":"e2e-pub-article","destination":"education-area-general.html","title":"E2E Contributor Draft (edit)","subtitle":"contributor publishing test","articleType":"Research Paper","bodyHtml":"<p>draft body v2</p>","status":"draft"}')
+check "authoring a follow-up draft does not re-notify" 200 "$R" "d['article']['status']=='draft'"
 R=$(req GET /notifications tok-b); N2=$(split "$R"; echo "$SPLIT_BODY" | python3 -c "import json,sys;print(len([n for n in json.load(sys.stdin)['notifications'] if n.get('type')=='education']))")
-echo "NOTE  education notification count before/after editorial draft save: $N1/$N2 (must be equal)"
+echo "NOTE  education notification count before/after follow-up draft save: $N1/$N2 (must be equal)"
 R=$(req DELETE "/articles/e2e-draft-article" tok-a)
 check "member cannot delete articles" 403 "$R"
 R=$(req DELETE "/articles/e2e-pub-article" tok-admin)
