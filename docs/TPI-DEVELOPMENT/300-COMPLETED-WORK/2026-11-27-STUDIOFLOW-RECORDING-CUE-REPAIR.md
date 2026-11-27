@@ -1,7 +1,7 @@
 # StudioFlow Recording Cue and Save-State Repair
 
 Date: 2026-11-27
-Status: Implemented in source and staged for guarded release
+Status: Implemented, staged, and locally verified; pending guarded production release
 
 ## Owner-visible change
 
@@ -43,16 +43,26 @@ The follow-up recording-storage repair hardens the saved output path as well:
 - An unreadable result is reported as a failed save while its recovery
   checkpoint is retained instead of presenting a broken video card as saved.
 
+The microphone recording repair closes the remaining audio-path regression:
+
+- A missing microphone-volume preference now defaults to full microphone gain;
+  an absent browser-storage value can no longer coerce to zero and mute the
+  live microphone in the program mix.
+- An intentionally saved microphone-volume preference is still respected.
+- The recording/storage regression now decodes the saved recording and checks
+  for non-silent audio data, so a recording containing only Intro/Outro audio
+  cannot pass as a healthy live recording.
+
 ## Implementation evidence
 
 - Authoritative StudioFlow source commit:
-  `6e00057470dfb6773ab4d804a8930d06a1b81933`
+  `39302c932b6ab30fc8e91f5d82b967127174f181`
 - Deterministic staging command:
   `node scripts/stage-studioflow-authoritative.mjs --apply`
 - Reproducible source builds: passed.
 - Focused playback verification: 23/23 passed.
-- Recording and storage verification: 34/34 passed, including real browser
-  decode of the saved Library recording.
+- Recording and storage verification: 35/35 passed, including real browser
+  decode and non-silent audio verification of the saved Library recording.
 - Source build: passed with TypeScript and Vite.
 
 ## Intentional contract change

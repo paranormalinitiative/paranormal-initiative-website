@@ -139,11 +139,18 @@ self-sustaining child-list churn.
 - StudioFlow prefers VP8 WebM output for broad Firefox and Chromium playback
   compatibility, with the browser's other supported MediaRecorder formats as
   fallbacks.
+- The host microphone is included in the program audio mix. When no
+  microphone-volume preference exists in browser storage, the default gain is
+  full volume; an absent preference must never be interpreted as zero. A
+  deliberately saved volume preference remains authoritative.
 - A completed browser recording is decode-checked before it is indexed in the
   Library. A failed decode keeps the recovery checkpoint and reports that the
   recording was not safely saved.
 - Library hydration performs the same decode check after refresh so a broken
   browser-stored blob is never presented as a playable recording.
+- Recording regression coverage decodes saved audio and requires non-silent
+  audio data, preventing a file containing only Intro/Outro media from being
+  presented as a healthy live recording.
 
 ### After Intro Background Music
 
