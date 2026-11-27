@@ -35,14 +35,24 @@ cues require a playable local or server URL; when a saved Intro is still
 hydrating, recording retries it briefly and then continues on the live scene.
 The visible stage also explicitly starts the clip after media data is loaded.
 
+The follow-up recording-storage repair hardens the saved output path as well:
+
+- MediaRecorder now prefers broadly decodable VP8 WebM output before VP9.
+- Completed recordings are decode-checked before they are indexed in Library.
+- Library hydration decode-checks browser-stored recordings after refresh.
+- An unreadable result is reported as a failed save while its recovery
+  checkpoint is retained instead of presenting a broken video card as saved.
+
 ## Implementation evidence
 
 - Authoritative StudioFlow source commit:
-  `8854ee28320e4a1185a4cec74970615da9c62412`
+  `6e00057470dfb6773ab4d804a8930d06a1b81933`
 - Deterministic staging command:
   `node scripts/stage-studioflow-authoritative.mjs --apply`
 - Reproducible source builds: passed.
-- Focused playback verification: 21/21 passed.
+- Focused playback verification: 23/23 passed.
+- Recording and storage verification: 34/34 passed, including real browser
+  decode of the saved Library recording.
 - Source build: passed with TypeScript and Vite.
 
 ## Intentional contract change

@@ -134,6 +134,17 @@ self-sustaining child-list churn.
   livestream. Only the production-owned recording-stop sequence finalizes a
   recording after its Outro.
 
+### Recording output validation
+
+- StudioFlow prefers VP8 WebM output for broad Firefox and Chromium playback
+  compatibility, with the browser's other supported MediaRecorder formats as
+  fallbacks.
+- A completed browser recording is decode-checked before it is indexed in the
+  Library. A failed decode keeps the recovery checkpoint and reports that the
+  recording was not safely saved.
+- Library hydration performs the same decode check after refresh so a broken
+  browser-stored blob is never presented as a playable recording.
+
 ### After Intro Background Music
 
 - Uses its assigned track from the Background Music media section.

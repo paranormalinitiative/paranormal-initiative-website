@@ -25,6 +25,8 @@ check("automatic production cues require a playable URL rather than metadata alo
 check("recording retries a refreshed Intro briefly before falling back to the live scene", source.includes("recordingIntroPendingRef") && source.includes("recordingIntroRetryTimerRef") && source.includes("Recording is on — restoring Intro"));
 check("clip playback errors restore the production scene", source.includes("onError={() => finishVideoClipPlayback(activeScene?.kind)}"));
 check("loaded clips are explicitly started in the visible stage", source.includes("onLoadedData={(event) => { void event.currentTarget.play().catch(() => undefined); }}"));
+check("recordings prefer broadly decodable VP8 WebM output", source.indexOf('"video/webm;codecs=vp8,opus"') < source.indexOf('"video/webm;codecs=vp9,opus"'));
+check("recordings are decode-checked before Library indexing", source.includes("ensurePlayableRecordingBlob") && source.includes("The browser could not decode the completed recording"));
 check("playback position is not persisted as workspace state", !bridge.includes("localStorage") && !bridge.includes("sessionStorage"));
 check("the production compositor clip is one-shot rather than looping", source.includes("clipVideo.loop = false") && bundle.includes(".loop=!1"));
 check("recording and livestream controls remain outside the playback bridge", !bridge.includes("MediaRecorder") && !bridge.includes("getUserMedia") && !bridge.includes("stopLiveStream"));
