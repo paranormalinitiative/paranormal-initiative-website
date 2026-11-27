@@ -18,10 +18,13 @@ check("removed stage videos are paused and reset", bridge.includes("record.remov
 check("the selected Intro/Outro control toggles playback off", bridge.includes("selected && (kind === \"intro\" || kind === \"outro\")") && bridge.includes("stopProgramPreview(true)"));
 check("switching scenes stops the previous program moment", bridge.includes("!selected && (kind === \"intro\" || kind === \"outro\" || kind === \"demo\")"));
 check("production start clears preview state without starting playback", bridge.includes('label === "record" || label === "go live"') && bridge.includes("Do not start playback here"));
+check("recording starts the assigned Intro or falls back to the demo scene", source.includes('queueAutomaticRecordingScene("intro")') && source.includes('function queueAutomaticRecordingScene'));
+check("recording stop plays the assigned Outro before finalizing", source.includes('queueAutomaticRecordingScene("outro")') && source.includes("finalizeProgramRecordingStop"));
+check("clip playback errors restore the production scene", source.includes("onError={() => finishVideoClipPlayback(activeScene?.kind)}"));
 check("playback position is not persisted as workspace state", !bridge.includes("localStorage") && !bridge.includes("sessionStorage"));
-check("the production compositor clip is one-shot rather than looping", bundle.includes('const P=document.createElement("video");P.playsInline=!0,P.autoplay=!0,P.loop=!1,P.muted=!0'));
+check("the production compositor clip is one-shot rather than looping", source.includes("clipVideo.loop = false") && bundle.includes(".loop=!1"));
 check("recording and livestream controls remain outside the playback bridge", !bridge.includes("MediaRecorder") && !bridge.includes("getUserMedia") && !bridge.includes("stopLiveStream"));
-check("natural Outro completion does not stop recording or livestreaming", !bundle.includes('u==="outro"&&(tt==="recording"&&xf(),') && !bundle.includes('(fe==="streaming"||fe==="reconnecting")&&kf()') && (() => {
+check("manual Outro completion does not stop recording or livestreaming", (() => {
   const finishBody = source.match(/function finishVideoClipPlayback[\s\S]*?\n  \}/)?.[0] ?? "";
   return finishBody.includes("setActiveSceneId") && !finishBody.includes("stopProgramRecording") && !finishBody.includes("stopLiveStream");
 })());

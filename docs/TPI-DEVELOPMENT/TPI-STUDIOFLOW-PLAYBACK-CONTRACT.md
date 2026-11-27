@@ -8,7 +8,7 @@ TPI-STUDIOFLOW-033 (workspace configuration persistence), and
 TPI-STUDIOFLOW-034 (DOM mutation stability), updated by
 TPI-STUDIOFLOW-036 (cinematic Video Timers) and
 TPI-STUDIOFLOW-037 (Scenes panel shortcuts and Addenda D-E controls)
-Last verified: 2026-10-25
+Last verified: 2026-11-27
 
 This document is the single current-state record of what StudioFlow's scene
 and media playback is supposed to do, how the approved implementation was
@@ -109,6 +109,8 @@ self-sustaining child-list churn.
   restored on stop and on natural completion).
 - Natural completion resets playback.
 - Guest connections remain unaffected.
+- When a program recording starts, an assigned Intro plays automatically. If no
+  Intro is assigned, recording begins on the normal demo scene.
 
 ### Outro Video
 
@@ -120,9 +122,12 @@ self-sustaining child-list churn.
 - Appropriate scene restoration occurs (the previous production scene is
   restored on stop and on natural completion).
 - Natural completion resets playback.
-- Outro completion does not automatically terminate recording or
-  livestreaming. Recording and livestreaming are separate production
-  operations.
+- When the operator ends a program recording, an assigned Outro plays before
+  the recorder is stopped and the recording is finalized. If no Outro is
+  assigned, the recorder stops immediately.
+- Manual Outro preview remains independent and never stops a recording or
+  livestream. Only the production-owned recording-stop sequence finalizes a
+  recording after its Outro.
 
 ### After Intro Background Music
 
@@ -304,8 +309,10 @@ minified fragments or silently changed bridge text.
 3. Intro Video, Outro Video, and music shortcuts must keep independent scene
    identifiers and handlers. Never identify scenes by user-editable labels,
    and never match music-shortcut buttons as scene cards.
-4. Record/Go-live clears preview state and never starts media playback.
-   Outro completion does not stop recording or livestreaming.
+4. Manual Preview remains separate from production state. Record starts the
+   production-owned Intro cue when one is assigned, and Stop runs the
+   production-owned Outro cue before finalizing the recording. Manual scene
+   preview still never stops a recording or livestream.
 5. All scene media comes from the existing media sections (Video Clips for
    Intro/Outro, Background Music for music) through the existing players,
    routing, and persistence. No duplicate playback systems or asset records.
