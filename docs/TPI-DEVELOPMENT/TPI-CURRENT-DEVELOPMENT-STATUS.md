@@ -59,7 +59,11 @@ API/member-access checks passed; and isolated Firefox Developer Edition
 acceptance passed **65/65**. Production schema readiness passed with no pending
 migrations. Live anonymous production smoke passed **10/10**. The corrective
 release supersedes the earlier review-gate release and is recorded in the
-completion record below.
+completion record below. Release
+`rel-276a717d0364-8ad49d5bc82a` deployed source commit
+`276a717d036484bc100043de6f63d2ad1c8c92f4` to Worker version
+`406c0411-4e5c-47e1-ad27-9060616a2990` at 100% traffic. The guarded rollback
+target is `2a8c8bbd-7660-4f36-8a33-292757aa08cb`.
 
 See [Imported Content Wording and New-Document Workflow Repair](300-COMPLETED-WORK/2026-11-27-IMPORTED-CONTENT-WORKFLOW-REPAIR.md).
 

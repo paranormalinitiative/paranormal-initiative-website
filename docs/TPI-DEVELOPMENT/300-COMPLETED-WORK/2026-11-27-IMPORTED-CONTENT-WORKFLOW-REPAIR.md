@@ -64,14 +64,14 @@ production member data.
 
 ## Release and live acceptance
 
-Release `rel-087eb77e96e9-9ab596803449` deployed source commit
-`087eb77e96e9acc1dd2e8891a839c6a7500098b2` to Worker
+Release `rel-276a717d0364-8ad49d5bc82a` deployed source commit
+`276a717d036484bc100043de6f63d2ad1c8c92f4` to Worker
 `theparanormalinitiative`, version
-`2a8c8bbd-7660-4f36-8a33-292757aa08cb`. Production schema readiness passed
+`406c0411-4e5c-47e1-ad27-9060616a2990`. Production schema readiness passed
 with no pending migrations. Live anonymous production smoke passed **10/10**;
 live isolated Firefox Developer Edition acceptance passed **65/65**; and the
 new Worker was confirmed at **100% traffic**. Rollback target captured by the
-guarded release was `561c6090-4eca-4de3-8ac4-5707fd64d3d5`.
+guarded release was `2a8c8bbd-7660-4f36-8a33-292757aa08cb`.
 
 ## Files changed
 

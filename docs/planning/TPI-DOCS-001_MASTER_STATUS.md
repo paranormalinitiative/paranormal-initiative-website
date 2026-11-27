@@ -24,6 +24,12 @@ account-role, and route compatibility remains in place for current and new
 members. No production data rows or member settings were mass-converted. See
 the [current development status](../TPI-DEVELOPMENT/TPI-CURRENT-DEVELOPMENT-STATUS.md)
 and [completion record](../TPI-DEVELOPMENT/300-COMPLETED-WORK/2026-11-27-IMPORTED-CONTENT-WORKFLOW-REPAIR.md).
+The correction is deployed and live verified: full guarded preflight passed
+**40/40**, live anonymous smoke passed **10/10**, isolated Firefox Developer
+Edition acceptance passed **65/65**, and release
+`rel-276a717d0364-8ad49d5bc82a` is serving Worker
+`406c0411-4e5c-47e1-ad27-9060616a2990` at 100% traffic. The rollback target is
+`2a8c8bbd-7660-4f36-8a33-292757aa08cb`.
 
 ### Latest production security release — November 14, 2026
 
