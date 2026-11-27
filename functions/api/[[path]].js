@@ -1035,20 +1035,24 @@ async function handleSocialOAuthCallback(path, request, env) {
   const state = clean(url.searchParams.get("state"));
   const code = clean(url.searchParams.get("code"));
   const errorCode = clean(url.searchParams.get("error"));
-  let stateRow = null;
+  const stateRow = state
+    ? await env.TPI_DB.prepare("SELECT state, owner_id, provider, return_path, expires_at FROM social_oauth_states WHERE state = ? LIMIT 1").bind(state).first()
+    : null;
   const redirectFailure = (codeValue) => {
     const target = safeReturnPath(stateRow?.return_path || "/admin-panel#destinations");
     const redirect = new URL(target, request.url);
     redirect.searchParams.set("social_error", codeValue);
     return Response.redirect(redirect.toString(), 302);
   };
-  if (errorCode) return redirectFailure("provider_denied");
+  if (errorCode) {
+    if (stateRow) await env.TPI_DB.prepare("DELETE FROM social_oauth_states WHERE state = ?").bind(state).run();
+    return redirectFailure("provider_denied");
+  }
   if (!state || !code || !provider) return redirectFailure("invalid_callback");
   const sessionUser = await getSessionUser(request, env);
   if (!sessionUser) return Response.redirect(new URL("/member-login.html?returnTo=/admin-panel%23destinations", request.url).toString(), 302);
   const role = await effectiveStaffRole(env, sessionUser);
   if (!hasAdministrationCenterRole(role) && !(await hasCreatorStudioAccess(env, sessionUser))) return redirectFailure("not_authorized");
-  stateRow = await env.TPI_DB.prepare("SELECT state, owner_id, provider, return_path, expires_at FROM social_oauth_states WHERE state = ? LIMIT 1").bind(state).first();
   await env.TPI_DB.prepare("DELETE FROM social_oauth_states WHERE state = ?").bind(state).run();
   if (!stateRow || stateRow.owner_id !== sessionUser.id || stateRow.provider !== provider || Date.parse(stateRow.expires_at) <= Date.now()) return redirectFailure("expired_callback");
   try {
