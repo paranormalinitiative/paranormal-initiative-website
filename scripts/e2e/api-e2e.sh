@@ -591,9 +591,9 @@ check "ordinary member cannot create articles" 403 "$R"
 R=$(req POST /articles tok-admin '{"id":"e2e-pub-article","destination":"education-area-general.html","title":"E2E Editorial Draft","subtitle":"editorial workflow test","articleType":"Research Paper","bodyHtml":"<p>draft body</p>","status":"draft"}')
 check "admin creates an editorial draft" 200 "$R" "d['article']['status']=='draft'"
 R=$(req POST /articles tok-admin '{"id":"e2e-pub-article","destination":"education-area-general.html","title":"E2E Published","subtitle":"published test","articleType":"Research Paper","bodyHtml":"<p>published body</p>","status":"published"}')
-check "open-subject article publishes directly when requested" 200 "$R" "d['article']['status']=='published'"
+check "new open-subject publication is routed through Nova review" 409 "$R" "d.get('code')=='editorial_workflow_publish_refused'"
 R=$(req GET "/articles" tok-a)
-check "directly published open-subject article is visible to members" 200 "$R" "any(a.get('id')=='e2e-pub-article' and a.get('status')=='published' for a in (d.get('articles') or []))"
+check "direct-publication attempt is absent from member listings" 200 "$R" "not any(a.get('id')=='e2e-pub-article' for a in (d.get('articles') or []))"
 # Saving an editorial draft does not notify members; publication notification
 # behavior remains covered by the dedicated Nova editorial workflow suite.
 R=$(req GET /notifications tok-b); N1=$(split "$R"; echo "$SPLIT_BODY" | python3 -c "import json,sys;print(len([n for n in json.load(sys.stdin)['notifications'] if n.get('type')=='education']))")

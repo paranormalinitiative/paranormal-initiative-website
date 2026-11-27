@@ -68,6 +68,7 @@ those checks pass.
 - `lib/membership-entitlements.js`
 - `scripts/verify/tpi-nova-004r6f-revision.mjs`
 - `scripts/verify/tpi-nova-editorial-content-controls.mjs`
+- `scripts/e2e/api-e2e.sh`
 - `docs/TPI-DEVELOPMENT/TPI-CURRENT-DEVELOPMENT-STATUS.md`
 - `docs/planning/TPI-DOCS-001_MASTER_STATUS.md`
 
