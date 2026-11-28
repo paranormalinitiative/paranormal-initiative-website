@@ -48,7 +48,12 @@ const ASSETS = new Map([
   ["private-library/owner-1/report.txt", { contributorId: "owner-1", bytes: "private-library-bytes", row: null }],
   ["profiles/owner-1/photo.png", { contributorId: "owner-1", bytes: "public-profile-bytes", row: null }],
   ["studio-media-extra/owner-1/loose.txt", { ownerId: "owner-1", bytes: "lookalike-prefix-bytes", row: null }],
-  ["messenger/conversation-1/attachment-1.txt", { contributorId: "owner-1", bytes: "messenger-bytes", row: null }]
+  ["messenger/conversation-1/attachment-1.txt", { contributorId: "owner-1", bytes: "messenger-bytes", row: null }],
+  // Studio recovery snapshots: new objects are owner-stamped, legacy objects
+  // carry no owner metadata at all.
+  ["studioflow-project-snapshots/owner-1/ws-1/new-1.json", { ownerId: "owner-1", bytes: "{\"applicationId\":\"tpi-studioflow\"}", row: null }],
+  ["studioflow-project-snapshots/owner-1/ws-1/legacy-1.json", { ownerId: "", bytes: "{\"applicationId\":\"tpi-studioflow\",\"legacy\":true}", row: null }],
+  ["studioflow-project-snapshots/member-2/ws-1/mislabelled.json", { ownerId: "owner-1", bytes: "{\"mislabelled\":true}", row: null }]
 ]);
 
 function dbEnv(actorName) {
@@ -213,6 +218,33 @@ check("existing Messenger media rules are unchanged", () => {
   assert.deepEqual(messenger.map(row => row.status), [401, 404]);
 });
 
+const snapshotAnonymous = await media(null, "studioflow-project-snapshots/owner-1/ws-1/new-1.json");
+const snapshotOwner = await media("owner", "studioflow-project-snapshots/owner-1/ws-1/new-1.json");
+const snapshotOther = await media("other", "studioflow-project-snapshots/owner-1/ws-1/new-1.json");
+check("new owner-stamped recovery snapshots are owner-only", () => {
+  assert.equal(snapshotAnonymous.status, 401);
+  assert.equal(snapshotOwner.status, 200);
+  assert.equal(snapshotOwner.cacheControl, "private, no-store");
+  assert.equal(snapshotOther.status, 404);
+  assert.equal(snapshotOther.body, '{"error":"Media file not found."}');
+});
+
+const snapshotMislabelledOther = await media("other", "studioflow-project-snapshots/member-2/ws-1/mislabelled.json");
+const snapshotMislabelledOwner = await media("owner", "studioflow-project-snapshots/member-2/ws-1/mislabelled.json");
+check("snapshot ownership never comes from the key's identity segment", () => {
+  assert.equal(snapshotMislabelledOther.status, 404);
+  assert.equal(snapshotMislabelledOwner.status, 200);
+});
+
+const legacySnapshotAnonymous = await media(null, "studioflow-project-snapshots/owner-1/ws-1/legacy-1.json");
+check("legacy snapshots without owner metadata keep their previous behavior", () => {
+  // Deliberate, documented exception: these objects are unchanged until the
+  // owner approves a legacy policy. Nothing about this branch may be read as
+  // authorization evidence for new snapshots.
+  assert.equal(legacySnapshotAnonymous.status, 200);
+  console.log("KNOWN RISK: legacy (unstamped) recovery snapshots remain URL-secret; owner decision required.");
+});
+
 const publicProfile = await media(null, "profiles/owner-1/photo.png");
 check("unrelated public assets keep public delivery and long-lived caching", () => {
   assert.equal(publicProfile.status, 200);
@@ -230,13 +262,79 @@ check("the handler proves ownership from server-written records, never from the 
   assert.ok(gateIndex > 0 && readIndex > gateIndex, "Studio media authorization must precede the object read");
 });
 
-check("StudioFlow recovery snapshots are a known, separately recorded gap", () => {
-  // studioflow-project-snapshots/ objects carry no owner metadata and have no
-  // D1 row, so ownership cannot be proven without trusting the key. They are
-  // deliberately left unchanged and reported rather than half-gated.
-  assert.match(apiSource, /STUDIO_RECOVERY_SNAPSHOT_PREFIX = "studioflow-project-snapshots"/);
-  assert.doesNotMatch(apiSource, /key\.startsWith\("studioflow-project-snapshots\//);
-  console.log("KNOWN RISK: /api/media/studioflow-project-snapshots/* remains key-knowledge readable; owner proof requires server-written metadata.");
+// --- Snapshot creation -----------------------------------------------------
+const createdPuts = [];
+function snapshotEnv(actorName) {
+  const actor = actorName ? ACTORS[actorName] : null;
+  const workspace = {
+    id: "ws-1", owner_id: actor ? actor.id : "", channel_id: null, room_id: null,
+    local_broadcast_id: "local-1", title: "QA Recovery Studio", description: "",
+    workspace_type: "broadcast", status: "active", studio_number: 4, deleted_at: null,
+    state_json: "{}", version: 3, last_opened_at: null,
+    created_at: "2026-11-28T00:00:00.000Z", updated_at: "2026-11-28T00:00:00.000Z"
+  };
+  return {
+    TPI_DB: {
+      prepare(sql) {
+        return {
+          bind() {
+            return {
+              async first() {
+                if (sql.includes("FROM sessions s")) return actor ? { ...actor } : null;
+                if (sql.includes("FROM studio_workspaces")) return actor ? { ...workspace } : null;
+                return null;
+              },
+              async all() { return { results: [] }; },
+              async run() { return { success: true }; }
+            };
+          },
+          all() { return this.bind().all(); }
+        };
+      }
+    },
+    TPI_MEDIA: {
+      async put(key, body, options) {
+        createdPuts.push({ key, body: String(body), metadata: { ...(options?.customMetadata || {}) } });
+      },
+      async list() { return { objects: [] }; },
+      async delete() {},
+      async head() { return null; },
+      async get() { return null; }
+    }
+  };
+}
+
+const created = await onRequest({
+  request: new Request("https://example.test/api/studio/workspaces/ws-1/snapshots", {
+    method: "POST",
+    headers: { Cookie: `tpi_session=${ACTORS.owner.id}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ expectedVersion: 3 })
+  }),
+  env: snapshotEnv("owner"),
+  params: { path: ["studio", "workspaces", "ws-1", "snapshots"] }
+});
+const createdBody = await created.clone().json();
+check("snapshot creation stamps a server-generated owner onto the object", () => {
+  assert.equal(created.status, 201);
+  assert.equal(createdPuts.length, 1);
+  const written = createdPuts[0];
+  assert.equal(written.metadata.ownerId, ACTORS.owner.id);
+  assert.equal(written.metadata.workspaceId, "ws-1");
+  // Existing listing and recovery metadata is preserved, not replaced.
+  assert.equal(written.metadata.title, "QA Recovery Studio");
+  assert.equal(written.metadata.version, "3");
+  assert.ok(written.metadata.createdAt, "createdAt is still recorded");
+  // The snapshot document itself is unchanged.
+  const snapshot = JSON.parse(written.body);
+  assert.equal(snapshot.applicationId, "tpi-studioflow");
+  assert.equal(snapshot.snapshotFormatVersion, 1);
+  assert.equal(snapshot.workspace.id, "ws-1");
+  assert.equal(snapshot.snapshotId, createdBody.snapshot.snapshotId);
+});
+
+check("snapshot owner metadata is server-derived and never client-supplied", () => {
+  assert.match(apiSource, /customMetadata: \{ title: workspace\.title, version: String\(workspace\.version\), createdAt, ownerId: user\.id, workspaceId \}/);
+  assert.doesNotMatch(apiSource, /customMetadata:[\s\S]{0,240}data\.ownerId/);
 });
 
 const failed = checks.filter(row => !row.pass);

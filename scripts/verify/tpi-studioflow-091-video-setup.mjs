@@ -31,6 +31,32 @@ async function wait(description, predicate, ms = 30000) {
 async function button(label) {
   return js("var b=Array.from(document.querySelectorAll('button')).find(x=>x.textContent.trim()===arguments[0]); if(!b)return false;b.click();return true;", label);
 }
+// StudioFlow Home isolation. A mounted Studio view persists studioflow.route and
+// the active Studio identity, so writing "home" into localStorage from inside
+// the running SPA races the application: the reload can boot straight back into
+// the Studio workspace and Home never renders. Reset only this disposable
+// profile's StudioFlow routing/capture keys from a same-origin document that
+// runs no application code, then navigate to Home explicitly and wait for the
+// rendered shell before looking for controls.
+async function openCleanHome(label, microphoneDeviceId = null) {
+  await driver.get(`${base}/robots.txt`);
+  await js(`
+    ['studioflow.route','studioflow.microphoneDeviceId','studioflow.tpiActiveStudioId.v1',
+     'studioflow.activeBroadcastId','studioflow.activeStudioId','studioflow.tpiWorkspaceCache.v2']
+      .forEach(key => localStorage.removeItem(key));
+    localStorage.setItem('studioflow.route', JSON.stringify('home'));
+    if (arguments[0]) localStorage.setItem('studioflow.microphoneDeviceId', arguments[0]);
+  `, microphoneDeviceId);
+  await driver.get(appUrl);
+  await wait(`${label} application shell`, async () => js("return document.readyState==='complete' && !!document.querySelector('#root') && document.querySelector('#root').childElementCount>0"), 20000);
+  // The application can still restore an active Studio from the server even
+  // when local routing state was cleared. Leave through the application's own
+  // exit path so Home is reached by the product's navigation, not by guesswork
+  // about which local key wins at boot.
+  await js("var exit=document.querySelector('.production-bar .exit-button');if(exit)exit.click();");
+  await js("var home=Array.from(document.querySelectorAll('button')).find(function(button){return button.textContent.trim()==='Back to Home';});if(home)home.click();");
+  await wait(label, async () => js("return !!Array.from(document.querySelectorAll('button')).find(function(button){return button.textContent.indexOf('Record without going live')!==-1 && button.getClientRects().length>0;})") && js("return !document.querySelector('.production-bar')"));
+}
 async function installGetUserMediaRecorder() {
   await js(`
     window.__tpiGetUserMediaCalls = [];
@@ -61,12 +87,12 @@ try {
   await wait('home', async () => (await driver.findElements(By.xpath("//button[contains(., 'Record without going live')]"))).length);
   // This suite verifies first-capture behavior. Earlier authenticated
   // acceptance can leave the SPA with an already-open media stream before
-  // this test installs its getUserMedia recorder. Reset only this disposable
-  // Firefox profile to Home and reload so the next setup entry is guaranteed
-  // to perform a fresh, observable capture with no saved microphone choice.
-  await js("localStorage.setItem('studioflow.route',JSON.stringify('home'));localStorage.removeItem('studioflow.microphoneDeviceId');");
-  await driver.navigate().refresh();
-  await wait('clean home', async () => (await driver.findElements(By.xpath("//button[contains(., 'Record without going live')]"))).length);
+  // this test installs its getUserMedia recorder, so the run continues from a
+  // deliberate, freshly navigated Home state with no saved microphone choice.
+  await openCleanHome('clean home');
+  // Negative control for the race: Home must be the rendered surface, not a
+  // restored Studio workspace that merely happens to expose the setup entry.
+  check('clean home is the rendered Home surface, not a restored Studio', await js("return document.querySelectorAll('.home-page').length===1 && document.querySelectorAll('.production-bar').length===0 && document.querySelectorAll('.right-rail').length===0"));
   await installGetUserMediaRecorder();
   if (quietInput || silentInput) {
     await js(`
@@ -179,9 +205,7 @@ try {
     check('connected silent microphone is reported as no level detected', warning.includes('No input level detected'), warning);
   }
   if (!quietInput && !silentInput) {
-    await js("localStorage.setItem('studioflow.microphoneDeviceId',arguments[0]);localStorage.setItem('studioflow.route',JSON.stringify('home'));", grantedMicrophone.deviceId);
-    await driver.get(appUrl);
-    await wait('home after preference reload', async () => (await driver.findElements(By.xpath("//button[contains(., 'Record without going live')]"))).length);
+    await openCleanHome('home after preference reload', grantedMicrophone.deviceId);
     await installGetUserMediaRecorder();
     await driver.findElement(By.xpath("//button[contains(., 'Record without going live')]")).click();
     await wait('recording modal after preference reload', async () => await button('Continue to setup'));
@@ -189,9 +213,7 @@ try {
     await wait('microphone capture after preference reload', async () => js("var v=document.querySelector('.setup-page video');return !!(v&&v.srcObject&&v.srcObject.getAudioTracks().length)"));
     const restoredPreference = await js("var call=window.__tpiGetUserMediaCalls.find(item=>item&&item.audio);var s=document.querySelector('select[aria-label=Microphone]');var t=document.querySelector('.setup-page video').srcObject.getAudioTracks()[0];return {requested:call?.audio?.deviceId?.exact||'',selected:s.value,active:t.getSettings().deviceId||'',stored:localStorage.getItem('studioflow.microphoneDeviceId')||''}");
     check('explicit microphone preference survives an application reload', restoredPreference.requested === grantedMicrophone.deviceId && restoredPreference.selected === grantedMicrophone.deviceId && restoredPreference.active === grantedMicrophone.deviceId && restoredPreference.stored === grantedMicrophone.deviceId, JSON.stringify(restoredPreference));
-    await js("localStorage.setItem('studioflow.microphoneDeviceId','stale-microphone-device');localStorage.setItem('studioflow.route',JSON.stringify('home')); ");
-    await driver.get(appUrl);
-    await wait('home after stale preference reload', async () => (await driver.findElements(By.xpath("//button[contains(., 'Record without going live')]"))).length);
+    await openCleanHome('home after stale preference reload', 'stale-microphone-device');
     await installGetUserMediaRecorder();
     await driver.findElement(By.xpath("//button[contains(., 'Record without going live')]")).click();
     await wait('recording modal after stale preference reload', async () => await button('Continue to setup'));

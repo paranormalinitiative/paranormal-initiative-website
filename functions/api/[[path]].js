@@ -5288,6 +5288,23 @@ async function handleMediaRequest(path, env, request) {
       return json({ error: "Media file not found." }, 404, { "Cache-Control": "private, no-store" });
     }
   }
+  // Studio recovery snapshots created since this directive carry a
+  // server-written ownerId. Those objects are owner-only. Older snapshots have
+  // no ownerId at all and are deliberately left on their previous behavior
+  // until the owner chooses a legacy policy; denying them here would remove
+  // owner recovery without an approved replacement.
+  let ownerStampedSnapshot = false;
+  if (key.startsWith(`${STUDIO_RECOVERY_SNAPSHOT_PREFIX}/`) && env.TPI_MEDIA && typeof env.TPI_MEDIA.head === "function") {
+    let metadata = null;
+    try { metadata = await env.TPI_MEDIA.head(key); } catch (error) { metadata = null; }
+    const snapshotOwnerId = metadata?.customMetadata?.ownerId || "";
+    if (snapshotOwnerId) {
+      const user = await getSessionUser(request, env);
+      if (!user) return json({ error: "Member login required." }, 401, { "Cache-Control": "private, no-store" });
+      if (snapshotOwnerId !== user.id) return json({ error: "Media file not found." }, 404, { "Cache-Control": "private, no-store" });
+      ownerStampedSnapshot = true;
+    }
+  }
   const object = await env.TPI_MEDIA.get(key);
   if (!object) return json({ error: "Media file not found." }, 404);
   const headers = new Headers();
@@ -5302,7 +5319,7 @@ async function handleMediaRequest(path, env, request) {
   // Owner-scoped StudioFlow media must never enter a shared cache, or a cached
   // authorized response would become the anonymous bypass this boundary is
   // closing.
-  headers.set("Cache-Control", key.startsWith("private-library/") || protectedStudioPrefix ? "private, no-store" : "public, max-age=31536000, immutable");
+  headers.set("Cache-Control", key.startsWith("private-library/") || protectedStudioPrefix || ownerStampedSnapshot ? "private, no-store" : "public, max-age=31536000, immutable");
   headers.set("X-Content-Type-Options", "nosniff");
   headers.set("Content-Security-Policy", "default-src 'none'; img-src 'self'; media-src 'self'; style-src 'none'");
   return new Response(object.body, { headers });
@@ -9333,9 +9350,14 @@ async function handleCreateStudioWorkspaceSnapshot(path, request, env, user) {
     const body = JSON.stringify(snapshot);
     if (body.length > 128 * 1024) return json({ error: "Recovery snapshot is too large.", code: "workspace_too_large" }, 413);
     const key = studioSnapshotKey(user.id, workspaceId, snapshotId);
+    // Every recovery snapshot is stamped with the server-resolved owner. The
+    // media route authorizes these objects from this record alone; the object
+    // key is a locator and is never treated as an ownership signal. Objects
+    // written before this stamp carry no ownerId and keep their previous
+    // behavior until an approved legacy policy exists.
     await env.TPI_MEDIA.put(key, body, {
       httpMetadata: { contentType: "application/json", cacheControl: "no-store" },
-      customMetadata: { title: workspace.title, version: String(workspace.version), createdAt }
+      customMetadata: { title: workspace.title, version: String(workspace.version), createdAt, ownerId: user.id, workspaceId }
     });
     const listed = await env.TPI_MEDIA.list({ prefix: `${STUDIO_RECOVERY_SNAPSHOT_PREFIX}/${snapshotSegment(user.id)}/${workspaceId}/`, limit: 1000 });
     const objects = (listed.objects || []).sort((left, right) => String(right.uploaded || "").localeCompare(String(left.uploaded || "")));
