@@ -38,7 +38,7 @@ async function button(label) {
 // profile's StudioFlow routing/capture keys from a same-origin document that
 // runs no application code, then navigate to Home explicitly and wait for the
 // rendered shell before looking for controls.
-async function openCleanHome(label, microphoneDeviceId = null) {
+async function resetStudioFlowState(microphoneDeviceId) {
   await driver.get(`${base}/robots.txt`);
   await js(`
     ['studioflow.route','studioflow.microphoneDeviceId','studioflow.tpiActiveStudioId.v1',
@@ -47,15 +47,27 @@ async function openCleanHome(label, microphoneDeviceId = null) {
     localStorage.setItem('studioflow.route', JSON.stringify('home'));
     if (arguments[0]) localStorage.setItem('studioflow.microphoneDeviceId', arguments[0]);
   `, microphoneDeviceId);
-  await driver.get(appUrl);
-  await wait(`${label} application shell`, async () => js("return document.readyState==='complete' && !!document.querySelector('#root') && document.querySelector('#root').childElementCount>0"), 20000);
-  // The application can still restore an active Studio from the server even
-  // when local routing state was cleared. Leave through the application's own
-  // exit path so Home is reached by the product's navigation, not by guesswork
-  // about which local key wins at boot.
-  await js("var exit=document.querySelector('.production-bar .exit-button');if(exit)exit.click();");
-  await js("var home=Array.from(document.querySelectorAll('button')).find(function(button){return button.textContent.trim()==='Back to Home';});if(home)home.click();");
-  await wait(label, async () => js("return !!Array.from(document.querySelectorAll('button')).find(function(button){return button.textContent.indexOf('Record without going live')!==-1 && button.getClientRects().length>0;})") && js("return !document.querySelector('.production-bar')"));
+}
+async function openCleanHome(label, microphoneDeviceId = null) {
+  // A fresh document can still boot into a Studio workspace restored from the
+  // server, which opens a capture stream before this suite installs its
+  // getUserMedia recorder and makes the entry look like a reused stream. Land
+  // on Home through repeated deliberate navigations, using the application's
+  // own exit path when a workspace is restored, and refuse to continue from a
+  // workspace that never clears.
+  for (let attempt = 1; attempt <= 3; attempt += 1) {
+    await resetStudioFlowState(microphoneDeviceId);
+    await driver.get(appUrl);
+    await wait(`${label} application shell`, async () => js("return document.readyState==='complete' && !!document.querySelector('#root') && document.querySelector('#root').childElementCount>0"), 20000);
+    if (!(await js("return document.querySelectorAll('.production-bar').length"))) {
+      await wait(label, async () => js("return !!Array.from(document.querySelectorAll('button')).find(function(button){return button.textContent.indexOf('Record without going live')!==-1 && button.getClientRects().length>0;})") && js("return document.querySelectorAll('.home-page').length===1 && document.querySelectorAll('.production-bar').length===0"));
+      return;
+    }
+    await js("var exit=document.querySelector('.production-bar .exit-button');if(exit)exit.click();");
+    await js("var home=Array.from(document.querySelectorAll('button')).find(function(button){return button.textContent.trim()==='Back to Home';});if(home)home.click();");
+    await wait(`${label} studio exit`, async () => js("return !document.querySelector('.production-bar')"), 15000).catch(() => false);
+  }
+  throw new Error(`${label}: a Studio workspace kept being restored instead of Home`);
 }
 async function installGetUserMediaRecorder() {
   await js(`

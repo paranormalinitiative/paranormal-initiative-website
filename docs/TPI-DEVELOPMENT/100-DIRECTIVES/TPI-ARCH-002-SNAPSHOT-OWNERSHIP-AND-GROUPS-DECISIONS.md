@@ -169,8 +169,18 @@ The suite now:
 3. performs an explicit navigation to the Studio application;
 4. waits for the rendered application shell (`readyState`, populated `#root`), then uses
    the product's own exit path if a Studio was restored from the server;
-5. waits for the Home surface (`.home-page` present, no `.production-bar`, no
+5. re-navigates deliberately (up to three times) until a fresh document reaches Home
+   **without** a restored workspace, and fails loudly if a workspace is always restored;
+6. waits for the Home surface (`.home-page` present, no `.production-bar`, no
    `.right-rail`) before searching for Home controls.
+
+The last point matters beyond routing: a workspace restored at boot opens a capture
+stream, so the setup entry then reuses that stream and issues no fresh
+`getUserMedia` call. The suite asserts the first audio request after a reload carries the
+stored `deviceId`, so continuing from a post-exit workspace made that assertion fail
+intermittently. Landing only on a clean Home boot removes the reuse without changing what
+is asserted. The two microphone-preference reloads use the same helper and pass the
+preference they are testing instead of writing routing keys into the running SPA.
 
 No assertion was relaxed and no timeout was increased to hide the race; a new check
 asserts Home is the rendered surface rather than a restored Studio.
