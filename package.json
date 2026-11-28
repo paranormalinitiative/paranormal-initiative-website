@@ -58,6 +58,7 @@
     "verify:arch-001-theme-invariants": "node scripts/verify/tpi-arch-001-theme-invariants.mjs",
     "verify:arch-001-nova-entry-boundary": "node scripts/verify/tpi-arch-001-nova-entry-boundary.mjs",
     "verify:arch-001-media-authorization": "node scripts/verify/tpi-arch-001-media-authorization.mjs",
+    "verify:arch-002-application-boundaries": "node scripts/verify/tpi-arch-002-application-boundaries.mjs",
     "verify:member-sidebar": "node scripts/verify/tpi-member-sidebar.mjs",
     "verify:member-interactions": "node scripts/verify/tpi-member-interactions.mjs",
     "verify:community-post-formatting": "node scripts/verify/tpi-community-post-formatting.mjs",

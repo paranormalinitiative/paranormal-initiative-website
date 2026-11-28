@@ -49,7 +49,7 @@ const ASSETS = new Map([
   ["profiles/owner-1/photo.png", { contributorId: "owner-1", bytes: "public-profile-bytes", row: null }],
   ["studio-media-extra/owner-1/loose.txt", { ownerId: "owner-1", bytes: "lookalike-prefix-bytes", row: null }],
   ["messenger/conversation-1/attachment-1.txt", { contributorId: "owner-1", bytes: "messenger-bytes", row: null }],
-  // Studio recovery snapshots: new objects are owner-stamped, legacy objects
+  // Studio recovery snapshots: new objects are owner-stamped, older objects
   // carry no owner metadata at all.
   ["studioflow-project-snapshots/owner-1/ws-1/new-1.json", { ownerId: "owner-1", bytes: "{\"applicationId\":\"tpi-studioflow\"}", row: null }],
   ["studioflow-project-snapshots/owner-1/ws-1/legacy-1.json", { ownerId: "", bytes: "{\"applicationId\":\"tpi-studioflow\",\"legacy\":true}", row: null }],
@@ -172,7 +172,7 @@ check("the Nova/Studio Notes attachment owner can still retrieve their object", 
 const legacyOwner = await media("owner", "studio-media/owner-1/ws-1/legacy-1");
 const legacyOther = await media("other", "studio-media/owner-1/ws-1/legacy-1");
 check("an object with no D1 row stays readable only for the server-recorded owner", () => {
-  // R2 customMetadata.ownerId is written by the upload handler, so a legacy or
+  // R2 customMetadata.ownerId is written by the upload handler, so an older or
   // metadata-only object is still provable without trusting the key.
   assert.equal(legacyOwner.status, 200);
   assert.equal(legacyOwner.body, "legacy-studio-media-bytes");
@@ -237,12 +237,12 @@ check("snapshot ownership never comes from the key's identity segment", () => {
 });
 
 const legacySnapshotAnonymous = await media(null, "studioflow-project-snapshots/owner-1/ws-1/legacy-1.json");
-check("legacy snapshots without owner metadata keep their previous behavior", () => {
+check("unstamped snapshots without owner metadata keep their previous behavior", () => {
   // Deliberate, documented exception: these objects are unchanged until the
-  // owner approves a legacy policy. Nothing about this branch may be read as
+  // owner approves a future policy. Nothing about this branch may be read as
   // authorization evidence for new snapshots.
   assert.equal(legacySnapshotAnonymous.status, 200);
-  console.log("KNOWN RISK: legacy (unstamped) recovery snapshots remain URL-secret; owner decision required.");
+  console.log("KNOWN RISK: unstamped recovery snapshots remain URL-secret; owner decision required.");
 });
 
 const publicProfile = await media(null, "profiles/owner-1/photo.png");

@@ -53,6 +53,17 @@ unchanged, while a StudioFlow source change must pass provenance staging,
 reproducible builds, browser acceptance, and a new sealed candidate. Fully
 disconnecting StudioFlow from the release would weaken that traceability.
 
+### Protected application document boundary
+
+The Worker authorizes and routes `/studio/`, `/nova/`, and
+`/content-editor-nova/`, but does not inject the website theme bootstrap into
+their HTML documents. StudioFlow and Nova own their theme adapters, so the
+member's selected site theme remains available without allowing a website-only
+HTML or CSS change to rewrite an application document at request time. The
+boundary is enforced by `verify:arch-002-application-boundaries` and is part of
+the full release profile. Groups, member entitlements, and application API
+authorization remain server-side and are not inferred from theme state.
+
 ## 2026-11-28 site-wide microphone-volume repair
 
 The shared raw input level remains available for device diagnostics, but the

@@ -4,6 +4,16 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Nova Content Editor Mode</title>
+    <script>
+      /* Nova owns its theme bootstrap so website Worker changes cannot rewrite this app. */
+      (function () {
+        try {
+          var allowed = ["cryptid", "seance", "cosmic", "asylum", "fieldops", "gothicnight"];
+          var theme = window.localStorage.getItem("tpiSiteTheme");
+          if (allowed.indexOf(theme) !== -1) document.documentElement.setAttribute("data-theme", theme);
+        } catch (_) {}
+      })();
+    </script>
     <script type="module" crossorigin src="/content-editor-nova/assets/content-editor-CVSqAB-X.js"></script>
     <link rel="modulepreload" crossorigin href="/content-editor-nova/assets/rolldown-runtime-XKyaHtl9.js">
     <link rel="modulepreload" crossorigin href="/content-editor-nova/assets/nova-vendor-react-CGTtH4Z4.js">

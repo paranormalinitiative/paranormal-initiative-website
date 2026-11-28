@@ -102,3 +102,13 @@ existing functionality must:
 5. Add regression tests covering restored functionality before release.
 6. Report every intentional behavior change explicitly in the completion
    record and to the owner.
+
+## Protected application document boundary
+
+StudioFlow (`/studio/`) and Nova (`/nova/`, `/content-editor-nova/`) own their
+entry-document bootstrap. The Worker may authorize and route these namespaces,
+but must not inject website theme bootstrap, website HTML, or website CSS into
+their documents. Theme colors remain supported through the applications'
+own adapters. The similarly named public converter asset remains outside the
+Nova namespace. Any change to this boundary is a shared-runtime change and
+must reopen the protected application verification profile.

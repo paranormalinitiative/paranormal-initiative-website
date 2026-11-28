@@ -44,9 +44,11 @@ const staged=readFileSync('.local-dev/assets/studio/index.html','utf8');
 check('local staging changes only documented content-version queries',staged.replace(/\?v=[a-f0-9]{16}/g,'')===original);
 const worker=readFileSync('worker.js','utf8');
 const wrappers=vm.runInNewContext(worker.slice(worker.indexOf('const LOCAL_REQUEST_GUARD ='),worker.indexOf('async function serveAssets('))+';({LOCAL_REQUEST_GUARD,EARLY_THEME_BOOTSTRAP})');
-const expected=staged.replace(/<head([^>]*)>/i,`<head$1>${wrappers.EARLY_THEME_BOOTSTRAP}`).replace(/<head([^>]*)>/i,`<head$1>${wrappers.LOCAL_REQUEST_GUARD}`);
+const expected=staged.replace(/<head([^>]*)>/i,`<head$1>${wrappers.LOCAL_REQUEST_GUARD}`);
 const served=await fetch(base+'/studio/',{headers:{Cookie:a}});
-check('served HTML equals staged candidate plus exact maintained local wrappers',served.status===200&&await served.text()===expected);
+const servedText=await served.text();
+check('served HTML equals staged candidate plus the local request guard',served.status===200&&servedText===expected);
+check('protected StudioFlow HTML is not rewritten with website theme bootstrap',!servedText.includes('data-tpi-theme-bootstrap'));
 for(const name of ['voice-fx-worklet.js','openvoicechanger-bridge-worklet.js']){
  const r=await fetch(base+'/studio/'+name,{headers:{Cookie:a}});const bytes=Buffer.from(await r.arrayBuffer());
  check(name+' loads under /studio/',r.status===200&&r.headers.get('content-type').includes('javascript')&&bytes.equals(readFileSync('studio/'+name)));

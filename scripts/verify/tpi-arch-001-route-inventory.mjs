@@ -106,8 +106,8 @@ check("both Nova entry points are explicit and the second one is now gated", () 
   assert.match(workerSource, /url\.pathname === "\/content-editor-nova" \|\| url\.pathname\.startsWith\("\/content-editor-nova\/"\)/);
   assert.match(workerSource, /hasNovaEditorialWorkspaceAccess\(env, user\)\)\s*\{\s*return new Response\(CONTRIBUTOR_GATE_HTML/);
   // The root markup converter is loaded by the gated Paper Editor page and is
-  // not part of the bundle, so it must not be caught by the prefix gate.
-  assert.doesNotMatch(workerSource, /content-editor-nova-convert/);
+  // not part of the bundle, so it must not be caught by the namespace gate.
+  assert.doesNotMatch(workerSource, /pathname\.startsWith\("\/content-editor-nova\/convert/);
 });
 
 const failed = checks.filter(row => !row.pass);

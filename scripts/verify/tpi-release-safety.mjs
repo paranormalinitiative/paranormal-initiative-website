@@ -64,6 +64,10 @@ check("release preflight protects unchanged application bytes", () => {
   assert.match(release, /protectedApplicationDifferences/);
   assert.match(releaseImpact, /PROTECTED_APPLICATION_PREFIXES/);
 });
+check("release preflight runs the durable application-boundary gate", () => {
+  assert.match(release, /tpi-arch-002-application-boundaries\.mjs/);
+  assert.match(packageSource, /verify:arch-002-application-boundaries/);
+});
 check("release preflight blocks legacy Admin and password recovery regressions", () => {
   assert.match(release, /Legacy Admin session and staff-role regression/);
   assert.match(release, /tpi-staff-roles\.mjs/);

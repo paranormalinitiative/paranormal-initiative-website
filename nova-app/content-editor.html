@@ -4,6 +4,16 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Nova Content Editor Mode</title>
+    <script>
+      /* Nova owns its theme bootstrap so website Worker changes cannot rewrite this app. */
+      (function () {
+        try {
+          var allowed = ["cryptid", "seance", "cosmic", "asylum", "fieldops", "gothicnight"];
+          var theme = window.localStorage.getItem("tpiSiteTheme");
+          if (allowed.indexOf(theme) !== -1) document.documentElement.setAttribute("data-theme", theme);
+        } catch (_) {}
+      })();
+    </script>
   </head>
   <body>
     <div id="nova-content-editor"></div>

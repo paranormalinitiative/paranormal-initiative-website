@@ -175,6 +175,8 @@ async function serveAssets(request, env) {
   if (!response.ok) return response;
   const isDevelopmentAsset = env.TPI_ENV === "development" || env.TPI_ENV === "local";
   const assetPath = new URL(request.url).pathname;
+  const applicationBoundary = assetBoundaryForPath(assetPath);
+  const isProtectedApplicationDocument = applicationBoundary !== "website";
   const isStudioEntryDocument = assetPath === "/studio" || assetPath === "/studio/" || assetPath === "/studio/index.html";
   const isMemberLoginDocument = assetPath === "/member-login" || assetPath === "/member-login/" || assetPath === "/member-login.html";
   const contentType = response.headers.get("content-type") || "";
@@ -188,7 +190,12 @@ async function serveAssets(request, env) {
   }
   const html = await response.text();
   let body = html;
-  if (!html.includes("data-tpi-theme-bootstrap")) {
+  // Protected applications own their document bootstrap. The website Worker
+  // must not rewrite their HTML with website theme code: a website-only
+  // release may change this Worker while the application bytes remain frozen.
+  // StudioFlow and Nova still follow the member's selected theme through their
+  // own app-owned adapters in their entry documents.
+  if (!isProtectedApplicationDocument && !html.includes("data-tpi-theme-bootstrap")) {
     body = body.replace(/<head([^>]*)>/i, `<head$1>${EARLY_THEME_BOOTSTRAP}`);
   }
   if (env.TPI_ENV === "local" && !body.includes("data-tpi-local-request-guard")) {
@@ -202,7 +209,7 @@ async function serveAssets(request, env) {
   // to the runtime. This matters for extensionless local HTML asset routes.
   if (body === html) {
     const headers = new Headers(response.headers);
-    if (isDevelopmentAsset || isStudioEntryDocument || isMemberLoginDocument) {
+    if (isDevelopmentAsset || isProtectedApplicationDocument || isStudioEntryDocument || isMemberLoginDocument) {
       headers.set("Cache-Control", "no-store");
       headers.delete("etag");
       headers.delete("last-modified");
@@ -213,12 +220,23 @@ async function serveAssets(request, env) {
   headers.delete("content-length");
   headers.delete("etag");
   headers.delete("last-modified");
-  if (isDevelopmentAsset || isStudioEntryDocument || isMemberLoginDocument) {
+  if (isDevelopmentAsset || isProtectedApplicationDocument || isStudioEntryDocument || isMemberLoginDocument) {
     headers.set("Cache-Control", "no-store");
     headers.delete("etag");
     headers.delete("last-modified");
   }
   return new Response(body, { status: response.status, statusText: response.statusText, headers });
+}
+
+// The Worker can route and authorize these applications, but it must not
+// inject website presentation code into their HTML documents. Exact prefix
+// matching keeps similarly named public assets such as
+// /content-editor-nova-convert.js in the website boundary.
+function assetBoundaryForPath(pathname) {
+  if (pathname === "/studio" || pathname.startsWith("/studio/")) return "studioflow";
+  if (pathname === "/nova" || pathname.startsWith("/nova/")) return "nova";
+  if (pathname === "/content-editor-nova" || pathname.startsWith("/content-editor-nova/")) return "nova";
+  return "website";
 }
 
 // Wrangler's local asset handler does not consistently apply the hosted

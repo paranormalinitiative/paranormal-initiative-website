@@ -1,5 +1,17 @@
 # TPI Current Development Status
 
+## 2026-11-28 — Durable StudioFlow and Nova application boundaries
+
+Status: **IMPLEMENTED LOCALLY — RELEASE VERIFICATION REQUIRED.**
+
+The Worker now treats StudioFlow and Nova entry documents as protected
+application documents. Website theme bootstrap code is limited to website
+documents, while StudioFlow and Nova own their own theme adapters. This keeps
+member-selected theme colors available without allowing ordinary website HTML
+or CSS changes to rewrite application documents at request time. Groups,
+member entitlements, permissions, Studios, recordings, and Nova documents are
+unchanged. See [Durable Application Boundaries](100-DIRECTIVES/TPI-ARCH-003-DURABLE-APPLICATION-BOUNDARIES.md).
+
 ## 2026-11-28 — Live theme meter-color repair
 
 The live site was correctly receiving microphone data, but the TPI theme bridge
