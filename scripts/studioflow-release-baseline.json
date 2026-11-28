@@ -1,20 +1,20 @@
 {
   "schemaVersion": 1,
-  "recordedDirective": "2026-11-27-STUDIOFLOW-DELETION-ACKNOWLEDGEMENT-REPAIR",
-  "description": "Release baseline for the StudioFlow permanent-deletion acknowledgement repair, Voice FX worklet path repair, Nova Edit entrypoint, protected destination workflow, and connected YouTube/Facebook Live destination creation. Deletion safety gates remain enforced; provider credentials remain server-side; manual RTMP destinations remain supported.",
+  "recordedDirective": "2026-11-27-STUDIOFLOW-PHYSICAL-MICROPHONE-METER-REPAIR",
+  "description": "Release baseline for the StudioFlow setup-screen microphone meter recovery, permanent-deletion acknowledgement repair, Voice FX worklet path repair, Nova Edit entrypoint, protected destination workflow, and connected YouTube/Facebook Live destination creation. Microphone monitoring remains diagnostic and silent; deletion safety gates remain enforced; provider credentials remain server-side.",
   "source": {
     "repository": "/Users/toddknipple/Documents/StudioFlow/web",
-    "approvedCommit": "32bcb43710489db462a20a180dc71b9c379769ef",
-    "previousApprovedCommit": "608162982d6beb0c6fa22f8c556b49e679863af0"
+    "approvedCommit": "9ca3f0d6fa4df3851959e23f42472117aa0f0f9b",
+    "previousApprovedCommit": "32bcb43710489db462a20a180dc71b9c379769ef"
   },
   "expectedAssets": {
     "javaScript": {
-      "name": "index-BWG4HXLx.js",
-      "sha256": "a3d41cb9374ed28f17e306296bbfcf46d89af2f928cc59a626ba65d072f3aa64"
+      "name": "index-BC5a5sVN.js",
+      "sha256": "5c3f661d164dab99e59fa2da640e57ddb5370675ee3679e2bf054342e8112bba"
     },
     "css": {
-      "name": "index-BtumpPU8.css",
-      "sha256": "4e923b684592e5a78d523b4390a7854bec01d33aedc697df1925e691c8eb4251"
+      "name": "index-CI0wV3H0.css",
+      "sha256": "83f67b5519bbe969a83cdbc563d6ceb84c3f9dd3c1750214232a36a24a5d15c3"
     }
   },
   "productionSchemaRequirements": {

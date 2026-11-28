@@ -456,6 +456,14 @@ async function preflight() {
       env: { TPI_FIREFOX_ACCOUNT: "test_admin", TPI_FIREFOX_BASE_URL: "http://127.0.0.1:8787" },
       timing: { bucket: "certification", browser: true },
     });
+  // Setup microphone meter regression: Firefox may grant a live microphone
+  // track while suspending the Web Audio analyser created by auto-connect.
+  // Strict autoplay policy must expose that state, a trusted interaction must
+  // resume it, and both setup and Settings meters must then respond.
+  run("StudioFlow microphone meter user-activation regression", process.execPath, ["scripts/verify/tpi-studioflow-091-video-setup.mjs"], {
+    env: { TPI_091_BASE_URL: "http://127.0.0.1:8787", TPI_091_AUTHENTICATED: "1" },
+    timing: { bucket: "certification", browser: true },
+  });
   // Studio Management lifecycle regression (Directive Tests 1-10 plus owner
   // workflow checks H1-H2). Required in the maintained release verification so
   // a Studio creation, switching, isolation, or persistence regression blocks

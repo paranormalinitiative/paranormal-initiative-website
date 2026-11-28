@@ -11,7 +11,10 @@ const profile = join(mkdtempSync(join(tmpdir(), 'tpi-091-')), 'profile');
 mkdirSync(profile, { recursive: true });
 const opts = new firefox.Options().setBinary(process.env.TPI_FIREFOX_BINARY || '/Applications/Firefox Developer Edition.app/Contents/MacOS/firefox').setProfile(profile).addArguments('-headless', '-no-remote', '-new-instance')
   .setPreference('media.navigator.streams.fake', true).setPreference('media.navigator.audio.fake', true)
-  .setPreference('media.navigator.permission.disabled', true).setPreference('media.autoplay.default', 0);
+  .setPreference('media.navigator.permission.disabled', true)
+  // Match the stricter Firefox policy that suspends a Web Audio context when
+  // setup auto-connects after the transient click activation has expired.
+  .setPreference('media.autoplay.default', 5).setPreference('media.autoplay.blocking_policy', 2);
 const driver = await new Builder().forBrowser('firefox').setFirefoxOptions(opts).setFirefoxService(new firefox.ServiceBuilder(process.env.TPI_GECKODRIVER || '/opt/homebrew/bin/geckodriver')).build();
 const checks = [];
 const check = (name, ok, detail = '') => checks.push({ name, passed: Boolean(ok), detail: ok ? '' : String(detail) });
@@ -47,6 +50,11 @@ try {
   check('setup has no Voice FX interface', initial.fx === 0 && !/Voice FX could not start/.test(initial.text));
   check('camera and microphone capture are live', initial.audio === 'live' && initial.video === 'live', JSON.stringify(initial));
   check('camera microphone and speaker selectors remain', ['Camera','Microphone','Speaker'].every(x => initial.selects.includes(x)), JSON.stringify(initial.selects));
+  const blockedMeter = await js("var row=document.querySelector('.setup-form .meter-row');var activate=Array.from(document.querySelectorAll('.meter-resume-notice button')).find(x=>x.textContent.trim()==='Activate microphone meter');return {state:row?.dataset.audioMeterState||'',activate:Boolean(activate)};");
+  check('auto-connected microphone reports the Firefox-suspended meter state', blockedMeter.state === 'suspended' && blockedMeter.activate, JSON.stringify(blockedMeter));
+  if (blockedMeter.activate) await driver.findElement(By.css('.meter-resume-notice button')).click();
+  await wait('audio meter enters running state after user activation', async () => js("return document.querySelector('.setup-form .meter-row')?.dataset.audioMeterState==='running'"), 10000).catch(() => false);
+  check('trusted setup interaction resumes the microphone meter', await js("return document.querySelector('.setup-form .meter-row')?.dataset.audioMeterState==='running'"));
   const meter = await wait('audio meter responds to synthetic microphone', async () => js("return parseInt(document.querySelector('.setup-form .meter').style.getPropertyValue('--level'),10)||0"), 20000).catch(() => 0);
   check('microphone meter responds to synthetic audio', meter > 0, meter);
   check('microphone level control exists', (await driver.findElements(By.css('.setup-mic-level input[type=range]'))).length === 1);
