@@ -1,7 +1,7 @@
 # StudioFlow quiet microphone meter and no-input status
 
 Date: 2026-11-27  
-Status: LOCAL VERIFICATION COMPLETE — PRODUCTION PENDING
+Status: DEPLOYED AND VERIFIED — PHYSICAL RODE ACCEPTANCE PENDING
 
 The owner reported that both setup and Settings meters remained flat with the
 External Microphone selected, even after the Firefox audio context activation
@@ -36,3 +36,18 @@ Local isolated Firefox checks:
 Physical Rode microphone acceptance remains pending. Automated media fixtures
 cannot prove that the owner's physical microphone supplies samples to Firefox.
 No owner Studio, recording, browser storage, D1 row or R2 object was changed.
+
+## Production release
+
+Website release commit: `8ade3930607a83543e784e9fe4beaebe9d8951a4`.
+
+The guarded full-platform preflight certified release
+`rel-8ade3930607a-abb16d58f397` after **43 gates**. The mandatory microphone
+checks passed **12/12** for the normal input path and **13/13** for deliberately
+quiet input. Standard isolated Firefox acceptance passed **65/65**.
+
+The exact certified candidate was deployed as Worker version
+`6baf80f0-86e4-489a-a018-5909fc0f9f40`, with rollback version
+`8a831916-d257-436b-a49c-d260660930ad`. Live anonymous smoke passed **10/10**,
+live isolated Firefox acceptance passed **65/65**, and the new Worker was
+confirmed at **100% traffic**.
