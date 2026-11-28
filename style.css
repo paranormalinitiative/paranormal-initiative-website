@@ -3108,6 +3108,32 @@ footer {
     margin-top: 14px;
 }
 
+.lesson-reading-copy h2,
+.lesson-reading-copy h3,
+.lesson-reading-copy h4 {
+    margin: 28px 0 12px;
+    color: var(--text-primary);
+    line-height: 1.25;
+}
+
+.lesson-reading-copy ul,
+.lesson-reading-copy ol {
+    margin: 14px 0;
+    padding-left: 24px;
+    color: var(--text-secondary);
+}
+
+.lesson-reading-copy li + li {
+    margin-top: 8px;
+}
+
+.lesson-reading-copy blockquote {
+    margin: 18px 0;
+    padding: 12px 16px;
+    border-left: 3px solid var(--accent);
+    color: var(--text-secondary);
+}
+
 .lesson-reading-copy a {
     color: var(--accent-hover);
 }

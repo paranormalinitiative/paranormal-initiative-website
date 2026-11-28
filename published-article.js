@@ -12,6 +12,21 @@
     }[char]));
   }
 
+  // Published contributions can arrive from the editor as either structured
+  // HTML or plain text pasted from Word, a browser, or a notes app. Keep real
+  // block markup intact, but turn plain-text paragraphs into readable blocks
+  // so a pasted article cannot collapse into one dense wall of text.
+  function formatPublishedBody(value) {
+    const body = String(value || "").replace(/\r\n?/g, "\n").trim();
+    if (!body) return "";
+    if (/<(?:p|div|h[1-6]|ul|ol|li|blockquote|pre|table|figure|video|iframe|img)\b/i.test(body)) return body;
+    if (/<[a-z][^>]*>/i.test(body)) return `<p>${body.replace(/\n/g, "<br>")}</p>`;
+    return body
+      .split(/\n{2,}/)
+      .map(paragraph => `<p>${escapeHtml(paragraph).replace(/\n/g, "<br>")}</p>`)
+      .join("");
+  }
+
   function getPublishedArticles() {
     try {
       return JSON.parse(localStorage.getItem("tpiPublishedArticles") || "[]");
@@ -88,7 +103,7 @@
       <h2>${escapeHtml(article.title)}</h2>
       ${article.subtitle ? `<p class="paper-preview-subtitle">${escapeHtml(article.subtitle)}</p>` : ""}
       <p class="paper-preview-meta">${renderAuthorMeta(article, contributionType)}</p>
-      <div class="lesson-reading-copy">${article.bodyHtml || ""}</div>
+      <div class="lesson-reading-copy">${formatPublishedBody(article.bodyHtml || article.articleHtml || "")}</div>
     </article>
     <section class="lesson-navigation-band">
       <a class="portal-button" href="${escapeHtml(article.destination)}">Back to ${escapeHtml(article.destinationLabel || "Research Library")}</a>

@@ -704,6 +704,13 @@
             // A pinned-version conflict means the Studio changed after the
             // owner reviewed the inventory — never retry past it silently.
             if (pinnedVersion !== null) throw error;
+            if (error && error.body && error.body.code === "purge_reconciliation_required") {
+              // The server has already committed the tombstone. Retry the
+              // same recorded scope without a version pin so its idempotent
+              // cleanup can finish instead of leaving the owner with a
+              // permanent-looking failure and no recovery action.
+              return api("/api/studio/workspaces/" + encodeURIComponent(target.id) + "/purge", { method: "POST", body: JSON.stringify({ mode: mode }) });
+            }
             if (tries > 0 && error && error.body && error.body.code === "workspace_conflict") return purgeAttempt(tries - 1);
             throw error;
           });
