@@ -1,7 +1,7 @@
 # StudioFlow permanent-deletion acknowledgement repair
 
 Date: 2026-11-27  
-Status: **LOCAL VERIFICATION COMPLETE — PRODUCTION RELEASE PENDING**
+Status: **DEPLOYED AND VERIFIED**
 
 ## Owner report
 
@@ -80,8 +80,36 @@ builds produced identical assets:
 - CSS: `index-BtumpPU8.css` —
   `4e923b684592e5a78d523b4390a7854bec01d33aedc697df1925e691c8eb4251`
 
-The build is staged in the website repository and verified locally at the
-authoritative Worker URL `http://127.0.0.1:8787/studio/`. This local result is
-not evidence that production has changed. Production release identifiers and
-live acceptance will be appended only after the guarded deployment succeeds.
+The build was staged in the website repository and verified locally at the
+authoritative Worker URL `http://127.0.0.1:8787/studio/`. Local verification
+was kept distinct from the later production release below.
+
+## Production release
+
+The exact certified candidate was deployed through the guarded production
+workflow on 2026-11-27.
+
+| Item | Result |
+|---|---|
+| Website release commit | `9fd2a6782cce98e7f4dd7978639907a17ed01249` |
+| StudioFlow source commit | `32bcb43710489db462a20a180dc71b9c379769ef` |
+| Release ID | `rel-9fd2a6782cce-196b7ca00dc8` |
+| Deployed Worker | `8946bc7e-97d2-4436-82ab-43af6c230f7f` |
+| Rollback Worker | `0cd7478c-4e76-4ea0-b89f-6d988c786812` |
+| Final traffic | 100% on the deployed Worker |
+| Preflight | PASS — 41 certified gates |
+| Live anonymous smoke | PASS — 10/10 |
+| Live isolated Firefox acceptance | PASS — 65/65; owner profile untouched |
+
+The guarded deployment uploaded the new JavaScript, CSS and StudioFlow entry
+point and reported the recorded deployed Worker version. No schema migration,
+production D1 mutation or production R2 mutation was part of the release.
+
+A separate live deletion-specific run was not executed because it would create
+and permanently delete production QA records and requires separate explicit
+owner approval for that destructive production operation. This limitation does
+not weaken the verified local deletion result: the exact deployed bytes were
+sealed from the 41-gate candidate, which included the 38/38 acknowledgement
+suite and 26/26 deletion-safety suite. Owner-session confirmation remains the
+final observation for the specific browser-local Studio shown in the report.
 
