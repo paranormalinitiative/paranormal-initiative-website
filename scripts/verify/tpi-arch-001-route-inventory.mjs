@@ -99,11 +99,15 @@ check("unknown API paths remain JSON 404s", () => {
   assert.deepEqual(unknownApiBody, { error: "Not found." });
 });
 
-check("Nova has a recorded second-entry exposure risk rather than an untracked route", () => {
-  if (!workerSource.includes("content-editor-nova")) {
-    console.log("KNOWN RISK: /content-editor-nova/ has no Worker route gate in the current implementation; Phase 4 must resolve it.");
-  }
+check("both Nova entry points are explicit and the second one is now gated", () => {
   assert.ok(workerSource.includes("/nova"), "the primary Nova route remains explicit");
+  // TPI-ARCH-001 Track 1: the Content Editor bundle is executable Nova code, so
+  // it is no longer served as an unlisted public asset.
+  assert.match(workerSource, /url\.pathname === "\/content-editor-nova" \|\| url\.pathname\.startsWith\("\/content-editor-nova\/"\)/);
+  assert.match(workerSource, /hasNovaEditorialWorkspaceAccess\(env, user\)\)\s*\{\s*return new Response\(CONTRIBUTOR_GATE_HTML/);
+  // The root markup converter is loaded by the gated Paper Editor page and is
+  // not part of the bundle, so it must not be caught by the prefix gate.
+  assert.doesNotMatch(workerSource, /content-editor-nova-convert/);
 });
 
 const failed = checks.filter(row => !row.pass);

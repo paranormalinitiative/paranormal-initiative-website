@@ -159,7 +159,7 @@ function expectedRouteStatus(row, role, status) {
 
 function expectedLimitations(row, role, status) {
   if (knownSourceArtifact(row)) return "source/research artifact is not a Worker-served application route";
-  if (embeddedMountEntry(row)) return "embedded editor bootstrap; it intentionally renders only when mounted by the authenticated Paper Editor";
+  if (embeddedMountEntry(row)) return "direct access is refused by the Worker editorial boundary; the bundle is mounted only by the gated Paper Editor";
   if (role === "anonymous" && status === 403) return "page-specific authentication gate observed anonymously";
   if (status >= 300 && status < 400) return "route resolves through the application’s canonical redirect";
   return "";

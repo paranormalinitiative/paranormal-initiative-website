@@ -365,6 +365,8 @@ async function preflight() {
     run("Paranormal Teams isolation inventory", process.execPath, ["scripts/verify/tpi-arch-001-groups-isolation.mjs"], { timing: { bucket: "certification" } });
     run("Application route inventory and collision safety", process.execPath, ["scripts/verify/tpi-arch-001-route-inventory.mjs"], { timing: { bucket: "certification" } });
     run("Theme semantic-color invariants", process.execPath, ["scripts/verify/tpi-arch-001-theme-invariants.mjs"], { timing: { bucket: "certification" } });
+    run("Nova second entry-point boundary", process.execPath, ["scripts/verify/tpi-arch-001-nova-entry-boundary.mjs"], { timing: { bucket: "certification" } });
+    run("StudioFlow and Nova media authorization", process.execPath, ["scripts/verify/tpi-arch-001-media-authorization.mjs"], { timing: { bucket: "certification" } });
     run("Legacy Admin session and staff-role regression", process.execPath, ["scripts/verify/tpi-staff-roles.mjs"], { timing: { bucket: "certification" } });
     run("Password hash compatibility and upgrade regression", process.execPath, ["scripts/verify/tpi-password-hash.mjs"], { timing: { bucket: "certification" } });
     run("Password recovery API regression", process.execPath, ["scripts/verify/tpi-password-recovery.mjs"], { timing: { bucket: "certification" } });

@@ -465,6 +465,24 @@ export default {
       return servePageAsset(request, env);
     }
 
+    // Nova Content Editor is a second Nova entry point, not a public static
+    // bundle. nova-app/ builds it into /content-editor-nova/ and the gated
+    // /paper-editor page loads it, but a direct request must pass the same
+    // server-side editorial-workspace boundary as /paper-editor.html. Being
+    // "only mounted" by an authenticated page is not an authorization model:
+    // the bundle is executable Nova application code and every direct document
+    // and asset request is gated here.
+    if (url.pathname === "/content-editor-nova" || url.pathname.startsWith("/content-editor-nova/")) {
+      const user = await getSessionUser(request, env);
+      if (!await hasNovaEditorialWorkspaceAccess(env, user)) {
+        return new Response(CONTRIBUTOR_GATE_HTML, {
+          status: 403,
+          headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" }
+        });
+      }
+      return servePageAsset(request, env);
+    }
+
     // Internal Help Center content is static, but the entire namespace is
     // protected here so direct HTML, clean URLs, and asset requests cannot
     // expose staff procedures to public visitors or ordinary members.

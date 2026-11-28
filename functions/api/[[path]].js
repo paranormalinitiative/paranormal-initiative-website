@@ -5222,6 +5222,46 @@ async function hasMessengerMediaAccess(env, url, user) {
   return false;
 }
 
+// StudioFlow keeps private workspace media in two R2 prefixes. Neither may be
+// read through the shared media route by URL knowledge alone: an object key is
+// a locator, never a credential. Ownership is proven only from records the
+// server wrote — the D1 asset row created with the object, or the object's own
+// customMetadata — and every other requester receives the same not-found
+// response as a missing object so the prefix cannot be enumerated.
+//
+// There is no Studio/workspace membership table today: a Studio and its media
+// are owner-scoped (`studio_workspaces.owner_id`, `studio_media_assets.owner_id`),
+// so "authorized workspace member" currently resolves to the owner only.
+const STUDIO_MEDIA_OWNER_TABLES = Object.freeze({
+  "studio-media/": "studio_media_assets",
+  "studio-notes/": "studio_note_attachments"
+});
+
+function studioMediaOwnerTable(key) {
+  return Object.keys(STUDIO_MEDIA_OWNER_TABLES).find(prefix => key.startsWith(prefix)) || "";
+}
+
+async function hasProtectedStudioMediaAccess(env, key, user) {
+  const table = studioMediaOwnerTable(key);
+  if (!table || !user) return false;
+  try {
+    const row = await env.TPI_DB.prepare(
+      `SELECT owner_id AS ownerId FROM ${table} WHERE object_key = ? LIMIT 1`
+    ).bind(key).first();
+    if (row && row.ownerId === user.id) return true;
+  } catch (error) {
+    // An environment without the additive StudioFlow schema proves nothing
+    // from D1; fall through to the object metadata check and otherwise deny.
+  }
+  try {
+    if (!env.TPI_MEDIA || typeof env.TPI_MEDIA.head !== "function") return false;
+    const metadata = await env.TPI_MEDIA.head(key);
+    return Boolean(metadata) && metadata.customMetadata?.ownerId === user.id;
+  } catch (error) {
+    return false;
+  }
+}
+
 async function handleMediaRequest(path, env, request) {
   if (!env.TPI_MEDIA) return json({ error: "R2 media bucket binding TPI_MEDIA is not configured yet." }, 501);
   const key = decodeURIComponent(path.replace(/^\/media\//, ""));
@@ -5240,6 +5280,14 @@ async function handleMediaRequest(path, env, request) {
     const metadata = await env.TPI_MEDIA.head(key);
     if (!metadata || metadata.customMetadata?.contributorId !== user.id) return json({ error: "Media file not found." }, 404, { "Cache-Control": "private, no-store" });
   }
+  const protectedStudioPrefix = studioMediaOwnerTable(key);
+  if (protectedStudioPrefix) {
+    const user = await getSessionUser(request, env);
+    if (!user) return json({ error: "Member login required." }, 401, { "Cache-Control": "private, no-store" });
+    if (!await hasProtectedStudioMediaAccess(env, key, user)) {
+      return json({ error: "Media file not found." }, 404, { "Cache-Control": "private, no-store" });
+    }
+  }
   const object = await env.TPI_MEDIA.get(key);
   if (!object) return json({ error: "Media file not found." }, 404);
   const headers = new Headers();
@@ -5251,7 +5299,10 @@ async function handleMediaRequest(path, env, request) {
     const inferredType = mediaContentTypeFromKey(key);
     if (inferredType) headers.set("Content-Type", inferredType);
   }
-  headers.set("Cache-Control", key.startsWith("private-library/") ? "private, no-store" : "public, max-age=31536000, immutable");
+  // Owner-scoped StudioFlow media must never enter a shared cache, or a cached
+  // authorized response would become the anonymous bypass this boundary is
+  // closing.
+  headers.set("Cache-Control", key.startsWith("private-library/") || protectedStudioPrefix ? "private, no-store" : "public, max-age=31536000, immutable");
   headers.set("X-Content-Type-Options", "nosniff");
   headers.set("Content-Security-Policy", "default-src 'none'; img-src 'self'; media-src 'self'; style-src 'none'");
   return new Response(object.body, { headers });
