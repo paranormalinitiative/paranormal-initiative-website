@@ -67,24 +67,21 @@ finish with `READY`. `release:production` must finish with
 ## Latest verified release record
 
 The latest successful application deployment used website source commit
-`5cb78d002c4692b51f1de99ae940eed4d5a93523` and the unchanged authoritative
-StudioFlow source commit `882237ae1944f09a4f529ef94905917910c52eff`. It
-deployed Worker version `f0538997-789a-4857-ad2d-0e1cc2cd359f` on 2026-11-19
-with the protected application maintenance lock active. The immediate rollback
-reference is `6c6738b2-d2e5-433a-abde-c08a52ed498f`. The detailed record is
-`300-COMPLETED-WORK/2026-11-18-PROTECTED-APPLICATION-MAINTENANCE-LOCK.md`.
+`daa610609c09bc8fabf901f26b999984e8f4ac01` and authoritative StudioFlow
+source commit `da248595d95dc6bd531b1c2fd00dbe026c149614`. Release
+`rel-daa610609c09-11cb5a7bdd80` deployed Worker version
+`f09fbf8c-804d-46cf-89cc-ae2ba800acc6` on 2026-11-27. The immediate rollback
+reference is `6baf80f0-86e4-489a-a018-5909fc0f9f40`. The detailed record is
+`300-COMPLETED-WORK/2026-11-27-STUDIOFLOW-MICROPHONE-DEVICE-SELECTION-REPAIR.md`.
 
-That release passed the full Tier-1 certified preflight with 20 recorded gates,
-including password-hash compatibility, legacy Admin and recovery checks,
-isolated D1/R2 E2E, shared Worker/API checks, Cloudflare and rollback checks,
-and the guarded Wrangler dry-run. The protected application maintenance lock
-intentionally skipped the optional StudioFlow workspace build and protected
-application browser suite while the immutable byte-integrity guard passed.
-Production then passed anonymous smoke 10/10. The earlier Nova login repair
-remains the latest separate release with isolated Firefox acceptance 65/65.
-This release made no D1 migration, R2 object deletion, Crossroads mutation, or
-owner-browser storage change. Every future release must execute the commands
-above again.
+That Tier-1 StudioFlow release passed 31 certified preflight gates, including
+the normal-input 17/17 and RØDE-first quiet-input 21/21 microphone regressions,
+Studio lifecycle, ownership, deletion, Notes, mobile, protected-application,
+Cloudflare, rollback, and guarded Wrangler checks. Production then passed
+anonymous smoke 10/10 and isolated Firefox Developer Edition acceptance 65/65;
+the new Worker was confirmed at 100% traffic. It made no production schema
+migration, R2 deletion, Crossroads mutation, or owner-browser storage change.
+Every future release must execute the commands above again.
 
 The production command opens a new isolated Firefox Developer Edition profile
 and authenticates with the dedicated synthetic `qa-studioflow-*` member account

@@ -1,5 +1,32 @@
 # TPI Current Development Status
 
+## 2026-11-27 — StudioFlow site-wide microphone selection and meter repair
+
+Status: **DEPLOYED AND LIVE VERIFIED; OWNER PHYSICAL RØDE CONFIRMATION
+REMAINS DISTINCT FROM AUTOMATED ACCEPTANCE.**
+
+The shared StudioFlow capture controller now follows the operating-system
+default rather than browser enumeration order, reflects the track Firefox
+actually granted, persists explicit microphone choices, falls back from stale
+devices, and prevents slower capture requests from replacing the latest user
+selection. The diagnostic analyser uses floating-point samples and the quiet
+input scale, and detailed host/Settings meter surfaces identify live-but-silent
+RØDE Connect or RØDE Unify routes. Recording gain, program audio, monitoring,
+and Voice FX routing are unchanged.
+
+The controller is instantiated once at application scope and is shared by host
+setup, the live Studio, Settings > Audio, guest setup, recording, and Voice FX.
+Normal isolated Firefox coverage passed 17/17; RØDE-first quiet/silent routing
+coverage passed 21/21; recording/storage passed 35/35 with decoded non-silent
+microphone audio. The guarded release passed 31 certified gates, live smoke
+10/10, and live isolated Firefox 65/65. Release
+`rel-daa610609c09-11cb5a7bdd80` deployed website source
+`daa610609c09bc8fabf901f26b999984e8f4ac01`, StudioFlow source
+`da248595d95dc6bd531b1c2fd00dbe026c149614`, and Worker
+`f09fbf8c-804d-46cf-89cc-ae2ba800acc6` at 100% traffic. Rollback is
+`6baf80f0-86e4-489a-a018-5909fc0f9f40`. See [the completion
+record](300-COMPLETED-WORK/2026-11-27-STUDIOFLOW-MICROPHONE-DEVICE-SELECTION-REPAIR.md).
+
 ## Protected application maintenance lock — 2026-11-18
 
 StudioFlow and Nova Editorial Workspace are explicitly in maintenance mode.

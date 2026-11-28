@@ -75,6 +75,27 @@ Previous approved source:
 - Live isolated Firefox Developer Edition acceptance: **65/65 PASS**.
 - The new Worker version was confirmed to hold **100%** of production traffic.
 
+## Site-wide reconciliation
+
+StudioFlow creates one `useMediaDevices()` controller at application scope and
+passes that same capture state and device-selection API to every current
+microphone consumer. The repair therefore applies consistently to:
+
+- creator Video Setup and its vertical speaking indicator;
+- the live Studio microphone state and program recording input;
+- Settings > Audio device selection and inline meter;
+- guest setup device selection and speaking indicator;
+- Voice FX input initialization and microphone switching; and
+- reconnect, stale-device fallback, and browser `devicechange` handling.
+
+Source inspection found no second StudioFlow microphone-selection engine that
+could retain the old first-enumerated-device behavior. Recording and Voice FX
+continue to consume the active shared stream; the repair does not create a
+parallel raw microphone path or audible local monitor. The current-status,
+source-to-live, runbook, deployment, overview, README, playback-contract, and
+master-handoff Markdown records were reconciled to this release. Historical
+release sections remain historical and were not rewritten as current facts.
+
 Physical RØDE acceptance on the authenticated production origin remains
 pending. No owner Studio, recording or owner browser storage was used during
 automated acceptance. The guarded live acceptance used only its isolated

@@ -31,20 +31,22 @@ source above and integrated into the website repository with the maintained
 staging script. The Desktop workspace is preserved archive/research material
 and must not be synchronized, overwritten, or used for Cloudflare deployment.
 
-## Latest verified production application release — 2026-11-14
+## Latest verified production application release — 2026-11-27
 
-The site-wide member profile media repair is deployed and live verified from
-website source `c1b48003e881ade5c536b712c44e433fc4fbb9df` and StudioFlow source
-`2c7c651f34839b0115596d632f1009214e4cd63d`. Release
-`rel-c1b48003e881-d58b26b58013` deployed Worker
-`9be0c066-9991-49b4-82a4-e1768aab42c4` at 100% traffic; rollback is
-`00d59d5c-d007-4de0-99ae-e2d15884068d`. The release passed the profile-media
-Firefox flow, full preflight 35 gates, production smoke 10/10, and isolated
-production Firefox 65/65. The profile photo and banner upload paths now share
-validation, previews, persistence, cleanup, and cache-busting behavior. See
-the [problems, fixes, and featured products reference](TPI-PROBLEMS-FIXES-AND-FEATURED-PRODUCTS.md)
-and the [password modernization completion record](300-COMPLETED-WORK/2026-11-14-PASSWORD-HASH-MODERNIZATION.md)
-for the related security release.
+The StudioFlow microphone device-selection and RØDE virtual-routing repair is
+deployed and live verified from website source
+`daa610609c09bc8fabf901f26b999984e8f4ac01` and StudioFlow source
+`da248595d95dc6bd531b1c2fd00dbe026c149614`. Release
+`rel-daa610609c09-11cb5a7bdd80` deployed Worker
+`f09fbf8c-804d-46cf-89cc-ae2ba800acc6` at 100% traffic; rollback is
+`6baf80f0-86e4-489a-a018-5909fc0f9f40`. The release passed 31 certified
+preflight gates, production smoke 10/10, and isolated production Firefox
+65/65. The shared capture controller now follows the operating-system default,
+persists explicit selections, rejects stale request races, falls back from
+missing devices, identifies silent RØDE virtual routing, and exposes quiet
+physical input across StudioFlow's host setup, Studio, Settings, guest setup,
+recording, and Voice FX consumers. See the
+[microphone repair completion record](300-COMPLETED-WORK/2026-11-27-STUDIOFLOW-MICROPHONE-DEVICE-SELECTION-REPAIR.md).
 
 ## Environment status
 

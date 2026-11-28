@@ -425,31 +425,26 @@ the standing authority in
 
 ## Current production baseline
 
-Updated 2026-10-25 after the read-only production parity investigation,
-distinguishing independently verified facts from releasing-agent reports:
+Updated 2026-11-27 after the guarded StudioFlow microphone release:
 
-- Directive: Integrated Studio Management & Scene System Recovery
-- Website application commit: `e83b732` (bundle parity re-verified at
-  `2f656e7`; later commits are documentation only)
-- Loaded production assets (independently verified in an authenticated
-  isolated-QA session): `/studio/assets/index-BZ_tF0DV.js` and
-  `/studio/assets/index-8wAEEeJ8.css`, byte-identical to the website
-  integration and to the reproducible source build
-  (`generatedAssetsMatchIntegratedCandidate: true`)
-- Worker version: `7bddac9c-bda3-41c1-95d2-13aacc09cb28` (reported by the
-  guarded release record; Worker version IDs are not exposed to HTTP clients
-  and are not independently verified)
-- Previous Worker version: `871c0ae7-33c5-46ae-b635-19ec3100c989`
-  (TPI-STUDIOFLOW-037 production recovery reconciliation)
-- Reported validation (releasing agent's records; not re-run during the
-  parity investigation): release safety 17/17; anonymous smoke 10/10;
-  isolated Firefox Developer Edition live acceptance 64/64; local suites per
-  `300-COMPLETED-WORK/2026-10-25-STUDIOFLOW-INTEGRATED-RECOVERY.md`.
+- Website application commit:
+  `daa610609c09bc8fabf901f26b999984e8f4ac01`.
+- Authoritative StudioFlow source:
+  `da248595d95dc6bd531b1c2fd00dbe026c149614`.
+- Production assets: `/studio/assets/index-CdNlme-c.js` and
+  `/studio/assets/index-CI0wV3H0.css`, reproducibly built and matched to the
+  recorded release baseline.
+- Release: `rel-daa610609c09-11cb5a7bdd80`.
+- Worker: `f09fbf8c-804d-46cf-89cc-ae2ba800acc6` at 100% traffic.
+- Rollback: `6baf80f0-86e4-489a-a018-5909fc0f9f40`.
+- Validation: 31 certified preflight gates; microphone 17/17; RØDE-first quiet
+  input 21/21; recording/storage 35/35; anonymous smoke 10/10; isolated live
+  Firefox Developer Edition acceptance 65/65.
 
-The previous baseline (TPI-STUDIOFLOW-036, Worker
-`076c9614-9251-4efd-b047-0e7033f4ad9c`) is superseded; its record remains in
-the historical completion records. Playback behavior is unchanged by the
-studio-lifecycle recovery.
+The microphone change affects device acquisition and diagnostic metering only.
+The Intro/Outro, scene-media, recording-gain, program-mix, and monitoring
+contracts in this document remain unchanged. Earlier production baselines stay
+in their historical completion records.
 
 The Intro/Outro and After Intro playback sections above remain exactly as
 verified after TPI-STUDIOFLOW-028 Addendum A; TPI-STUDIOFLOW-030 through

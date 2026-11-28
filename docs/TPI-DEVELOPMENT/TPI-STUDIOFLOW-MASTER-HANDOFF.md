@@ -13,17 +13,17 @@
 > push, deployment, and Firefox verification. Older revisions and status rows
 > below are historical unless the current-status record confirms them.
 
-## Current production baseline — TPI-STUDIOFLOW-126 (2026-11-01)
+## Current production baseline — microphone repair (2026-11-27)
 
 The approved StudioFlow release is deployed and verified in production. Website
-commit `a025889a7e0361ddbd1867c2f66c83c0ebbe1e43` integrates StudioFlow source
-commit `e2363fb877d3984c938f0703fe62446ad9f17c4f`. Worker
-`theparanormalinitiative` is
-`584f29db-1568-4ff4-a99e-b32b3b63a23e` at 100%; rollback is
-`4108a0d7-5833-435f-8a0b-f6be8c1c8b27`. Production smoke is 10/10 and live
-isolated Firefox acceptance is 64/64. Partial 122H.1–122H.2 local-folder
-synchronization was excluded; native screen-picker automation and external
-livestream delivery remain explicitly limited.
+commit `daa610609c09bc8fabf901f26b999984e8f4ac01` integrates StudioFlow source
+commit `da248595d95dc6bd531b1c2fd00dbe026c149614`. Release
+`rel-daa610609c09-11cb5a7bdd80` deployed Worker
+`f09fbf8c-804d-46cf-89cc-ae2ba800acc6` at 100%; rollback is
+`6baf80f0-86e4-489a-a018-5909fc0f9f40`. Production smoke is 10/10 and live
+isolated Firefox acceptance is 65/65. The shared microphone controller repair
+applies to host setup, Studio, Settings, guest setup, recording, and Voice FX;
+physical owner-device confirmation remains separate from automated acceptance.
 
 ## Purpose
 
@@ -49,7 +49,7 @@ relevant files reached the live Worker. It is marked `VERIFIED` only when the
 behavior was observed or tested. A local test or a historical report is not
 treated as proof of current live behavior.
 
-Last updated: 2026-10-30
+Last updated: 2026-11-27
 
 ## TPI-STUDIOFLOW-117 — private stage reader and saved script selection
 

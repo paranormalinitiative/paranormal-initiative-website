@@ -1,15 +1,18 @@
 # TPI Development Overview
 
-## Current production checkpoint — 2026-11-14
+## Current production checkpoint — 2026-11-27
 
 The latest verified production application release is
-`rel-710b6c9126f5-dedd127c76c8`, Worker
-`6c84d19b-6e50-4d5d-a6d7-75da5152cf12`, at 100% traffic. New and changed
-passwords use salted PBKDF2-SHA-256 with 120,000 iterations; legacy SHA-256
-records upgrade after successful login without a bulk rewrite. The release
-passed 35 certified preflight gates, production smoke 10/10, and isolated
-production Firefox 65/65. This production checkpoint does not change the
-separate development-environment records below.
+`rel-daa610609c09-11cb5a7bdd80`, Worker
+`f09fbf8c-804d-46cf-89cc-ae2ba800acc6`, at 100% traffic. It integrates website
+source `daa610609c09bc8fabf901f26b999984e8f4ac01` and authoritative StudioFlow
+source `da248595d95dc6bd531b1c2fd00dbe026c149614`. The release repaired the
+shared StudioFlow microphone selection and diagnostic-meter path across host,
+guest, Settings, recording, and Voice FX consumers. It passed 31 certified
+preflight gates, production smoke 10/10, and isolated production Firefox
+65/65. The immediate rollback target is
+`6baf80f0-86e4-489a-a018-5909fc0f9f40`. This production checkpoint does not
+change the separate development-environment records below.
 
 ## Scope
 

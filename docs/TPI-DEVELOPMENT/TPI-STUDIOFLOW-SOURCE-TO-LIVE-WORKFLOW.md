@@ -2,20 +2,22 @@
 
 Status: ACTIVE / CANONICAL
 
-Last verified: 2026-11-16
+Last verified: 2026-11-27
 
 This document is the single operational explanation of how StudioFlow moves
 from source code to the live website. It supplements the mandatory
 `TPI-LOCAL-TO-PRODUCTION-RUNBOOK.md`; it does not create a second release path.
 
-## Current development status (2026-11-16)
+## Current development status (2026-11-27)
 
-**STUDIOFLOW CORE — STABLE / MAINTENANCE MODE.** The verified production release
-remains **TPI-STUDIOFLOW-137R — COMPLETE — PRODUCTION VERIFIED**. StudioFlow is
-not the active primary development track. Nova Editorial Workspace is under
-the same maintenance lock: its `/nova/` and `/content-editor-nova/` published
-bytes remain frozen unless Nova itself or a shared Worker/runtime boundary
-changes.
+**STUDIOFLOW CORE — STABLE / MAINTENANCE MODE.** The latest verified production
+release is the StudioFlow microphone device-selection and RØDE virtual-routing
+repair. Website source `daa610609c09bc8fabf901f26b999984e8f4ac01`
+integrates authoritative StudioFlow source
+`da248595d95dc6bd531b1c2fd00dbe026c149614`. Release
+`rel-daa610609c09-11cb5a7bdd80` deployed Worker
+`f09fbf8c-804d-46cf-89cc-ae2ba800acc6` at 100% traffic; rollback is
+`6baf80f0-86e4-489a-a018-5909fc0f9f40`.
 
 The process described here is unchanged and remains fully valid for any future
 StudioFlow change, including maintenance repairs and the deferred phases below.
@@ -30,7 +32,7 @@ What changed is the *order of work*, not the workflow.
   delivery until an approved production relay/provider adapter is configured.
   Local RTMP delivery is maintained as an engineering companion on port 8789;
   it must never compete with the authoritative Worker on port 8787.
-- **Release flow:** `npm run release:certify` then
+- **Release flow:** `npm run release:preflight` then
   `TPI_PRODUCTION_DEPLOY=approved npm run release:production`. A StudioFlow
   change that alters the built bundle also changes the certified deployable
   bytes, so it requires a fresh certification — the production command will
@@ -41,9 +43,28 @@ What changed is the *order of work*, not the workflow.
   suite. A direct application change or shared Worker/runtime change reopens
   those checks automatically.
 
-The maintenance lock is live as of the 2026-11-19 release: Worker
-`f0538997-789a-4857-ad2d-0e1cc2cd359f` is at 100% traffic, the production upload
-changed only release metadata, and anonymous production smoke passed 10/10.
+The direct StudioFlow change correctly reopened the protected application
+checks. The 2026-11-27 release passed 31 certified gates, anonymous production
+smoke 10/10, and isolated live Firefox acceptance 65/65. Documentation-only
+reconciliation after that release does not create a no-op Worker deployment.
+
+## 2026-11-27 microphone source and live baseline
+
+The approved source is recorded in `scripts/studioflow-release-baseline.json`.
+The integrated candidate is `/studio/assets/index-CdNlme-c.js` with SHA-256
+`3569d6069eb4920e87f59ae27e989699c84d382682b34104a3d68e74be901122`
+and `/studio/assets/index-CI0wV3H0.css` with SHA-256
+`83f67b5519bbe969a83cdbc563d6ceb84c3f9dd3c1750214232a36a24a5d15c3`.
+
+One application-level `useMediaDevices()` controller owns capture for host
+setup, the Studio environment, Settings, guest setup, recording, and Voice FX.
+Initial capture follows the operating-system default; the granted device is
+reflected in selectors; explicit choices persist per browser origin; stale
+choices fall back safely; and overlapping requests cannot replace the latest
+choice. Quiet input is visible down to the maintained meter floor, while live
+but silent RØDE Connect/Unify tracks receive routing-specific guidance on the
+detailed host and Settings meter surfaces. Recording gain and speaker
+monitoring are unchanged.
 
 ## 2026-11-16 destination and library audit
 
