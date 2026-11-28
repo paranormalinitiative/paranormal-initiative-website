@@ -1,7 +1,7 @@
 # StudioFlow setup microphone meter recovery
 
 Date: 2026-11-27  
-Status: **LOCAL VERIFICATION COMPLETE — PRODUCTION RELEASE PENDING**
+Status: **DEPLOYED AND VERIFIED — PHYSICAL OWNER ACCEPTANCE PENDING**
 
 ## Owner report
 
@@ -86,6 +86,22 @@ builds produced identical assets:
 - CSS: `index-CI0wV3H0.css` —
   `83f67b5519bbe969a83cdbc563d6ceb84c3f9dd3c1750214232a36a24a5d15c3`
 
-The candidate is locally staged only. Production remains unchanged until the
-guarded release workflow completes.
+Website integration commit:
+`4e0f528ea295fcf741b07b99865ec970b5b24b8f`.
+
+The full guarded preflight certified release
+`rel-4e0f528ea295-9d2cfc79d774` after **42/42 gates**, including the standard
+isolated Firefox acceptance (**65/65**) and the new strict microphone-meter
+regression (**12/12**).
+
+The exact certified candidate was deployed to production as Worker version
+`8a831916-d257-436b-a49c-d260660930ad`, with rollback version
+`8946bc7e-97d2-4436-82ab-43af6c230f7f`. Live anonymous smoke passed **10/10**,
+live isolated Firefox acceptance passed **65/65**, and the deployed Worker was
+confirmed at **100% traffic**.
+
+Automated acceptance uses isolated synthetic media and therefore does not
+claim physical-device proof. Final physical acceptance requires the owner to
+reload production and confirm that the meter responds while speaking into the
+selected external microphone.
 
