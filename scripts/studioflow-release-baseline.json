@@ -4,13 +4,13 @@
   "description": "Release baseline for the StudioFlow Nova Edit entrypoint, protected destination workflow, and connected YouTube/Facebook Live destination creation. Provider credentials remain server-side; manual RTMP destinations remain supported.",
   "source": {
     "repository": "/Users/toddknipple/Documents/StudioFlow/web",
-    "approvedCommit": "4141a4deac5f13d20c7f9d0c06065edecd81600a",
-    "previousApprovedCommit": "cf2d0b9c318c8c1601c44d81d2fff35f7c72b796"
+    "approvedCommit": "2797cdf44bfe1da3e5f791cf97105ab28e48a6e5",
+    "previousApprovedCommit": "4141a4deac5f13d20c7f9d0c06065edecd81600a"
   },
   "expectedAssets": {
     "javaScript": {
-      "name": "index-Dctf0Cm5.js",
-      "sha256": "a83d7986332b20a220129f5c523ef8343cb96919d97443f12f29fe14ba804893"
+      "name": "index-DUP3-tlG.js",
+      "sha256": "22abd0e6fa4a561b72d36343a923a48dee1c31672d5cecc36dfd6549e61c4fcd"
     },
     "css": {
       "name": "index-FP19cyAd.css",
