@@ -1,7 +1,7 @@
 # StudioFlow microphone device selection and RØDE virtual routing repair
 
 Date: 2026-11-27  
-Status: LOCAL VERIFICATION COMPLETE — PRODUCTION PENDING
+Status: DEPLOYED AND VERIFIED — PHYSICAL RØDE ACCEPTANCE PENDING
 
 ## Owner report and evidence
 
@@ -66,7 +66,16 @@ Previous approved source:
   `3569d6069eb4920e87f59ae27e989699c84d382682b34104a3d68e74be901122`
   and unchanged CSS `index-CI0wV3H0.css` with SHA-256
   `83f67b5519bbe969a83cdbc563d6ceb84c3f9dd3c1750214232a36a24a5d15c3`.
+- Guarded production preflight: **PASS**, 31 certified gates against website
+  commit `daa610609c09bc8fabf901f26b999984e8f4ac01`.
+- Release ID: `rel-daa610609c09-11cb5a7bdd80`.
+- Deployed Worker version: `f09fbf8c-804d-46cf-89cc-ae2ba800acc6`.
+- Verified rollback version: `6baf80f0-86e4-489a-a018-5909fc0f9f40`.
+- Live anonymous production smoke: **10/10 PASS**.
+- Live isolated Firefox Developer Edition acceptance: **65/65 PASS**.
+- The new Worker version was confirmed to hold **100%** of production traffic.
 
 Physical RØDE acceptance on the authenticated production origin remains
-pending. No owner Studio, recording, browser storage, production D1 row or R2
-object was modified during engineering verification.
+pending. No owner Studio, recording or owner browser storage was used during
+automated acceptance. The guarded live acceptance used only its isolated
+synthetic production account and disposable fixtures.
