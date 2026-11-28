@@ -358,6 +358,13 @@ async function preflight() {
   run("Refresh running local Worker assets", process.execPath, ["scripts/local-dev.mjs", "refresh"], { timing: { bucket: "staging" } });
   if (impact.profile === "full" || impact.profile === "studioflow") await verifyAuthLifecycle(impact);
   if (impact.profile === "full") {
+    // TPI-ARCH-002 Phase 0/1: executable authorization, Groups, route, and
+    // semantic-theme inventories. These are source/fixture-only gates; they
+    // do not contact production, mutate D1/R2, or change application runtime.
+    run("Application boundary permission matrix", process.execPath, ["scripts/verify/tpi-arch-001-permission-matrix.mjs"], { timing: { bucket: "certification" } });
+    run("Paranormal Teams isolation inventory", process.execPath, ["scripts/verify/tpi-arch-001-groups-isolation.mjs"], { timing: { bucket: "certification" } });
+    run("Application route inventory and collision safety", process.execPath, ["scripts/verify/tpi-arch-001-route-inventory.mjs"], { timing: { bucket: "certification" } });
+    run("Theme semantic-color invariants", process.execPath, ["scripts/verify/tpi-arch-001-theme-invariants.mjs"], { timing: { bucket: "certification" } });
     run("Legacy Admin session and staff-role regression", process.execPath, ["scripts/verify/tpi-staff-roles.mjs"], { timing: { bucket: "certification" } });
     run("Password hash compatibility and upgrade regression", process.execPath, ["scripts/verify/tpi-password-hash.mjs"], { timing: { bucket: "certification" } });
     run("Password recovery API regression", process.execPath, ["scripts/verify/tpi-password-recovery.mjs"], { timing: { bucket: "certification" } });
