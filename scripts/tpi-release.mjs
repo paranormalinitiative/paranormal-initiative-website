@@ -491,6 +491,16 @@ async function preflight() {
     env: { TPI_FIREFOX_ACCOUNT: "test_admin" },
     timing: { bucket: "certification", browser: true },
   });
+  // Permanent deletion acknowledgement usability regression: the destructive
+  // contents mode must show an unmistakable unchecked control, visibly check
+  // after selection, explain the remaining gate, stay usable at a narrow
+  // viewport, and never allow the exact name alone to bypass acknowledgement.
+  // Firefox remains the acceptance browser; the isolated Chrome leg protects
+  // the same controlled-input behavior that historically failed on paste.
+  run("Permanent deletion acknowledgement usability regression", process.execPath, ["scripts/verify/tpi-studioflow-130-deletion-button.mjs"], {
+    env: { TPI_FIREFOX_ACCOUNT: "test_admin" },
+    timing: { bucket: "certification", browser: true },
+  });
   // Floating Studio actions menu positioning regression (TPI-STUDIOFLOW-133):
   // the More Actions menu must anchor to the card that opened it, flip above
   // when the viewport bottom is reached, stay inside the viewport on tablet and

@@ -201,6 +201,51 @@ async function runBrowser(kind) {
   const initial = await buttonState();
   check(`${kind}: exact button label`, initial?.label === "Delete Studio Permanently", JSON.stringify(initial));
   check(`${kind}: inventory starts disabled`, initial?.disabled === true, JSON.stringify(initial));
+  const withContentsSelected = await js(`const button = Array.from(document.querySelectorAll('.studio-delete-mode')).find(node => node.textContent.trim() === 'Delete Studio and its contents');
+    if (!button) return false; button.click(); return true;`);
+  check(`${kind}: contents-deletion option is available`, withContentsSelected === true);
+  const acknowledgementInitial = await js(`const button = document.querySelector('[data-testid=studio-delete-acknowledgement]');
+    if (!button) return null;
+    return {
+      checked: button.getAttribute('aria-checked'),
+      boxContent: getComputedStyle(button, '::before').content,
+      boxWidth: getComputedStyle(button, '::before').width,
+      guidance: document.querySelector('[data-testid=studio-delete-requirement]')?.textContent.trim() || ''
+    };`);
+  check(`${kind}: required acknowledgement has a visible unchecked box`, acknowledgementInitial?.checked === "false" && acknowledgementInitial?.boxContent === '""' && parseFloat(acknowledgementInitial?.boxWidth || "0") >= 20, JSON.stringify(acknowledgementInitial));
+  await typeName(title);
+  const beforeAcknowledgement = await buttonState();
+  check(`${kind}: exact name alone does not bypass contents acknowledgement`, beforeAcknowledgement?.disabled === true, JSON.stringify(beforeAcknowledgement));
+  check(`${kind}: disabled guidance identifies the missing acknowledgement`, /select the required acknowledgement/i.test((await js("return document.querySelector('[data-testid=studio-delete-requirement]')?.textContent || '';"))), acknowledgementInitial?.guidance || "");
+  await js("document.querySelector('[data-testid=studio-delete-acknowledgement]').click();");
+  const acknowledgementChecked = await js(`const button = document.querySelector('[data-testid=studio-delete-acknowledgement]');
+    return button ? { checked: button.getAttribute('aria-checked'), boxContent: getComputedStyle(button, '::before').content } : null;`);
+  check(`${kind}: acknowledgement visibly checks after selection`, acknowledgementChecked?.checked === "true" && acknowledgementChecked?.boxContent !== '""' && acknowledgementChecked?.boxContent !== "none", JSON.stringify(acknowledgementChecked));
+  check(`${kind}: acknowledgement plus exact name enables contents deletion`, (await buttonState())?.disabled === false, JSON.stringify(await buttonState()));
+  check(`${kind}: completed guidance reports deletion is ready`, /all confirmations are complete/i.test((await js("return document.querySelector('[data-testid=studio-delete-requirement]')?.textContent || '';"))));
+  await driver.manage().window().setRect({ width: 560, height: 900, x: 20, y: 20 });
+  await sleep(250);
+  const narrowLayout = await js(`const modal = document.querySelector('.studio-delete-modal');
+    const modes = document.querySelector('.studio-delete-modes');
+    const actions = document.querySelector('.studio-delete-actions');
+    const rect = modal?.getBoundingClientRect();
+    return modal && modes && actions && rect ? {
+      viewportWidth: window.innerWidth,
+      modalLeft: rect.left,
+      modalRight: rect.right,
+      modeColumns: getComputedStyle(modes).gridTemplateColumns,
+      actionDirection: getComputedStyle(actions).flexDirection,
+      modalHorizontalOverflow: modal.scrollWidth > modal.clientWidth + 1
+    } : null;`);
+  check(`${kind}: acknowledgement dialog stays usable at a narrow viewport`, Boolean(narrowLayout) && narrowLayout.modalLeft >= 0 && narrowLayout.modalRight <= narrowLayout.viewportWidth + 1 && narrowLayout.actionDirection === "column" && narrowLayout.modalHorizontalOverflow === false, JSON.stringify(narrowLayout));
+  await driver.manage().window().setRect({ width: 1440, height: 1100, x: 20, y: 20 });
+  await sleep(250);
+  await js("document.querySelector('[data-testid=studio-delete-acknowledgement]').click();");
+  check(`${kind}: clearing acknowledgement disables contents deletion again`, (await buttonState())?.disabled === true, JSON.stringify(await buttonState()));
+  await js("document.querySelector('.studio-delete-actions .outline-button').click();");
+  await waitFor("contents acknowledgement check closes safely", async () => !(await js("return Boolean(document.querySelector('.studio-delete-warning'));")));
+
+  await openDeleteDialog(title);
   await typeName("Wrong name");
   check(`${kind}: incorrect name remains disabled`, (await buttonState())?.disabled === true);
   await typeName(title);

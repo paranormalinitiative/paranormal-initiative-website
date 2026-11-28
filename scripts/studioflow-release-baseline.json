@@ -1,20 +1,20 @@
 {
   "schemaVersion": 1,
-  "recordedDirective": "TPI-STUDIOFLOW-SOCIAL-LIVE-DESTINATIONS",
-  "description": "Release baseline for the StudioFlow Nova Edit entrypoint, protected destination workflow, and connected YouTube/Facebook Live destination creation. Provider credentials remain server-side; manual RTMP destinations remain supported.",
+  "recordedDirective": "2026-11-27-STUDIOFLOW-DELETION-ACKNOWLEDGEMENT-REPAIR",
+  "description": "Release baseline for the StudioFlow permanent-deletion acknowledgement repair, Voice FX worklet path repair, Nova Edit entrypoint, protected destination workflow, and connected YouTube/Facebook Live destination creation. Deletion safety gates remain enforced; provider credentials remain server-side; manual RTMP destinations remain supported.",
   "source": {
     "repository": "/Users/toddknipple/Documents/StudioFlow/web",
-    "approvedCommit": "608162982d6beb0c6fa22f8c556b49e679863af0",
-    "previousApprovedCommit": "2797cdf44bfe1da3e5f791cf97105ab28e48a6e5"
+    "approvedCommit": "32bcb43710489db462a20a180dc71b9c379769ef",
+    "previousApprovedCommit": "608162982d6beb0c6fa22f8c556b49e679863af0"
   },
   "expectedAssets": {
     "javaScript": {
-      "name": "index-BMlEbHcO.js",
-      "sha256": "0504ee212abff6c862d6e6077bc987ef7189385710112622893ebbae716051e3"
+      "name": "index-BWG4HXLx.js",
+      "sha256": "a3d41cb9374ed28f17e306296bbfcf46d89af2f928cc59a626ba65d072f3aa64"
     },
     "css": {
-      "name": "index-FP19cyAd.css",
-      "sha256": "6df24473b2fe10f303ad4e7cdd6c6e350e8e509bf07a06e7dfd5a63435563d57"
+      "name": "index-BtumpPU8.css",
+      "sha256": "4e923b684592e5a78d523b4390a7854bec01d33aedc697df1925e691c8eb4251"
     }
   },
   "productionSchemaRequirements": {
