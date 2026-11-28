@@ -1,5 +1,18 @@
 # TPI Current Development Status
 
+## 2026-11-28 — Active owner snapshot metadata backfill
+
+Status: **COMPLETED — ACTIVE OWNER GROUP ONLY.**
+
+The approved first backfill group is complete. Twenty snapshots across one
+active owner workspace were re-put with their identical bodies and original
+ETags, adding only server-derived `ownerId` and `workspaceId` metadata. The
+total snapshot population remained 282, all 20 objects verified successfully,
+and anonymous live media access now returns 401 with `private, no-store` for a
+backfilled object. Synthetic QA snapshots, workspaces marked deleted, Groups,
+member permissions, Studios, recordings, and Nova documents were untouched.
+See [TPI-ARCH-006](100-DIRECTIVES/TPI-ARCH-006-ACTIVE-OWNER-SNAPSHOT-BACKFILL.md).
+
 ## 2026-11-28 — Deployed snapshot-ownership verification
 
 Status: **VERIFIED IN PRODUCTION. NO CODE CHANGE, NO DEPLOY, NO BACKFILL.**
