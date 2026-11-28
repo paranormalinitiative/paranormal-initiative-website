@@ -55,17 +55,23 @@ ownership record. Objects written before this directive carry
 | Snapshot body `workspace.id` + `workspace.ownerId`? | Body contains `workspace` payload without `owner_id` | No |
 | Key path segments | Yes | **Never sufficient** — the current boundary exists because keys are locators, not credentials |
 
-**What cannot be measured from this environment.** The count, age and workspace
-distribution of production legacy snapshots. Production R2 is not read here (no
-production credentials use, no production data access in this directive). The inventory
-must be produced with the listing command below before any policy is executed:
-
-```sh
-npx wrangler r2 object list <bucket> --prefix studioflow-project-snapshots/ --remote
-```
+**Measured since (read-only).** The production inventory was completed in
+[`TPI-ARCH-004-LEGACY-SNAPSHOT-INVENTORY-AND-PROTECTION-PLAN.md`](TPI-ARCH-004-LEGACY-SNAPSHOT-INVENTORY-AND-PROTECTION-PLAN.md):
+282 objects, **0 with `ownerId` or `workspaceId`**, all with the legacy
+`createdAt,title,version` metadata set, across 38 workspaces and 2 accounts, of
+which 154 objects belong to 21 soft-deleted workspaces. Every key's account
+segment matches its workspace row's `owner_id` (0 conflicts, 0 missing rows),
+but no object is provable independently of its key, so all 282 need owner
+approval before any metadata update. The installed Wrangler (4.110.0) has no
+`r2 object list`; the prefix is enumerated through the binding
+(`list({ prefix, include: ["customMetadata"] })` plus `head()`), never by
+reading a body.
 
 For each key, record: `ownerSegment` (segment 2), `workspaceSegment` (segment 3), `size`,
 `uploaded`, and the presence of `customMetadata.ownerId`. No object content is read.
+ARCH-004 records that measurement, the dry-run classification and the
+byte-identical backfill/rollback procedure that a later approved directive would
+use.
 
 **Current behavior of legacy objects is deliberately unchanged.** Denying them at
 `/api/media/` would remove owner recovery before a replacement exists, which this

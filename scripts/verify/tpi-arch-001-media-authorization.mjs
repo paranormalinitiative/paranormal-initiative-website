@@ -35,7 +35,10 @@ function check(name, assertion) {
 
 const ACTORS = {
   owner: { id: "owner-1", username: "owner", display_name: "Owner", role: "creator", active: 1 },
-  other: { id: "member-2", username: "member-2", display_name: "Other member", role: "member", active: 1 }
+  other: { id: "member-2", username: "member-2", display_name: "Other member", role: "member", active: 1 },
+  // A second Creator: entitled to StudioFlow, but not the owner of ws-1. This
+  // distinguishes the entitlement gate from per-workspace ownership.
+  creator: { id: "creator-3", username: "creator-3", display_name: "Unrelated creator", role: "creator", active: 1 }
 };
 
 // Object keys hold identity segments on purpose: several rows below prove the
@@ -55,6 +58,11 @@ const ASSETS = new Map([
   ["studioflow-project-snapshots/owner-1/ws-1/legacy-1.json", { ownerId: "", bytes: "{\"applicationId\":\"tpi-studioflow\",\"legacy\":true}", row: null }],
   ["studioflow-project-snapshots/member-2/ws-1/mislabelled.json", { ownerId: "owner-1", bytes: "{\"mislabelled\":true}", row: null }]
 ]);
+
+// Records every object-body read the media route performs. A refused request
+// must never reach the read, so this proves authorization happens before the
+// body is fetched rather than filtering the response afterwards.
+const mediaReads = [];
 
 function dbEnv(actorName) {
   const actor = actorName ? ACTORS[actorName] : null;
@@ -100,6 +108,7 @@ function dbEnv(actorName) {
         return { key, customMetadata };
       },
       async get(key) {
+        mediaReads.push(key);
         const entry = ASSETS.get(key);
         if (!entry) return null;
         return {
@@ -236,6 +245,15 @@ check("snapshot ownership never comes from the key's identity segment", () => {
   assert.equal(snapshotMislabelledOwner.status, 200);
 });
 
+mediaReads.length = 0;
+await media(null, "studioflow-project-snapshots/owner-1/ws-1/new-1.json");
+await media("other", "studioflow-project-snapshots/owner-1/ws-1/new-1.json");
+check("a refused snapshot request never reads the object body", () => {
+  // The owner-stamped gate runs on head() metadata. If it ran after the read,
+  // a denied caller would still have caused the private bytes to be fetched.
+  assert.deepEqual(mediaReads, []);
+});
+
 const legacySnapshotAnonymous = await media(null, "studioflow-project-snapshots/owner-1/ws-1/legacy-1.json");
 check("unstamped snapshots without owner metadata keep their previous behavior", () => {
   // Deliberate, documented exception: these objects are unchanged until the
@@ -335,6 +353,175 @@ check("snapshot creation stamps a server-generated owner onto the object", () =>
 check("snapshot owner metadata is server-derived and never client-supplied", () => {
   assert.match(apiSource, /customMetadata: \{ title: workspace\.title, version: String\(workspace\.version\), createdAt, ownerId: user\.id, workspaceId \}/);
   assert.doesNotMatch(apiSource, /customMetadata:[\s\S]{0,240}data\.ownerId/);
+});
+
+// A client that sends ownership fields must not be able to influence the
+// stored owner or the key the server builds.
+createdPuts.length = 0;
+const forged = await onRequest({
+  request: new Request("https://example.test/api/studio/workspaces/ws-1/snapshots", {
+    method: "POST",
+    headers: { Cookie: `tpi_session=${ACTORS.owner.id}`, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      expectedVersion: 3,
+      ownerId: ACTORS.other.id,
+      workspaceId: "ws-forged",
+      customMetadata: { ownerId: ACTORS.other.id }
+    })
+  }),
+  env: snapshotEnv("owner"),
+  params: { path: ["studio", "workspaces", "ws-1", "snapshots"] }
+});
+const forgedBody = await forged.clone().json();
+check("request-supplied ownership fields are ignored when a snapshot is created", () => {
+  assert.equal(forged.status, 201);
+  assert.equal(createdPuts.length, 1);
+  const written = createdPuts[0];
+  assert.equal(written.metadata.ownerId, ACTORS.owner.id);
+  assert.equal(written.metadata.workspaceId, "ws-1");
+  assert.equal(written.key.startsWith(`studioflow-project-snapshots/${ACTORS.owner.id}/ws-1/`), true);
+  const snapshot = JSON.parse(written.body);
+  assert.equal(snapshot.ownerId, undefined);
+  assert.equal(snapshot.workspaceId, undefined);
+  assert.equal(forgedBody.snapshot.snapshotId, snapshot.snapshotId);
+});
+
+// --- Snapshot listing and restore -----------------------------------------
+const STORED_SNAPSHOT = {
+  applicationId: "tpi-studioflow",
+  snapshotFormatVersion: 1,
+  snapshotId: "snap-1",
+  createdAt: "2026-11-28T00:00:00.000Z",
+  workspace: { id: "ws-1", title: "QA Recovery Studio", version: 3 }
+};
+const STORED_SNAPSHOT_KEY = `studioflow-project-snapshots/${ACTORS.owner.id}/ws-1/snap-1.json`;
+const STORED_SNAPSHOT_METADATA = {
+  title: "QA Recovery Studio",
+  version: "3",
+  createdAt: "2026-11-28T00:00:00.000Z",
+  ownerId: ACTORS.owner.id,
+  workspaceId: "ws-1"
+};
+
+function restoreEnv(actorName) {
+  const actor = actorName ? ACTORS[actorName] : null;
+  const workspace = {
+    id: "ws-1", owner_id: actor ? actor.id : "", channel_id: null, room_id: null,
+    local_broadcast_id: "local-1", title: "QA Recovery Studio", description: "",
+    workspace_type: "broadcast", status: "active", studio_number: 4, deleted_at: null,
+    state_json: "{}", version: 3, last_opened_at: null,
+    created_at: "2026-11-28T00:00:00.000Z", updated_at: "2026-11-28T00:00:00.000Z"
+  };
+  // Only the recorded owner resolves the workspace row; every other entitled
+  // account must see it as absent.
+  const ownedChildren = () => (actor && actor.id === ACTORS.owner.id ? { ...workspace } : null);
+  return {
+    TPI_DB: {
+      prepare(sql) {
+        return {
+          bind() {
+            return {
+              async first() {
+                if (sql.includes("FROM sessions s")) return actor ? { ...actor } : null;
+                if (sql.includes("FROM studio_workspaces")) return ownedChildren();
+                return null;
+              },
+              async all() { return { results: [] }; },
+              async run() { return { success: true }; }
+            };
+          },
+          all() { return this.bind().all(); }
+        };
+      }
+    },
+    TPI_MEDIA: {
+      async head(key) {
+        return key === STORED_SNAPSHOT_KEY ? { key, size: 120, customMetadata: { ...STORED_SNAPSHOT_METADATA } } : null;
+      },
+      async get(key) {
+        if (key !== STORED_SNAPSHOT_KEY) return null;
+        return { async json() { return STORED_SNAPSHOT; } };
+      },
+      async list() {
+        return {
+          objects: [{
+            key: STORED_SNAPSHOT_KEY,
+            size: 120,
+            uploaded: new Date("2026-11-28T00:00:00.000Z"),
+            customMetadata: { ...STORED_SNAPSHOT_METADATA }
+          }]
+        };
+      },
+      async put() { throw new Error("snapshot listing and restore are read-only"); },
+      async delete() { throw new Error("snapshot listing and restore are read-only"); }
+    }
+  };
+}
+
+async function studio(actorName, path) {
+  const response = await onRequest({
+    request: new Request(`https://example.test/api${path}`, {
+      headers: actorName ? { Cookie: `tpi_session=${ACTORS[actorName].id}` } : {}
+    }),
+    env: restoreEnv(actorName),
+    params: { path: path.replace(/^\//, "").split("/") }
+  });
+  return {
+    status: response.status,
+    cacheControl: response.headers.get("cache-control") || "",
+    body: await response.text()
+  };
+}
+
+const restoreOwner = await studio("owner", "/studio/workspaces/ws-1/snapshots/snap-1");
+check("the owner's recovery snapshot still restores unchanged", () => {
+  assert.equal(restoreOwner.status, 200);
+  assert.equal(restoreOwner.cacheControl, "private, no-store");
+  assert.deepEqual(JSON.parse(restoreOwner.body), { snapshot: STORED_SNAPSHOT });
+});
+
+const restoreUnrelatedCreator = await studio("creator", "/studio/workspaces/ws-1/snapshots/snap-1");
+const restoreMember = await studio("other", "/studio/workspaces/ws-1/snapshots/snap-1");
+check("an unrelated account cannot restore another owner's snapshot", () => {
+  // An entitled but unrelated Creator is told the workspace does not exist.
+  assert.equal(restoreUnrelatedCreator.status, 404);
+  assert.equal(restoreUnrelatedCreator.body, '{"error":"Workspace not found.","code":"workspace_not_found"}');
+  // A non-Creator is stopped by the Studio entitlement gate instead, so the
+  // response never depends on another owner's workspace identifiers.
+  assert.equal(restoreMember.status, 403);
+  assert.match(restoreMember.body, /active Creator Studio entitlement/);
+});
+
+const restoreAnonymous = await studio(null, "/studio/workspaces/ws-1/snapshots/snap-1");
+check("anonymous snapshot retrieval is refused before any storage read", () => {
+  assert.equal(restoreAnonymous.status, 401);
+  assert.match(restoreAnonymous.body, /authenticated account/);
+});
+
+const listedSnapshots = await studio("owner", "/studio/workspaces/ws-1/snapshots");
+check("snapshot listing keeps its established fields and leaks no owner record", () => {
+  assert.equal(listedSnapshots.status, 200);
+  assert.equal(listedSnapshots.cacheControl, "private, no-store");
+  const body = JSON.parse(listedSnapshots.body);
+  assert.equal(body.available, true);
+  assert.equal(body.snapshots.length, 1);
+  assert.deepEqual(Object.keys(body.snapshots[0]).sort(), ["createdAt", "size", "snapshotId", "title", "version"]);
+  assert.equal(body.snapshots[0].snapshotId, "snap-1");
+  assert.equal(body.snapshots[0].title, "QA Recovery Studio");
+  assert.equal(body.snapshots[0].version, 3);
+  assert.equal(body.snapshots[0].size, 120);
+});
+
+check("snapshot authorization is decided from metadata before the body is read", () => {
+  const handler = apiSource.indexOf("async function handleMediaRequest");
+  const gate = apiSource.indexOf("let ownerStampedSnapshot = false;", handler);
+  const read = apiSource.indexOf("const object = await env.TPI_MEDIA.get(key);", handler);
+  assert.ok(gate > handler && read > gate, "the owner-stamped snapshot gate must precede the object read");
+  const branch = apiSource.slice(gate, read);
+  // Identity comes from head() metadata only: the branch must not derive an
+  // owner from key segments.
+  assert.match(branch, /metadata\?\.customMetadata\?\.ownerId/);
+  assert.doesNotMatch(branch, /key\.split|key\.match|segments/);
 });
 
 const failed = checks.filter(row => !row.pass);
