@@ -1,7 +1,7 @@
 # StudioFlow Voice FX Worklet Path Repair
 
 Date: **2026-11-27**
-Status: **IMPLEMENTED / LOCALLY VERIFIED / PENDING GUARDED PRODUCTION RELEASE**
+Status: **DEPLOYED / LIVE VERIFIED**
 
 ## Finding
 
@@ -36,6 +36,18 @@ Authoritative StudioFlow source commit:
 The browser run used synthetic capture in a disposable profile. Physical
 microphone hardware behavior remains outside this automated evidence boundary
 and was not claimed as verified here.
+
+## Production release
+
+- Release: `rel-1d01a80e9b5e-3aabf7fb3420`
+- Website commit: `1d01a80e9b5e5d7981549576260c71eb9d9f2afe`
+- Deployed Worker: `0cd7478c-4e76-4ea0-b89f-6d988c786812`
+- Previous Worker / rollback target: `64216ad0-34a5-4ddd-829c-e19a30fd1baa`
+- Deployment time: `2026-11-28T01:31:28.847Z` (`2026-11-27 20:31:28 EST`)
+- Anonymous production smoke: **10/10 passed**
+- Isolated production Firefox acceptance: **65/65 passed**
+- Traffic confirmation: new Worker at **100%**
+- Rollback: **not required**
 
 ## Intentional behavior
 
