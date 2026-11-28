@@ -433,15 +433,15 @@ the standing authority in
 Updated 2026-11-28 after the guarded StudioFlow microphone-volume release:
 
 - Website application commit:
-  `eb894689a95083f267ab28a6e05d96074f025e9f`.
+  `866d7dceb6aa59cb7e419bb33a64cfb483a2e5f8`.
 - Authoritative StudioFlow source:
-  `8bb409087da4aa7f103483685b1436f7f4e73a25`.
-- Production assets: `/studio/assets/index-D2snapiW.js` and
-  `/studio/assets/index-CI0wV3H0.css`, reproducibly built and matched to the
+  `2d48f07c64723031a056eea37ed6d611a957d076`.
+- Production assets: `/studio/assets/index-m1zxhdyf.js` and
+  `/studio/assets/index-CrQNatsz.css`, reproducibly built and matched to the
   recorded release baseline.
-- Release: `rel-eb894689a950-8d37bc905da4`.
-- Worker: `1d3b2dd6-02f6-4732-8fc0-d9abdf534df7` at 100% traffic.
-- Rollback: `f09fbf8c-804d-46cf-89cc-ae2ba800acc6`.
+- Release: `rel-866d7dceb6aa-baa4d7bef88a`.
+- Worker: `0994ee34-a351-4736-b0c5-e4db53ec4803` at 100% traffic.
+- Rollback: `1d3b2dd6-02f6-4732-8fc0-d9abdf534df7`.
 - Validation: 31 certified preflight gates; microphone 21/21; RØDE-first quiet
   input 21/21; recording/storage 35/35; anonymous smoke 10/10; isolated live
   Firefox Developer Edition acceptance 65/65.

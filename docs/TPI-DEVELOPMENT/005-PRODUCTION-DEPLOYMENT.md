@@ -101,14 +101,15 @@ non-destructive, and never replaces isolated automated acceptance.
 ## Latest application release checkpoint — 2026-11-28
 
 The latest successful production application release is
-`rel-eb894689a950-8d37bc905da4` from website source
-`eb894689a95083f267ab28a6e05d96074f025e9f` and StudioFlow source
-`8bb409087da4aa7f103483685b1436f7f4e73a25`. Worker
-`1d3b2dd6-02f6-4732-8fc0-d9abdf534df7` is active at 100% traffic; rollback is
-`f09fbf8c-804d-46cf-89cc-ae2ba800acc6`. The immutable release passed 31
+`rel-866d7dceb6aa-baa4d7bef88a` from website source
+`866d7dceb6aa59cb7e419bb33a64cfb483a2e5f8` and StudioFlow source
+`2d48f07c64723031a056eea37ed6d611a957d076`. Worker
+`0994ee34-a351-4736-b0c5-e4db53ec4803` is active at 100% traffic; rollback is
+`1d3b2dd6-02f6-4732-8fc0-d9abdf534df7`. The immutable release passed 31
 certified preflight gates, 10/10 production smoke, and 65/65 isolated Firefox
-checks. It applies Mic volume to host/program meters across StudioFlow without
-a schema migration, production-data deletion, or owner browser-storage access.
+checks. It applies Mic volume to host/program meters across StudioFlow and
+keeps the signal fill green despite site-theme overrides without a schema
+migration, production-data deletion, or owner browser-storage access.
 The protected-application guard confirmed that StudioFlow bytes cannot change
 on unrelated website releases; direct StudioFlow changes require a new source
 baseline, rebuild, certification, and live acceptance. The historical

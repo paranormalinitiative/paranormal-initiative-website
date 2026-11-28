@@ -67,11 +67,11 @@ finish with `READY`. `release:production` must finish with
 ## Latest verified release record
 
 The latest successful application deployment used website source commit
-`eb894689a95083f267ab28a6e05d96074f025e9f` and authoritative StudioFlow
-source commit `8bb409087da4aa7f103483685b1436f7f4e73a25`. Release
-`rel-eb894689a950-8d37bc905da4` deployed Worker version
-`1d3b2dd6-02f6-4732-8fc0-d9abdf534df7` on 2026-11-28. The immediate rollback
-reference is `f09fbf8c-804d-46cf-89cc-ae2ba800acc6`. The detailed record is
+`866d7dceb6aa59cb7e419bb33a64cfb483a2e5f8` and authoritative StudioFlow
+source commit `2d48f07c64723031a056eea37ed6d611a957d076`. Release
+`rel-866d7dceb6aa-baa4d7bef88a` deployed Worker version
+`0994ee34-a351-4736-b0c5-e4db53ec4803` on 2026-11-28. The immediate rollback
+reference is `1d3b2dd6-02f6-4732-8fc0-d9abdf534df7`. The detailed record is
 `300-COMPLETED-WORK/2026-11-28-STUDIOFLOW-COMPLETE-AUDIT-AND-MIC-VOLUME-REPAIR.md`.
 
 That Tier-1 StudioFlow release passed 31 certified preflight gates, including

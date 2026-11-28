@@ -89,15 +89,34 @@ itself exercised by this release.
 
 ## Production evidence
 
-- Release: `rel-eb894689a950-8d37bc905da4`
-- Worker: `1d3b2dd6-02f6-4732-8fc0-d9abdf534df7` at 100% traffic
-- Immediate rollback: `f09fbf8c-804d-46cf-89cc-ae2ba800acc6`
-- Integrated JavaScript: `index-D2snapiW.js`
+- Release: `rel-866d7dceb6aa-baa4d7bef88a`
+- Worker: `0994ee34-a351-4736-b0c5-e4db53ec4803` at 100% traffic
+- Immediate rollback: `1d3b2dd6-02f6-4732-8fc0-d9abdf534df7`
+- Integrated JavaScript: `index-m1zxhdyf.js`
 - JavaScript SHA-256: `02f30ce44e0793fc68cae16222fb5117864b6a7adde2be7f73a1482393b3a30d`
-- Integrated CSS: `index-CI0wV3H0.css` (unchanged)
-- CSS SHA-256: `83f67b5519bbe969a83cdbc563d6ceb84c3f9dd3c1750214232a36a24a5d15c3`
-- Certification manifest digest: `539f8fda87aa5b4f25181610d97700df192ab857b7d0ce7122d459a000677356`
+- Integrated CSS: `index-CrQNatsz.css`
+- CSS SHA-256: `5e6aa749235827d45104bb33289a948d5e4fbebf6caceaa3d6c7b12610bb3ca6`
+- Certification manifest digest: `1967c9a49e3aa686a283f036a28d86b8003193a39d2bc4fde533476a7a12a53a`
 
 The live release completed with `DEPLOYED_AND_VERIFIED`. Documentation was
 updated after deployment; the documentation-only follow-up does not create a
 no-op Worker release.
+
+## Follow-up: production theme-color repair
+
+The live screenshot exposed a second issue: the TPI theme bridge intentionally
+overrides StudioFlow's `--blue` variable. The production Seance theme sets it
+to `#d46a7e`, so the meter looked red/pink even though it was receiving audio.
+The meter was using a theme accent for a semantic signal state.
+
+The authoritative source fix uses a fixed green signal fill for `.meter`,
+leaving theme colors available for navigation and decorative controls. The
+meter behavior and color are now independent of the selected TPI theme.
+
+- StudioFlow source commit: `2d48f07c64723031a056eea37ed6d611a957d076`
+- Website commit: `866d7dceb6aa59cb7e419bb33a64cfb483a2e5f8`
+- Release: `rel-866d7dceb6aa-baa4d7bef88a`
+- Worker: `0994ee34-a351-4736-b0c5-e4db53ec4803`
+- Rollback: `1d3b2dd6-02f6-4732-8fc0-d9abdf534df7`
+
+Live smoke passed 10/10 and isolated Firefox acceptance passed 65/65.

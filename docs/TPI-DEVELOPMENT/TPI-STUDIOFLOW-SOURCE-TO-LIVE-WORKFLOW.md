@@ -12,12 +12,12 @@ from source code to the live website. It supplements the mandatory
 
 **STUDIOFLOW CORE — STABLE / MAINTENANCE MODE.** The latest verified production
 release is the StudioFlow microphone device-selection, RØDE virtual-routing,
-and program-meter repair. Website source
-`eb894689a95083f267ab28a6e05d96074f025e9f` integrates authoritative StudioFlow
-source `8bb409087da4aa7f103483685b1436f7f4e73a25`. Release
-`rel-eb894689a950-8d37bc905da4` deployed Worker
-`1d3b2dd6-02f6-4732-8fc0-d9abdf534df7` at 100% traffic; rollback is
-`f09fbf8c-804d-46cf-89cc-ae2ba800acc6`.
+program-meter, and theme-independent green-meter repair. Website source
+`866d7dceb6aa59cb7e419bb33a64cfb483a2e5f8` integrates authoritative StudioFlow
+source `2d48f07c64723031a056eea37ed6d611a957d076`. Release
+`rel-866d7dceb6aa-baa4d7bef88a` deployed Worker
+`0994ee34-a351-4736-b0c5-e4db53ec4803` at 100% traffic; rollback is
+`1d3b2dd6-02f6-4732-8fc0-d9abdf534df7`.
 
 The process described here is unchanged and remains fully valid for any future
 StudioFlow change, including maintenance repairs and the deferred phases below.
@@ -66,20 +66,21 @@ microphone fixtures plus explicit zero-and-restore tests for Setup and Settings.
 ## 2026-11-28 microphone source and live baseline
 
 The approved source is recorded in `scripts/studioflow-release-baseline.json`.
-The integrated candidate is `/studio/assets/index-D2snapiW.js` with SHA-256
+The integrated candidate is `/studio/assets/index-m1zxhdyf.js` with SHA-256
 `02f30ce44e0793fc68cae16222fb5117864b6a7adde2be7f73a1482393b3a30d`
-and `/studio/assets/index-CI0wV3H0.css` with SHA-256
-`83f67b5519bbe969a83cdbc563d6ceb84c3f9dd3c1750214232a36a24a5d15c3`.
+and `/studio/assets/index-CrQNatsz.css` with SHA-256
+`5e6aa749235827d45104bb33289a948d5e4fbebf6caceaa3d6c7b12610bb3ca6`.
 
 One application-level `useMediaDevices()` controller owns capture for host
 setup, the Studio environment, Settings, guest setup, recording, and Voice FX.
 Initial capture follows the operating-system default; the granted device is
 reflected in selectors; explicit choices persist per browser origin; stale
 choices fall back safely; and overlapping requests cannot replace the latest
-choice. Quiet input is visible down to the maintained meter floor, while live
-but silent RØDE Connect/Unify tracks receive routing-specific guidance on the
-detailed host and Settings meter surfaces. Recording gain and speaker
-monitoring are unchanged.
+choice. Quiet input is visible down to the maintained meter floor, while the
+active signal fill remains green even when the TPI theme bridge changes the
+site accent. Live but silent RØDE Connect/Unify tracks receive routing-specific
+guidance on the detailed host and Settings meter surfaces. Recording gain and
+speaker monitoring are unchanged.
 
 ## 2026-11-16 destination and library audit
 

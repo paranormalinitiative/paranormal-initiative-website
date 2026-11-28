@@ -1,5 +1,19 @@
 # TPI Current Development Status
 
+## 2026-11-28 — Live theme meter-color repair
+
+The live site was correctly receiving microphone data, but the TPI theme bridge
+overrode StudioFlow's `--blue` accent with the selected site's pink Seance
+theme color. The microphone meter had incorrectly used that theme accent, so it
+looked red/pink on production while appearing green on the development theme.
+The semantic microphone signal fill is now fixed green across all themes.
+
+Release `rel-866d7dceb6aa-baa4d7bef88a` deployed Worker
+`0994ee34-a351-4736-b0c5-e4db53ec4803` at 100%; rollback is
+`1d3b2dd6-02f6-4732-8fc0-d9abdf534df7`. Preflight passed 31 certified gates,
+normal and quiet microphone suites passed 21/21 each, production smoke passed
+10/10, and live isolated Firefox acceptance passed 65/65.
+
 ## 2026-11-28 — StudioFlow complete audit and site-wide Mic volume repair
 
 Status: **DEPLOYED AND LIVE VERIFIED.**

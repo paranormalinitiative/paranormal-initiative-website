@@ -16,11 +16,11 @@
 ## Current production baseline — microphone volume repair (2026-11-28)
 
 The approved StudioFlow release is deployed and verified in production. Website
-commit `eb894689a95083f267ab28a6e05d96074f025e9f` integrates StudioFlow source
-commit `8bb409087da4aa7f103483685b1436f7f4e73a25`. Release
-`rel-eb894689a950-8d37bc905da4` deployed Worker
-`1d3b2dd6-02f6-4732-8fc0-d9abdf534df7` at 100%; rollback is
-`f09fbf8c-804d-46cf-89cc-ae2ba800acc6`. Production smoke is 10/10 and live
+commit `866d7dceb6aa59cb7e419bb33a64cfb483a2e5f8` integrates StudioFlow source
+commit `2d48f07c64723031a056eea37ed6d611a957d076`. Release
+`rel-866d7dceb6aa-baa4d7bef88a` deployed Worker
+`0994ee34-a351-4736-b0c5-e4db53ec4803` at 100%; rollback is
+`1d3b2dd6-02f6-4732-8fc0-d9abdf534df7`. Production smoke is 10/10 and live
 isolated Firefox acceptance is 65/65. Host/program meters now follow Mic
 volume while raw input diagnostics remain independent; the shared repair
 applies across Setup, live Studio, Settings, recording, guest setup and the
