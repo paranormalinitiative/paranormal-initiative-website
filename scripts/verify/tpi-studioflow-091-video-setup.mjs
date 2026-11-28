@@ -59,6 +59,14 @@ try {
     await button('Back to Home');
   } else await driver.get(base + '/');
   await wait('home', async () => (await driver.findElements(By.xpath("//button[contains(., 'Record without going live')]"))).length);
+  // This suite verifies first-capture behavior. Earlier authenticated
+  // acceptance can leave the SPA with an already-open media stream before
+  // this test installs its getUserMedia recorder. Reset only this disposable
+  // Firefox profile to Home and reload so the next setup entry is guaranteed
+  // to perform a fresh, observable capture with no saved microphone choice.
+  await js("localStorage.setItem('studioflow.route',JSON.stringify('home'));localStorage.removeItem('studioflow.microphoneDeviceId');");
+  await driver.navigate().refresh();
+  await wait('clean home', async () => (await driver.findElements(By.xpath("//button[contains(., 'Record without going live')]"))).length);
   await installGetUserMediaRecorder();
   if (quietInput || silentInput) {
     await js(`
