@@ -31,22 +31,21 @@ source above and integrated into the website repository with the maintained
 staging script. The Desktop workspace is preserved archive/research material
 and must not be synchronized, overwritten, or used for Cloudflare deployment.
 
-## Latest verified production application release — 2026-11-27
+## Latest verified production application release — 2026-11-28
 
-The StudioFlow microphone device-selection and RØDE virtual-routing repair is
-deployed and live verified from website source
-`daa610609c09bc8fabf901f26b999984e8f4ac01` and StudioFlow source
-`da248595d95dc6bd531b1c2fd00dbe026c149614`. Release
-`rel-daa610609c09-11cb5a7bdd80` deployed Worker
-`f09fbf8c-804d-46cf-89cc-ae2ba800acc6` at 100% traffic; rollback is
-`6baf80f0-86e4-489a-a018-5909fc0f9f40`. The release passed 31 certified
+The StudioFlow microphone selection and program-meter repair is deployed and
+live verified from website source
+`eb894689a95083f267ab28a6e05d96074f025e9f` and StudioFlow source
+`8bb409087da4aa7f103483685b1436f7f4e73a25`. Release
+`rel-eb894689a950-8d37bc905da4` deployed Worker
+`1d3b2dd6-02f6-4732-8fc0-d9abdf534df7` at 100% traffic; rollback is
+`f09fbf8c-804d-46cf-89cc-ae2ba800acc6`. The release passed 31 certified
 preflight gates, production smoke 10/10, and isolated production Firefox
-65/65. The shared capture controller now follows the operating-system default,
-persists explicit selections, rejects stale request races, falls back from
-missing devices, identifies silent RØDE virtual routing, and exposes quiet
-physical input across StudioFlow's host setup, Studio, Settings, guest setup,
-recording, and Voice FX consumers. See the
-[microphone repair completion record](300-COMPLETED-WORK/2026-11-27-STUDIOFLOW-MICROPHONE-DEVICE-SELECTION-REPAIR.md).
+65/65. Mic volume now controls the host-facing setup, live Studio, Settings,
+and program-level meters consistently across the shared StudioFlow capture
+controller; raw device diagnostics remain independent so a muted program mix
+does not masquerade as a disconnected device. See the
+[complete audit and repair record](300-COMPLETED-WORK/2026-11-28-STUDIOFLOW-COMPLETE-AUDIT-AND-MIC-VOLUME-REPAIR.md).
 
 ## Environment status
 

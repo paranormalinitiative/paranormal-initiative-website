@@ -1,18 +1,21 @@
 # TPI Development Overview
 
-## Current production checkpoint — 2026-11-27
+## Current production checkpoint — 2026-11-28
 
 The latest verified production application release is
-`rel-daa610609c09-11cb5a7bdd80`, Worker
-`f09fbf8c-804d-46cf-89cc-ae2ba800acc6`, at 100% traffic. It integrates website
-source `daa610609c09bc8fabf901f26b999984e8f4ac01` and authoritative StudioFlow
-source `da248595d95dc6bd531b1c2fd00dbe026c149614`. The release repaired the
-shared StudioFlow microphone selection and diagnostic-meter path across host,
-guest, Settings, recording, and Voice FX consumers. It passed 31 certified
-preflight gates, production smoke 10/10, and isolated production Firefox
-65/65. The immediate rollback target is
-`6baf80f0-86e4-489a-a018-5909fc0f9f40`. This production checkpoint does not
-change the separate development-environment records below.
+`rel-eb894689a950-8d37bc905da4`, Worker
+`1d3b2dd6-02f6-4732-8fc0-d9abdf534df7`, at 100% traffic. It integrates website
+source `eb894689a95083f267ab28a6e05d96074f025e9f` and authoritative StudioFlow
+source `8bb409087da4aa7f103483685b1436f7f4e73a25`. It makes the visible host
+and program microphone meters follow the Mic volume control site-wide while
+retaining a separate raw-input diagnostic path for device troubleshooting.
+The release passed 31 certified preflight gates, production smoke 10/10, and
+isolated production Firefox 65/65. The immediate rollback target is
+`f09fbf8c-804d-46cf-89cc-ae2ba800acc6`. StudioFlow remains separately
+versioned and protected by immutable candidate hashing and byte-integrity
+guards; it is not disconnected from the build because that would risk source
+and deployed-artifact drift. This production checkpoint does not change the
+separate development-environment records below.
 
 ## Scope
 

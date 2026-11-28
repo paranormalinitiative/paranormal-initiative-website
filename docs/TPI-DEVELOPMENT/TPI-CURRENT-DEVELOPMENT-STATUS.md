@@ -1,5 +1,37 @@
 # TPI Current Development Status
 
+## 2026-11-28 — StudioFlow complete audit and site-wide Mic volume repair
+
+Status: **DEPLOYED AND LIVE VERIFIED.**
+
+The visible host-facing StudioFlow meters now follow the Mic volume control.
+The raw analyser remains separate for device diagnostics, so a zero program
+volume correctly produces a flat program meter without reporting that the
+physical device is disconnected. This applies to creator Setup, the live
+Studio speaking indicator, Settings > Audio, and the program-level recording
+path; guest microphones and private Voice FX monitoring remain independent.
+
+The complete StudioFlow release profile passed 31 certified gates, including
+source/build provenance, reproducible authoritative staging, isolated Firefox
+acceptance, Studio lifecycle/ownership/deletion safety, Notes, responsive
+acceptance, and both normal and RØDE-first quiet microphone suites. The added
+zero-volume regression passed for Setup and Settings, including restoration
+after returning the slider to full volume. Production smoke passed 10/10 and
+live isolated Firefox acceptance passed 65/65. Release
+`rel-eb894689a950-8d37bc905da4` deployed website commit
+`eb894689a95083f267ab28a6e05d96074f025e9f`, StudioFlow source commit
+`8bb409087da4aa7f103483685b1436f7f4e73a25`, and Worker
+`1d3b2dd6-02f6-4732-8fc0-d9abdf534df7` at 100%; rollback is
+`f09fbf8c-804d-46cf-89cc-ae2ba800acc6`.
+
+The audit found no need to disconnect StudioFlow from the site build. The
+maintained artifact firewall already protects StudioFlow/Nova bytes on
+unrelated releases and requires explicit source lineage, staged hashes, and
+fresh application certification for direct StudioFlow changes. That preserves
+traceability and prevents silent stale-bundle drift.
+
+See [the complete audit and repair record](300-COMPLETED-WORK/2026-11-28-STUDIOFLOW-COMPLETE-AUDIT-AND-MIC-VOLUME-REPAIR.md).
+
 ## 2026-11-27 — StudioFlow site-wide microphone selection and meter repair
 
 Status: **DEPLOYED AND LIVE VERIFIED; OWNER PHYSICAL RØDE CONFIRMATION

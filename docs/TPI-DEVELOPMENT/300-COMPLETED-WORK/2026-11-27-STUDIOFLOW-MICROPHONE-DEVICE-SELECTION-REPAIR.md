@@ -1,7 +1,12 @@
 # StudioFlow microphone device selection and RØDE virtual routing repair
 
 Date: 2026-11-27  
-Status: DEPLOYED AND VERIFIED — PHYSICAL RØDE ACCEPTANCE PENDING
+Status: DEPLOYED AND VERIFIED — SUPERSEDED BY THE 2026-11-28 PROGRAM-METER REPAIR
+
+The device-selection and RØDE-routing repair recorded here remains deployed
+behavior. The follow-up that makes visible host/program meters honor Mic
+volume is recorded in
+`2026-11-28-STUDIOFLOW-COMPLETE-AUDIT-AND-MIC-VOLUME-REPAIR.md`.
 
 ## Owner report and evidence
 

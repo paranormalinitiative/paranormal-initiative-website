@@ -2,22 +2,22 @@
 
 Status: ACTIVE / CANONICAL
 
-Last verified: 2026-11-27
+Last verified: 2026-11-28
 
 This document is the single operational explanation of how StudioFlow moves
 from source code to the live website. It supplements the mandatory
 `TPI-LOCAL-TO-PRODUCTION-RUNBOOK.md`; it does not create a second release path.
 
-## Current development status (2026-11-27)
+## Current development status (2026-11-28)
 
 **STUDIOFLOW CORE — STABLE / MAINTENANCE MODE.** The latest verified production
-release is the StudioFlow microphone device-selection and RØDE virtual-routing
-repair. Website source `daa610609c09bc8fabf901f26b999984e8f4ac01`
-integrates authoritative StudioFlow source
-`da248595d95dc6bd531b1c2fd00dbe026c149614`. Release
-`rel-daa610609c09-11cb5a7bdd80` deployed Worker
-`f09fbf8c-804d-46cf-89cc-ae2ba800acc6` at 100% traffic; rollback is
-`6baf80f0-86e4-489a-a018-5909fc0f9f40`.
+release is the StudioFlow microphone device-selection, RØDE virtual-routing,
+and program-meter repair. Website source
+`eb894689a95083f267ab28a6e05d96074f025e9f` integrates authoritative StudioFlow
+source `8bb409087da4aa7f103483685b1436f7f4e73a25`. Release
+`rel-eb894689a950-8d37bc905da4` deployed Worker
+`1d3b2dd6-02f6-4732-8fc0-d9abdf534df7` at 100% traffic; rollback is
+`f09fbf8c-804d-46cf-89cc-ae2ba800acc6`.
 
 The process described here is unchanged and remains fully valid for any future
 StudioFlow change, including maintenance repairs and the deferred phases below.
@@ -44,15 +44,30 @@ What changed is the *order of work*, not the workflow.
   those checks automatically.
 
 The direct StudioFlow change correctly reopened the protected application
-checks. The 2026-11-27 release passed 31 certified gates, anonymous production
+checks. The 2026-11-28 release passed 31 certified gates, anonymous production
 smoke 10/10, and isolated live Firefox acceptance 65/65. Documentation-only
 reconciliation after that release does not create a no-op Worker deployment.
+The protected-application integrity guard is the build-isolation boundary:
+unrelated website changes carry the certified StudioFlow bytes forward
+unchanged, while a StudioFlow source change must pass provenance staging,
+reproducible builds, browser acceptance, and a new sealed candidate. Fully
+disconnecting StudioFlow from the release would weaken that traceability.
 
-## 2026-11-27 microphone source and live baseline
+## 2026-11-28 site-wide microphone-volume repair
+
+The shared raw input level remains available for device diagnostics, but the
+creator-facing host/program level is now `raw mic level × Mic volume`. Setup,
+the live Studio speaking indicator, Settings > Audio, and program recording
+meters therefore all agree when Mic volume is reduced or muted. Guest
+microphones, raw device diagnostics, and private Voice FX monitoring remain
+independent by design. The repair is covered by normal and RØDE-first quiet
+microphone fixtures plus explicit zero-and-restore tests for Setup and Settings.
+
+## 2026-11-28 microphone source and live baseline
 
 The approved source is recorded in `scripts/studioflow-release-baseline.json`.
-The integrated candidate is `/studio/assets/index-CdNlme-c.js` with SHA-256
-`3569d6069eb4920e87f59ae27e989699c84d382682b34104a3d68e74be901122`
+The integrated candidate is `/studio/assets/index-D2snapiW.js` with SHA-256
+`02f30ce44e0793fc68cae16222fb5117864b6a7adde2be7f73a1482393b3a30d`
 and `/studio/assets/index-CI0wV3H0.css` with SHA-256
 `83f67b5519bbe969a83cdbc563d6ceb84c3f9dd3c1750214232a36a24a5d15c3`.
 

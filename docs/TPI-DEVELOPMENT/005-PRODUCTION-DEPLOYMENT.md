@@ -98,19 +98,22 @@ Developer Edition profile. Local fixture accounts and owner accounts are
 rejected by the maintained runner. Owner-profile verification is optional,
 non-destructive, and never replaces isolated automated acceptance.
 
-## Latest application release checkpoint — 2026-11-27
+## Latest application release checkpoint — 2026-11-28
 
 The latest successful production application release is
-`rel-daa610609c09-11cb5a7bdd80` from website source
-`daa610609c09bc8fabf901f26b999984e8f4ac01` and StudioFlow source
-`da248595d95dc6bd531b1c2fd00dbe026c149614`. Worker
-`f09fbf8c-804d-46cf-89cc-ae2ba800acc6` is active at 100% traffic; rollback is
-`6baf80f0-86e4-489a-a018-5909fc0f9f40`. The immutable release passed 31
+`rel-eb894689a950-8d37bc905da4` from website source
+`eb894689a95083f267ab28a6e05d96074f025e9f` and StudioFlow source
+`8bb409087da4aa7f103483685b1436f7f4e73a25`. Worker
+`1d3b2dd6-02f6-4732-8fc0-d9abdf534df7` is active at 100% traffic; rollback is
+`f09fbf8c-804d-46cf-89cc-ae2ba800acc6`. The immutable release passed 31
 certified preflight gates, 10/10 production smoke, and 65/65 isolated Firefox
-checks. It repaired the shared StudioFlow microphone device-selection and
-meter path without a schema migration, production-data deletion, or owner
-browser-storage access. The historical StudioFlow checkpoint below remains a
-dated feature baseline rather than the latest deployed Worker.
+checks. It applies Mic volume to host/program meters across StudioFlow without
+a schema migration, production-data deletion, or owner browser-storage access.
+The protected-application guard confirmed that StudioFlow bytes cannot change
+on unrelated website releases; direct StudioFlow changes require a new source
+baseline, rebuild, certification, and live acceptance. The historical
+StudioFlow checkpoint below remains a dated feature baseline rather than the
+latest deployed Worker.
 
 ## StudioFlow release checkpoint status
 

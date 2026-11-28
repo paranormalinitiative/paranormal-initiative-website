@@ -8,7 +8,7 @@ TPI-STUDIOFLOW-033 (workspace configuration persistence), and
 TPI-STUDIOFLOW-034 (DOM mutation stability), updated by
 TPI-STUDIOFLOW-036 (cinematic Video Timers) and
 TPI-STUDIOFLOW-037 (Scenes panel shortcuts and Addenda D-E controls)
-Last verified: 2026-11-27
+Last verified: 2026-11-28
 
 This document is the single current-state record of what StudioFlow's scene
 and media playback is supposed to do, how the approved implementation was
@@ -153,6 +153,11 @@ self-sustaining child-list churn.
   samples and uses a decibel display scale so quiet physical input remains
   visible without changing recording gain. A running analyser with no detected
   level reports that condition separately from the connected-track status.
+- The raw analyser level is a device diagnostic. Creator-facing host/program
+  meters and the live speaking indicator use the raw level multiplied by the
+  saved Mic volume. Mic volume at zero therefore silences those visible
+  program meters and the program mix without falsely diagnosing a disconnected
+  device. Guest microphones and private Voice FX monitoring are unaffected.
 - Initial microphone capture follows the operating system default and does not
   treat browser enumeration order as a user choice. After capture, the selector
   reflects the device Firefox actually granted. An explicit creator selection
@@ -425,26 +430,29 @@ the standing authority in
 
 ## Current production baseline
 
-Updated 2026-11-27 after the guarded StudioFlow microphone release:
+Updated 2026-11-28 after the guarded StudioFlow microphone-volume release:
 
 - Website application commit:
-  `daa610609c09bc8fabf901f26b999984e8f4ac01`.
+  `eb894689a95083f267ab28a6e05d96074f025e9f`.
 - Authoritative StudioFlow source:
-  `da248595d95dc6bd531b1c2fd00dbe026c149614`.
-- Production assets: `/studio/assets/index-CdNlme-c.js` and
+  `8bb409087da4aa7f103483685b1436f7f4e73a25`.
+- Production assets: `/studio/assets/index-D2snapiW.js` and
   `/studio/assets/index-CI0wV3H0.css`, reproducibly built and matched to the
   recorded release baseline.
-- Release: `rel-daa610609c09-11cb5a7bdd80`.
-- Worker: `f09fbf8c-804d-46cf-89cc-ae2ba800acc6` at 100% traffic.
-- Rollback: `6baf80f0-86e4-489a-a018-5909fc0f9f40`.
-- Validation: 31 certified preflight gates; microphone 17/17; RØDE-first quiet
+- Release: `rel-eb894689a950-8d37bc905da4`.
+- Worker: `1d3b2dd6-02f6-4732-8fc0-d9abdf534df7` at 100% traffic.
+- Rollback: `f09fbf8c-804d-46cf-89cc-ae2ba800acc6`.
+- Validation: 31 certified preflight gates; microphone 21/21; RØDE-first quiet
   input 21/21; recording/storage 35/35; anonymous smoke 10/10; isolated live
   Firefox Developer Edition acceptance 65/65.
 
-The microphone change affects device acquisition and diagnostic metering only.
-The Intro/Outro, scene-media, recording-gain, program-mix, and monitoring
-contracts in this document remain unchanged. Earlier production baselines stay
-in their historical completion records.
+The microphone change affects device acquisition, diagnostic metering, and the
+creator-facing program meter. The raw diagnostic analyser remains independent;
+host/program meters and the speaking indicator now follow Mic volume, while
+guest microphones and private Voice FX monitoring remain unchanged. The
+Intro/Outro, scene-media, recording-gain, program-mix, and monitoring contracts
+otherwise remain unchanged. Earlier production baselines stay in their
+historical completion records.
 
 The Intro/Outro and After Intro playback sections above remain exactly as
 verified after TPI-STUDIOFLOW-028 Addendum A; TPI-STUDIOFLOW-030 through

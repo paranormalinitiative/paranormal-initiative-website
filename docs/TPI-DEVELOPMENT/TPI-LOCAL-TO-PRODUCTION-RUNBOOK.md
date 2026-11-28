@@ -67,15 +67,16 @@ finish with `READY`. `release:production` must finish with
 ## Latest verified release record
 
 The latest successful application deployment used website source commit
-`daa610609c09bc8fabf901f26b999984e8f4ac01` and authoritative StudioFlow
-source commit `da248595d95dc6bd531b1c2fd00dbe026c149614`. Release
-`rel-daa610609c09-11cb5a7bdd80` deployed Worker version
-`f09fbf8c-804d-46cf-89cc-ae2ba800acc6` on 2026-11-27. The immediate rollback
-reference is `6baf80f0-86e4-489a-a018-5909fc0f9f40`. The detailed record is
-`300-COMPLETED-WORK/2026-11-27-STUDIOFLOW-MICROPHONE-DEVICE-SELECTION-REPAIR.md`.
+`eb894689a95083f267ab28a6e05d96074f025e9f` and authoritative StudioFlow
+source commit `8bb409087da4aa7f103483685b1436f7f4e73a25`. Release
+`rel-eb894689a950-8d37bc905da4` deployed Worker version
+`1d3b2dd6-02f6-4732-8fc0-d9abdf534df7` on 2026-11-28. The immediate rollback
+reference is `f09fbf8c-804d-46cf-89cc-ae2ba800acc6`. The detailed record is
+`300-COMPLETED-WORK/2026-11-28-STUDIOFLOW-COMPLETE-AUDIT-AND-MIC-VOLUME-REPAIR.md`.
 
 That Tier-1 StudioFlow release passed 31 certified preflight gates, including
-the normal-input 17/17 and RØDE-first quiet-input 21/21 microphone regressions,
+the normal-input 21/21 and RØDE-first quiet-input 21/21 microphone regressions,
+the zero-volume setup and Settings meter regressions,
 Studio lifecycle, ownership, deletion, Notes, mobile, protected-application,
 Cloudflare, rollback, and guarded Wrangler checks. Production then passed
 anonymous smoke 10/10 and isolated Firefox Developer Edition acceptance 65/65;

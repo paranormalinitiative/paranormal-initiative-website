@@ -13,17 +13,24 @@
 > push, deployment, and Firefox verification. Older revisions and status rows
 > below are historical unless the current-status record confirms them.
 
-## Current production baseline — microphone repair (2026-11-27)
+## Current production baseline — microphone volume repair (2026-11-28)
 
 The approved StudioFlow release is deployed and verified in production. Website
-commit `daa610609c09bc8fabf901f26b999984e8f4ac01` integrates StudioFlow source
-commit `da248595d95dc6bd531b1c2fd00dbe026c149614`. Release
-`rel-daa610609c09-11cb5a7bdd80` deployed Worker
-`f09fbf8c-804d-46cf-89cc-ae2ba800acc6` at 100%; rollback is
-`6baf80f0-86e4-489a-a018-5909fc0f9f40`. Production smoke is 10/10 and live
-isolated Firefox acceptance is 65/65. The shared microphone controller repair
-applies to host setup, Studio, Settings, guest setup, recording, and Voice FX;
-physical owner-device confirmation remains separate from automated acceptance.
+commit `eb894689a95083f267ab28a6e05d96074f025e9f` integrates StudioFlow source
+commit `8bb409087da4aa7f103483685b1436f7f4e73a25`. Release
+`rel-eb894689a950-8d37bc905da4` deployed Worker
+`1d3b2dd6-02f6-4732-8fc0-d9abdf534df7` at 100%; rollback is
+`f09fbf8c-804d-46cf-89cc-ae2ba800acc6`. Production smoke is 10/10 and live
+isolated Firefox acceptance is 65/65. Host/program meters now follow Mic
+volume while raw input diagnostics remain independent; the shared repair
+applies across Setup, live Studio, Settings, recording, guest setup and the
+existing Voice FX paths. Physical owner-device confirmation remains distinct
+from automated acceptance.
+
+The complete audit found the existing protected-byte artifact firewall is the
+correct isolation model. Unrelated website releases preserve certified
+StudioFlow bytes; direct StudioFlow changes require source lineage, staged
+hashes, reproducible builds, full acceptance, and a new production candidate.
 
 ## Purpose
 
@@ -49,7 +56,7 @@ relevant files reached the live Worker. It is marked `VERIFIED` only when the
 behavior was observed or tested. A local test or a historical report is not
 treated as proof of current live behavior.
 
-Last updated: 2026-11-27
+Last updated: 2026-11-28
 
 ## TPI-STUDIOFLOW-117 — private stage reader and saved script selection
 
