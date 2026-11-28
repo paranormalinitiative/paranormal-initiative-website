@@ -1,7 +1,7 @@
 # TPI-ARCH-003 — Durable Application Boundaries
 
 Date: 2026-11-28  
-Status: **IMPLEMENTED LOCALLY — RELEASE VERIFICATION REQUIRED**
+Status: **DEPLOYED AND LIVE VERIFIED**
 
 ## Objective
 
@@ -25,6 +25,22 @@ boundary is intentionally changed.
 - Local development keeps its request guard; production protected application
   HTML is no longer rewritten at request time.
 - The architecture suite is part of the full release profile.
+
+## Production completion
+
+The boundary release was certified and deployed through the maintained release
+runbook. The boundary suite passed 7/7; full application certification passed
+50 gates; the corrected deletion acceptance passed 38/38 in Firefox and Chrome;
+production smoke passed 10/10; and live isolated Firefox acceptance passed
+65/65. Release `rel-9aa7d98cf051-5649fe133440` deployed Worker version
+`97f4e375-b5ec-4da0-bded-037e2319b74c` at 100% traffic. The immediate rollback
+version is `0994ee34-a351-4736-b0c5-e4db53ec4803`.
+
+The deployed release made no production D1/R2 changes and did not modify
+recordings, Studios, Groups, member entitlements, permissions, or Nova
+documents. A later test-only commit tightened the deletion acceptance so a
+reported browser failure cannot be hidden by a successful process exit; the
+protected application bytes were unchanged.
 
 ## Preservation rules
 

@@ -2,7 +2,7 @@
 
 ## 2026-11-28 — Durable StudioFlow and Nova application boundaries
 
-Status: **IMPLEMENTED LOCALLY — RELEASE VERIFICATION REQUIRED.**
+Status: **DEPLOYED AND LIVE VERIFIED.**
 
 The Worker now treats StudioFlow and Nova entry documents as protected
 application documents. Website theme bootstrap code is limited to website
@@ -11,6 +11,17 @@ member-selected theme colors available without allowing ordinary website HTML
 or CSS changes to rewrite application documents at request time. Groups,
 member entitlements, permissions, Studios, recordings, and Nova documents are
 unchanged. See [Durable Application Boundaries](100-DIRECTIVES/TPI-ARCH-003-DURABLE-APPLICATION-BOUNDARIES.md).
+
+The boundary suite passed 7/7, the full boundary release certification passed
+50 gates, the corrected permanent-deletion browser acceptance passed 38/38 in
+Firefox and Chrome, production smoke passed 10/10, and live isolated Firefox
+acceptance passed 65/65. Release
+`rel-9aa7d98cf051-5649fe133440` deployed website commit
+`9aa7d98cf0518d7a9d778638f01c4bce94813f91` and Worker version
+`97f4e375-b5ec-4da0-bded-037e2319b74c` at 100% traffic; rollback is
+`0994ee34-a351-4736-b0c5-e4db53ec4803`. No production D1/R2 records,
+recordings, Studios, Groups, member permissions, or Nova documents were
+changed.
 
 ## 2026-11-28 — Live theme meter-color repair
 
