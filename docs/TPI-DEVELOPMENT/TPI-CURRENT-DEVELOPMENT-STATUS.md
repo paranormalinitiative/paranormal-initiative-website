@@ -23,6 +23,20 @@ acceptance passed 65/65. Release
 recordings, Studios, Groups, member permissions, or Nova documents were
 changed.
 
+## 2026-11-28 — Website-only boundary rehearsal
+
+Status: **DEPLOYED AND LIVE VERIFIED.**
+
+A harmless `data-tpi-application="website"` marker was added to the public
+homepage as a regular website-only canary. The impact-aware release selected
+the website profile, passed 10 certification gates, preserved the protected
+StudioFlow/Nova bytes, and did not reopen their build or source verification.
+The candidate deployed as release `rel-3b6ce51da386-4166c147cbca` with Worker
+version `9586294b-d626-44e4-b6b8-1129a4b8494c` at 100% traffic. Production
+smoke passed 10/10, and an explicit isolated live StudioFlow acceptance passed
+65/65 after deployment. No production D1/R2 records, recordings, Studios,
+Groups, member permissions, or Nova documents changed.
+
 ## 2026-11-28 — Live theme meter-color repair
 
 The live site was correctly receiving microphone data, but the TPI theme bridge
