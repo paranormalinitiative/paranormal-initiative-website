@@ -153,6 +153,15 @@ self-sustaining child-list churn.
   samples and uses a decibel display scale so quiet physical input remains
   visible without changing recording gain. A running analyser with no detected
   level reports that condition separately from the connected-track status.
+- Initial microphone capture follows the operating system default and does not
+  treat browser enumeration order as a user choice. After capture, the selector
+  reflects the device Firefox actually granted. An explicit creator selection
+  is persisted for that browser origin, survives reload and device refresh, and
+  falls back to the current system default if the saved device disappears.
+  Overlapping capture requests are ordered so a slower stale request cannot
+  replace the creator's latest choice. Silent RØDE Connect and RØDE Unify
+  virtual tracks are identified as routing problems while preserving the
+  option to use them when their companion application is actively routing audio.
 - A completed browser recording is decode-checked before it is indexed in the
   Library. A failed decode keeps the recovery checkpoint and reports that the
   recording was not safely saved.

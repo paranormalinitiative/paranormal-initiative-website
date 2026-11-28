@@ -7,6 +7,8 @@ import { Builder, By } from 'selenium-webdriver';
 import firefox from 'selenium-webdriver/firefox.js';
 
 const base = process.env.TPI_091_BASE_URL || 'http://127.0.0.1:5175';
+const authenticated = process.env.TPI_091_AUTHENTICATED === '1';
+const appUrl = authenticated ? `${base}/studio/` : `${base}/`;
 const quietInput = process.env.TPI_091_QUIET_INPUT === '1';
 const silentInput = process.env.TPI_091_QUIET_INPUT === 'silent';
 const profile = join(mkdtempSync(join(tmpdir(), 'tpi-091-')), 'profile');
@@ -29,10 +31,23 @@ async function wait(description, predicate, ms = 30000) {
 async function button(label) {
   return js("var b=Array.from(document.querySelectorAll('button')).find(x=>x.textContent.trim()===arguments[0]); if(!b)return false;b.click();return true;", label);
 }
+async function installGetUserMediaRecorder() {
+  await js(`
+    window.__tpiGetUserMediaCalls = [];
+    const originalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+    navigator.mediaDevices.getUserMedia = async (constraints) => {
+      window.__tpiGetUserMediaCalls.push(JSON.parse(JSON.stringify(constraints)));
+      if (constraints?.audio?.deviceId?.exact === 'stale-microphone-device') {
+        throw new DOMException('The saved microphone is no longer available.', 'OverconstrainedError');
+      }
+      return originalGetUserMedia(constraints);
+    };
+  `);
+}
 try {
   await driver.manage().setTimeouts({ pageLoad: 30000, script: 30000 });
   await driver.manage().window().setRect({ width: 1280, height: 900 });
-  if (process.env.TPI_091_AUTHENTICATED === '1') {
+  if (authenticated) {
     if (!/^http:\/\/127\.0\.0\.1:\d+$/.test(base)) throw new Error('Authenticated fixture must use loopback');
     const credentials = JSON.parse(readFileSync(process.env.TPI_FIREFOX_CREDENTIALS_FILE || new URL('../../.local-dev/local-auth-credentials.json', import.meta.url), 'utf8'));
     await driver.get(base + '/member-login.html');
@@ -44,7 +59,22 @@ try {
     await button('Back to Home');
   } else await driver.get(base + '/');
   await wait('home', async () => (await driver.findElements(By.xpath("//button[contains(., 'Record without going live')]"))).length);
+  await installGetUserMediaRecorder();
   if (quietInput || silentInput) {
+    await js(`
+      const originalEnumerateDevices = navigator.mediaDevices.enumerateDevices.bind(navigator.mediaDevices);
+      window.__tpiOriginalEnumerateDevices = originalEnumerateDevices;
+      navigator.mediaDevices.enumerateDevices = async () => {
+        const devices = await originalEnumerateDevices();
+        return [
+          { kind: 'audioinput', deviceId: 'rode-connect-silent', groupId: 'rode-virtual', label: 'RØDE Connect System' },
+          { kind: 'audioinput', deviceId: 'external-default', groupId: 'physical-default', label: 'External Microphone' },
+          ...devices.filter(device => device.kind !== 'audioinput')
+        ];
+      };
+      navigator.mediaDevices.dispatchEvent(new Event('devicechange'));
+    `);
+    await new Promise(resolve => setTimeout(resolve, 400));
     // Start a deliberately quiet microphone source in the next trusted click.
     // At this amplitude byte-domain samples round to silence, while float
     // samples preserve the waveform for the actual StudioFlow meter.
@@ -54,18 +84,31 @@ try {
         const context = new AudioContext();
         const oscillator = context.createOscillator();
         const gain = context.createGain();
-        const destination = context.createMediaStreamDestination();
+        const quietDestination = context.createMediaStreamDestination();
+        const silentDestination = context.createMediaStreamDestination();
         oscillator.frequency.value = 220;
-        gain.gain.value = ${silentInput ? 0 : 0.001};
-        oscillator.connect(gain).connect(destination);
+        gain.gain.value = 0.001;
+        oscillator.connect(gain).connect(quietDestination);
         oscillator.start();
         void context.resume();
         window.__quietInputContext = context;
         navigator.mediaDevices.getUserMedia = async (constraints) => {
-          const stream = await originalGetUserMedia(constraints);
+          const requestedId = constraints.audio?.deviceId?.exact || '';
+          const browserConstraints = requestedId === 'rode-connect-silent' || requestedId === 'external-default'
+            ? { ...constraints, audio: { ...constraints.audio, deviceId: undefined } }
+            : constraints;
+          if (requestedId === 'rode-connect-silent') await new Promise(resolve => setTimeout(resolve, 350));
+          const stream = await originalGetUserMedia(browserConstraints);
           if (constraints.audio) {
             stream.getAudioTracks().forEach(track => { stream.removeTrack(track); track.stop(); });
-            stream.addTrack(destination.stream.getAudioTracks()[0].clone());
+            const useSilentRoute = requestedId === 'rode-connect-silent' || ${silentInput};
+            const track = (useSilentRoute ? silentDestination : quietDestination).stream.getAudioTracks()[0].clone();
+            const deviceId = useSilentRoute ? 'rode-connect-silent' : 'external-default';
+            const label = useSilentRoute ? 'RØDE Connect System' : 'External Microphone';
+            const originalSettings = track.getSettings.bind(track);
+            Object.defineProperty(track, 'label', { configurable: true, value: label });
+            track.getSettings = () => ({ ...originalSettings(), deviceId });
+            stream.addTrack(track);
           }
           return stream;
         };
@@ -76,6 +119,8 @@ try {
   await wait('recording modal', async () => await button('Continue to setup'));
   await wait('setup', async () => (await driver.findElements(By.css('.setup-page .setup-form'))).length);
   await wait('microphone capture', async () => js("var v=document.querySelector('.setup-page video');return !!(v&&v.srcObject&&v.srcObject.getAudioTracks().length&&v.srcObject.getVideoTracks().length)"));
+  const firstAudioRequest = await js("return window.__tpiGetUserMediaCalls.find(call => call && call.audio) || null");
+  check('initial microphone capture follows the operating system default', Boolean(firstAudioRequest) && !firstAudioRequest.audio.deviceId, JSON.stringify(firstAudioRequest));
   const initial = await js("var s=document.querySelector('.setup-page'); var v=s.querySelector('video'); return {fx:s.querySelectorAll('.voice-fx-panel').length, text:s.innerText, audio:v.srcObject.getAudioTracks()[0].readyState,video:v.srcObject.getVideoTracks()[0].readyState, selects:Array.from(s.querySelectorAll('.device-strip select')).map(x=>x.getAttribute('aria-label'))}");
   check('setup has no Voice FX interface', initial.fx === 0 && !/Voice FX could not start/.test(initial.text));
   check('camera and microphone capture are live', initial.audio === 'live' && initial.video === 'live', JSON.stringify(initial));
@@ -85,12 +130,58 @@ try {
   if (blockedMeter.activate) await driver.findElement(By.css('.meter-resume-notice button')).click();
   await wait('audio meter enters running state after user activation', async () => js("return document.querySelector('.setup-form .meter-row')?.dataset.audioMeterState==='running'"), 10000).catch(() => false);
   check('trusted setup interaction resumes the microphone meter', await js("return document.querySelector('.setup-form .meter-row')?.dataset.audioMeterState==='running'"));
+  const grantedMicrophone = await js("var s=document.querySelector('select[aria-label=Microphone]');var t=document.querySelector('.setup-page video').srcObject.getAudioTracks()[0];return {selected:s.value,deviceId:t.getSettings().deviceId||'',label:t.label,status:document.querySelector('.setup-form .pill')?.textContent||''}");
+  check('microphone selector matches the track Firefox granted', Boolean(grantedMicrophone.deviceId) && grantedMicrophone.selected === grantedMicrophone.deviceId, JSON.stringify(grantedMicrophone));
+  check('connected status names the captured microphone track', Boolean(grantedMicrophone.label) && grantedMicrophone.status.includes(grantedMicrophone.label), JSON.stringify(grantedMicrophone));
   const meter = silentInput ? 0 : await wait('audio meter responds to synthetic microphone', async () => js("return parseInt(document.querySelector('.setup-form .meter').style.getPropertyValue('--level'),10)||0"), 20000).catch(() => 0);
   if (!silentInput) check(quietInput ? 'microphone meter responds to quiet input' : 'microphone meter responds to synthetic audio', meter > 0, meter);
   if (quietInput) check('quiet input does not trigger the no-signal warning', !(await js("return !!document.querySelector('.setup-page .meter-resume-notice')")));
+  if (quietInput) {
+    await js("var s=document.querySelector('select[aria-label=Microphone]');s.value='rode-connect-silent';s.dispatchEvent(new Event('change',{bubbles:true}));");
+    await wait('explicit virtual microphone capture', async () => js("return document.querySelector('.setup-page video').srcObject.getAudioTracks()[0]?.getSettings().deviceId==='rode-connect-silent'"), 10000);
+    const virtualWarning = await wait('RØDE virtual routing warning', async () => js("return Array.from(document.querySelectorAll('.setup-page .meter-resume-notice')).map(node=>node.textContent).find(text=>text.includes('RØDE Connect')&&text.includes('routing'))||''"), 10000).catch(() => '');
+    check('explicit virtual microphone selection is persisted', await js("return localStorage.getItem('studioflow.microphoneDeviceId')==='rode-connect-silent'"));
+    check('silent RØDE virtual device receives routing guidance', Boolean(virtualWarning), virtualWarning);
+    await js("var s=document.querySelector('select[aria-label=Microphone]');s.value='external-default';s.dispatchEvent(new Event('change',{bubbles:true}));");
+    await wait('working microphone restored', async () => js("var v=document.querySelector('.setup-page video');var m=parseInt(document.querySelector('.setup-form .meter').style.getPropertyValue('--level'),10)||0;return v.srcObject.getAudioTracks()[0]?.getSettings().deviceId==='external-default'&&m>0"), 10000);
+    check('working microphone choice replaces the virtual preference', await js("return localStorage.getItem('studioflow.microphoneDeviceId')==='external-default'"));
+    await js("navigator.mediaDevices.dispatchEvent(new Event('devicechange'));");
+    await new Promise(resolve => setTimeout(resolve, 500));
+    const afterRefresh = await js("var s=document.querySelector('select[aria-label=Microphone]');var t=document.querySelector('.setup-page video').srcObject.getAudioTracks()[0];return {selected:s.value,active:t.getSettings().deviceId,stored:localStorage.getItem('studioflow.microphoneDeviceId')}");
+    check('device refresh preserves the explicit working microphone', afterRefresh.selected === 'external-default' && afterRefresh.active === 'external-default' && afterRefresh.stored === 'external-default', JSON.stringify(afterRefresh));
+    await js("var s=document.querySelector('select[aria-label=Microphone]');s.value='rode-connect-silent';s.dispatchEvent(new Event('change',{bubbles:true}));");
+    await new Promise(resolve => setTimeout(resolve, 75));
+    await js("var s=document.querySelector('select[aria-label=Microphone]');s.value='external-default';s.dispatchEvent(new Event('change',{bubbles:true}));");
+    await wait('latest microphone selection wins', async () => js("return document.querySelector('.setup-page video').srcObject.getAudioTracks()[0]?.getSettings().deviceId==='external-default'"), 10000);
+    await new Promise(resolve => setTimeout(resolve, 500));
+    const afterRace = await js("var s=document.querySelector('select[aria-label=Microphone]');var t=document.querySelector('.setup-page video').srcObject.getAudioTracks()[0];return {selected:s.value,active:t.getSettings().deviceId,stored:localStorage.getItem('studioflow.microphoneDeviceId')}");
+    check('slower stale capture cannot replace the latest microphone choice', afterRace.selected === 'external-default' && afterRace.active === 'external-default' && afterRace.stored === 'external-default', JSON.stringify(afterRace));
+  }
   if (silentInput) {
     const warning = await wait('silent microphone warning', async () => js("return Array.from(document.querySelectorAll('.setup-page .meter-resume-notice')).map(node => node.textContent).find(text => text.includes('No input level detected')) || ''"), 10000).catch(() => '');
     check('connected silent microphone is reported as no level detected', warning.includes('No input level detected'), warning);
+  }
+  if (!quietInput && !silentInput) {
+    await js("localStorage.setItem('studioflow.microphoneDeviceId',arguments[0]);localStorage.setItem('studioflow.route',JSON.stringify('home'));", grantedMicrophone.deviceId);
+    await driver.get(appUrl);
+    await wait('home after preference reload', async () => (await driver.findElements(By.xpath("//button[contains(., 'Record without going live')]"))).length);
+    await installGetUserMediaRecorder();
+    await driver.findElement(By.xpath("//button[contains(., 'Record without going live')]")).click();
+    await wait('recording modal after preference reload', async () => await button('Continue to setup'));
+    await wait('setup after preference reload', async () => (await driver.findElements(By.css('.setup-page .setup-form'))).length);
+    await wait('microphone capture after preference reload', async () => js("var v=document.querySelector('.setup-page video');return !!(v&&v.srcObject&&v.srcObject.getAudioTracks().length)"));
+    const restoredPreference = await js("var call=window.__tpiGetUserMediaCalls.find(item=>item&&item.audio);var s=document.querySelector('select[aria-label=Microphone]');var t=document.querySelector('.setup-page video').srcObject.getAudioTracks()[0];return {requested:call?.audio?.deviceId?.exact||'',selected:s.value,active:t.getSettings().deviceId||'',stored:localStorage.getItem('studioflow.microphoneDeviceId')||''}");
+    check('explicit microphone preference survives an application reload', restoredPreference.requested === grantedMicrophone.deviceId && restoredPreference.selected === grantedMicrophone.deviceId && restoredPreference.active === grantedMicrophone.deviceId && restoredPreference.stored === grantedMicrophone.deviceId, JSON.stringify(restoredPreference));
+    await js("localStorage.setItem('studioflow.microphoneDeviceId','stale-microphone-device');localStorage.setItem('studioflow.route',JSON.stringify('home')); ");
+    await driver.get(appUrl);
+    await wait('home after stale preference reload', async () => (await driver.findElements(By.xpath("//button[contains(., 'Record without going live')]"))).length);
+    await installGetUserMediaRecorder();
+    await driver.findElement(By.xpath("//button[contains(., 'Record without going live')]")).click();
+    await wait('recording modal after stale preference reload', async () => await button('Continue to setup'));
+    await wait('setup after stale preference reload', async () => (await driver.findElements(By.css('.setup-page .setup-form'))).length);
+    await wait('default microphone fallback after stale preference', async () => js("var v=document.querySelector('.setup-page video');return !!(v&&v.srcObject&&v.srcObject.getAudioTracks().length&&localStorage.getItem('studioflow.microphoneDeviceId')===null)"), 10000);
+    const staleFallback = await js("var calls=window.__tpiGetUserMediaCalls.filter(item=>item&&item.audio);var s=document.querySelector('select[aria-label=Microphone]');var t=document.querySelector('.setup-page video').srcObject.getAudioTracks()[0];return {first:calls[0]?.audio?.deviceId?.exact||'',usedDefault:calls.slice(1).some(call=>!call.audio.deviceId),selected:s.value,active:t.getSettings().deviceId||'',stored:localStorage.getItem('studioflow.microphoneDeviceId')}");
+    check('stale microphone preference falls back to the operating system default', staleFallback.first === 'stale-microphone-device' && staleFallback.usedDefault && staleFallback.selected === staleFallback.active && staleFallback.stored === null, JSON.stringify(staleFallback));
   }
   check('microphone level control exists', (await driver.findElements(By.css('.setup-mic-level input[type=range]'))).length === 1);
   const cameraBefore = await js("return document.querySelector('select[aria-label=Camera]').value");
