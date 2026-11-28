@@ -120,14 +120,24 @@ Both groups are recoverable only through a policy decision, because the product
 has no screen that exposes them: the Studio list excludes deleted workspaces,
 and the recovery route is scoped to a workspace the caller still owns.
 
-### Live drift risk (blocks a backfill today)
+### Live drift risk — resolved 2026-11-28
 
-Production still runs the code from before ARCH-002. Every one of the 282
-objects is unstamped, including the ones uploaded on the day of this capture,
-so **new unstamped objects are still being created**. A backfill executed
-before the owner-stamping release is deployed would be obsolete the moment it
-finished. Sequence any backfill **after** the stamping change is live and
-verified.
+This section originally inferred from the unstamped population that production
+still ran pre-ARCH-002 code. **That inference was wrong**; the correction and
+its evidence are in
+[TPI-ARCH-005](TPI-ARCH-005-DEPLOYED-SNAPSHOT-STAMPING-VERIFICATION.md).
+
+The newest object in this capture was uploaded at `2026-11-28T16:55:16Z`. The
+owner-stamping change was committed at `18:35:49Z` (`e8768ac8`) and first
+reached production in Worker `97f4e375`, from release commit `9aa7d98c` at
+`20:07Z`. Every object in this inventory therefore predates the stamping code
+by at least 1h40m, and none of them is evidence of a stale deployment.
+
+Production was subsequently verified directly: a snapshot created through the
+live route carries server-generated `ownerId`, `workspaceId`, `title`,
+`version` and `createdAt`, is readable only by its owner, and refuses anonymous
+access. The legacy population can no longer grow, so a backfill is no longer
+racing live drift; it remains blocked only on the approvals in §3 and §4.
 
 ### Retention observation
 

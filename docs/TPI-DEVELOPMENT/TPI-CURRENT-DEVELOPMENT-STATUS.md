@@ -1,5 +1,27 @@
 # TPI Current Development Status
 
+## 2026-11-28 — Deployed snapshot-ownership verification
+
+Status: **VERIFIED IN PRODUCTION. NO CODE CHANGE, NO DEPLOY, NO BACKFILL.**
+
+The conflict between the ARCH-002 stamping source and the ARCH-004 unstamped
+inventory is resolved: the deployed Worker already contains the stamping code,
+and every legacy object predates it. Production Worker
+`9586294b-d626-44e4-b6b8-1129a4b8494c` serves release
+`rel-3b6ce51da386-4166c147cbca` from website commit `3b6ce51d`, whose certified
+`functions/api/[[path]].js` byte hash matches that commit exactly.
+
+One disposable synthetic QA snapshot created through the live route carried
+server-generated `ownerId`, `workspaceId`, `title`, `version` and `createdAt`,
+was readable only by its owner with `private, no-store`, refused anonymous
+access, and was removed through the certified purge path with the snapshot
+prefix returning to 282 objects. The unrelated-account refusal was not
+exercised in production because only one synthetic identity is approved; it
+remains covered by the ARCH-001 media suite. No owner data, Groups, permissions,
+recordings, Studios, or Nova documents were touched, and the 282 legacy objects
+are still awaiting the owner approvals recorded in ARCH-004. See
+[TPI-ARCH-005](100-DIRECTIVES/TPI-ARCH-005-DEPLOYED-SNAPSHOT-STAMPING-VERIFICATION.md).
+
 ## 2026-11-28 — Durable StudioFlow and Nova application boundaries
 
 Status: **DEPLOYED AND LIVE VERIFIED.**
