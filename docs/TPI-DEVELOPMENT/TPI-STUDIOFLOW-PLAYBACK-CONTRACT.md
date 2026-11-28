@@ -149,7 +149,10 @@ self-sustaining child-list churn.
   If Firefox suspends the Web Audio analyser created by setup auto-connect, the
   application distinguishes that from a connected track, resumes on the next
   trusted pointer or keyboard interaction, and provides an explicit activation
-  control until the analyser is running.
+  control until the analyser is running. The meter reads floating-point audio
+  samples and uses a decibel display scale so quiet physical input remains
+  visible without changing recording gain. A running analyser with no detected
+  level reports that condition separately from the connected-track status.
 - A completed browser recording is decode-checked before it is indexed in the
   Library. A failed decode keeps the recovery checkpoint and reports that the
   recording was not safely saved.

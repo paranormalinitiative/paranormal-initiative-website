@@ -464,6 +464,14 @@ async function preflight() {
     env: { TPI_091_BASE_URL: "http://127.0.0.1:8787", TPI_091_AUTHENTICATED: "1" },
     timing: { bucket: "certification", browser: true },
   });
+  run("StudioFlow quiet microphone meter regression", process.execPath, ["scripts/verify/tpi-studioflow-091-video-setup.mjs"], {
+    env: { TPI_091_BASE_URL: "http://127.0.0.1:8787", TPI_091_AUTHENTICATED: "1", TPI_091_QUIET_INPUT: "1" },
+    timing: { bucket: "certification", browser: true },
+  });
+  run("StudioFlow silent microphone status regression", process.execPath, ["scripts/verify/tpi-studioflow-091-video-setup.mjs"], {
+    env: { TPI_091_BASE_URL: "http://127.0.0.1:8787", TPI_091_AUTHENTICATED: "1", TPI_091_QUIET_INPUT: "silent" },
+    timing: { bucket: "certification", browser: true },
+  });
   // Studio Management lifecycle regression (Directive Tests 1-10 plus owner
   // workflow checks H1-H2). Required in the maintained release verification so
   // a Studio creation, switching, isolation, or persistence regression blocks

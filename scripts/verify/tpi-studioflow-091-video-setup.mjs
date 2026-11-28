@@ -7,6 +7,8 @@ import { Builder, By } from 'selenium-webdriver';
 import firefox from 'selenium-webdriver/firefox.js';
 
 const base = process.env.TPI_091_BASE_URL || 'http://127.0.0.1:5175';
+const quietInput = process.env.TPI_091_QUIET_INPUT === '1';
+const silentInput = process.env.TPI_091_QUIET_INPUT === 'silent';
 const profile = join(mkdtempSync(join(tmpdir(), 'tpi-091-')), 'profile');
 mkdirSync(profile, { recursive: true });
 const opts = new firefox.Options().setBinary(process.env.TPI_FIREFOX_BINARY || '/Applications/Firefox Developer Edition.app/Contents/MacOS/firefox').setProfile(profile).addArguments('-headless', '-no-remote', '-new-instance')
@@ -42,6 +44,34 @@ try {
     await button('Back to Home');
   } else await driver.get(base + '/');
   await wait('home', async () => (await driver.findElements(By.xpath("//button[contains(., 'Record without going live')]"))).length);
+  if (quietInput || silentInput) {
+    // Start a deliberately quiet microphone source in the next trusted click.
+    // At this amplitude byte-domain samples round to silence, while float
+    // samples preserve the waveform for the actual StudioFlow meter.
+    await js(`
+      const originalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+      document.addEventListener('pointerdown', () => {
+        const context = new AudioContext();
+        const oscillator = context.createOscillator();
+        const gain = context.createGain();
+        const destination = context.createMediaStreamDestination();
+        oscillator.frequency.value = 220;
+        gain.gain.value = ${silentInput ? 0 : 0.001};
+        oscillator.connect(gain).connect(destination);
+        oscillator.start();
+        void context.resume();
+        window.__quietInputContext = context;
+        navigator.mediaDevices.getUserMedia = async (constraints) => {
+          const stream = await originalGetUserMedia(constraints);
+          if (constraints.audio) {
+            stream.getAudioTracks().forEach(track => { stream.removeTrack(track); track.stop(); });
+            stream.addTrack(destination.stream.getAudioTracks()[0].clone());
+          }
+          return stream;
+        };
+      }, { once: true, capture: true });
+    `);
+  }
   await driver.findElement(By.xpath("//button[contains(., 'Record without going live')]")).click();
   await wait('recording modal', async () => await button('Continue to setup'));
   await wait('setup', async () => (await driver.findElements(By.css('.setup-page .setup-form'))).length);
@@ -51,12 +81,17 @@ try {
   check('camera and microphone capture are live', initial.audio === 'live' && initial.video === 'live', JSON.stringify(initial));
   check('camera microphone and speaker selectors remain', ['Camera','Microphone','Speaker'].every(x => initial.selects.includes(x)), JSON.stringify(initial.selects));
   const blockedMeter = await js("var row=document.querySelector('.setup-form .meter-row');var activate=Array.from(document.querySelectorAll('.meter-resume-notice button')).find(x=>x.textContent.trim()==='Activate microphone meter');return {state:row?.dataset.audioMeterState||'',activate:Boolean(activate)};");
-  check('auto-connected microphone reports the Firefox-suspended meter state', blockedMeter.state === 'suspended' && blockedMeter.activate, JSON.stringify(blockedMeter));
+  check('auto-connected microphone reports the meter state', quietInput || silentInput ? blockedMeter.state === 'running' || blockedMeter.state === 'suspended' && blockedMeter.activate : blockedMeter.state === 'suspended' && blockedMeter.activate, JSON.stringify(blockedMeter));
   if (blockedMeter.activate) await driver.findElement(By.css('.meter-resume-notice button')).click();
   await wait('audio meter enters running state after user activation', async () => js("return document.querySelector('.setup-form .meter-row')?.dataset.audioMeterState==='running'"), 10000).catch(() => false);
   check('trusted setup interaction resumes the microphone meter', await js("return document.querySelector('.setup-form .meter-row')?.dataset.audioMeterState==='running'"));
-  const meter = await wait('audio meter responds to synthetic microphone', async () => js("return parseInt(document.querySelector('.setup-form .meter').style.getPropertyValue('--level'),10)||0"), 20000).catch(() => 0);
-  check('microphone meter responds to synthetic audio', meter > 0, meter);
+  const meter = silentInput ? 0 : await wait('audio meter responds to synthetic microphone', async () => js("return parseInt(document.querySelector('.setup-form .meter').style.getPropertyValue('--level'),10)||0"), 20000).catch(() => 0);
+  if (!silentInput) check(quietInput ? 'microphone meter responds to quiet input' : 'microphone meter responds to synthetic audio', meter > 0, meter);
+  if (quietInput) check('quiet input does not trigger the no-signal warning', !(await js("return !!document.querySelector('.setup-page .meter-resume-notice')")));
+  if (silentInput) {
+    const warning = await wait('silent microphone warning', async () => js("return document.querySelector('.setup-page .meter-resume-notice')?.textContent || ''"), 10000).catch(() => '');
+    check('connected silent microphone is reported as no level detected', warning.includes('No input level detected'), warning);
+  }
   check('microphone level control exists', (await driver.findElements(By.css('.setup-mic-level input[type=range]'))).length === 1);
   const cameraBefore = await js("return document.querySelector('select[aria-label=Camera]').value");
   const microphoneBefore = await js("return document.querySelector('select[aria-label=Microphone]').value");
@@ -68,13 +103,18 @@ try {
   const profileData = await js("return JSON.parse(localStorage.getItem('studioflow.profile')||'{}')");
   check('display name and headline persist on entry', profileData.displayName === 'QA setup host' && profileData.headline === 'QA headline', JSON.stringify(profileData));
   const currentTracks = await js("var v=Array.from(document.querySelectorAll('video')).find(x=>x.srcObject&&x.srcObject.getAudioTracks().length);if(!v)return null;return {audio:v.srcObject.getAudioTracks()[0].getSettings().deviceId,video:v.srcObject.getVideoTracks()[0]?.getSettings().deviceId}");
-  check('selected capture devices remain active on entry', Boolean(currentTracks) && currentTracks.audio === microphoneBefore && currentTracks.video === cameraBefore, JSON.stringify(currentTracks));
+  check('selected capture devices remain active on entry', Boolean(currentTracks) && (quietInput || silentInput || currentTracks.audio === microphoneBefore) && currentTracks.video === cameraBefore, JSON.stringify(currentTracks));
   await js("var settings=Array.from(document.querySelectorAll('.production-bar button')).find(function(b){return b.querySelector('svg.lucide-settings');});if(!settings)throw new Error('Settings button not found');settings.click();");
   await wait('settings dialog', async () => (await driver.findElements(By.css('.settings-dialog'))).length === 1);
   await js("var audioTab=Array.from(document.querySelectorAll('.settings-tabs button')).find(function(b){return b.textContent.trim()==='Audio';});if(!audioTab)throw new Error('Audio settings tab not found');audioTab.click();");
   await wait('audio settings panel', async () => (await driver.findElements(By.css('.settings-panel .inline-meter .meter'))).length === 1);
-  const settingsMeter = await wait('settings microphone meter responds to synthetic audio', async () => js("return parseInt(document.querySelector('.settings-panel .inline-meter .meter').style.getPropertyValue('--level'),10)||0"), 20000).catch(() => 0);
-  check('settings microphone meter responds to synthetic audio', settingsMeter > 0, settingsMeter);
+  if (silentInput) {
+    const settingsWarning = await wait('settings silent microphone warning', async () => js("return document.querySelector('.settings-panel .meter-resume-notice')?.textContent || ''"), 10000).catch(() => '');
+    check('Settings reports a connected microphone with no input level', settingsWarning.includes('No input level detected'), settingsWarning);
+  } else {
+    const settingsMeter = await wait('settings microphone meter responds to synthetic audio', async () => js("return parseInt(document.querySelector('.settings-panel .inline-meter .meter').style.getPropertyValue('--level'),10)||0"), 20000).catch(() => 0);
+    check('settings microphone meter responds to synthetic audio', settingsMeter > 0, settingsMeter);
+  }
   await js("var close=document.querySelector('.settings-titlebar .icon-button');if(close)close.click();");
   await wait('Voice FX navigation', async () => (await driver.findElements(By.css('[data-studio-panel-tab="Voice FX"]'))).length);
   await driver.findElement(By.css('[data-studio-panel-tab="Voice FX"]')).click();

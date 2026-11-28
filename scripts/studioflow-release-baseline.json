@@ -1,16 +1,16 @@
 {
   "schemaVersion": 1,
-  "recordedDirective": "2026-11-27-STUDIOFLOW-PHYSICAL-MICROPHONE-METER-REPAIR",
-  "description": "Release baseline for the StudioFlow setup-screen microphone meter recovery, permanent-deletion acknowledgement repair, Voice FX worklet path repair, Nova Edit entrypoint, protected destination workflow, and connected YouTube/Facebook Live destination creation. Microphone monitoring remains diagnostic and silent; deletion safety gates remain enforced; provider credentials remain server-side.",
+  "recordedDirective": "2026-11-27-STUDIOFLOW-QUIET-MICROPHONE-METER-REPAIR",
+  "description": "Release baseline for the StudioFlow quiet external microphone meter and no-input status repair, permanent-deletion acknowledgement repair, Voice FX worklet path repair, Nova Edit entrypoint, protected destination workflow, and connected YouTube/Facebook Live destination creation. Microphone monitoring remains diagnostic and silent; deletion safety gates remain enforced; provider credentials remain server-side.",
   "source": {
     "repository": "/Users/toddknipple/Documents/StudioFlow/web",
-    "approvedCommit": "9ca3f0d6fa4df3851959e23f42472117aa0f0f9b",
-    "previousApprovedCommit": "32bcb43710489db462a20a180dc71b9c379769ef"
+    "approvedCommit": "8ec382e23ff06d9f66207037ab0918106d28b325",
+    "previousApprovedCommit": "9ca3f0d6fa4df3851959e23f42472117aa0f0f9b"
   },
   "expectedAssets": {
     "javaScript": {
-      "name": "index-BC5a5sVN.js",
-      "sha256": "5c3f661d164dab99e59fa2da640e57ddb5370675ee3679e2bf054342e8112bba"
+      "name": "index-DUm3hbdz.js",
+      "sha256": "dfc7acc3fda94596e125b6ba772e7df0141bb9428ac903b8ef5060ac2e7d1ef3"
     },
     "css": {
       "name": "index-CI0wV3H0.css",
