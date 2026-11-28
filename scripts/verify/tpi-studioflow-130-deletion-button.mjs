@@ -161,6 +161,7 @@ async function typeName(title) {
   const input = await confirmationInput();
   await input.clear();
   await input.sendKeys(title);
+  await waitFor("typed Studio name", async () => (await js("return document.querySelector('[data-testid=studio-delete-confirmation]')?.value || '';")) === title, 5_000);
 }
 async function pasteName(title) {
   const input = await confirmationInput();
@@ -287,3 +288,4 @@ for (const kind of ["firefox", "chrome"]) {
   catch (error) { check(`${kind}: isolated browser acceptance completed`, false, safe(error)); if (driver) await purgeBrowserFixtures().catch(() => {}); if (driver) await driver.quit().catch(() => {}); driver = null; }
 }
 console.log(JSON.stringify({ suite: "TPI-STUDIOFLOW-130-DELETION-BUTTON", status: results.some(result => !result.passed) ? "FAIL" : "PASS", base, evidenceRoot, checks: results, passed: results.filter(result => result.passed).length, failed: results.filter(result => !result.passed).length }, null, 2));
+if (results.some(result => !result.passed)) process.exitCode = 1;
