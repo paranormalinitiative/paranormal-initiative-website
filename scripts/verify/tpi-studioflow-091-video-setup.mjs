@@ -143,6 +143,15 @@ try {
   check('connected status names the captured microphone track', Boolean(grantedMicrophone.label) && grantedMicrophone.status.includes(grantedMicrophone.label), JSON.stringify(grantedMicrophone));
   const meter = silentInput ? 0 : await wait('audio meter responds to synthetic microphone', async () => js("return parseInt(document.querySelector('.setup-form .meter').style.getPropertyValue('--level'),10)||0"), 20000).catch(() => 0);
   if (!silentInput) check(quietInput ? 'microphone meter responds to quiet input' : 'microphone meter responds to synthetic audio', meter > 0, meter);
+  if (!quietInput && !silentInput) {
+    await js("var s=document.querySelector('.setup-mic-level input[type=range]');var set=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set;set.call(s,'0');s.dispatchEvent(new Event('input',{bubbles:true}));s.dispatchEvent(new Event('change',{bubbles:true}));");
+    await wait('setup program microphone meter reaches zero', async () => js("var meter=parseInt(document.querySelector('.setup-form .meter').style.getPropertyValue('--level'),10)||0;var bar=parseInt(document.querySelector('.mic-check-bar i')?.style.height,10)||0;return meter===0&&bar===0"), 10000);
+    const mutedSetup = await js("return {meter:parseInt(document.querySelector('.setup-form .meter').style.getPropertyValue('--level'),10)||0,bar:parseInt(document.querySelector('.mic-check-bar i')?.style.height,10)||0,status:document.querySelector('.setup-form .pill')?.textContent||'',rawSignalMissing:Array.from(document.querySelectorAll('.setup-page .meter-resume-notice')).some(function(node){return !node.querySelector('button')})}");
+    check('zero Mic volume silences every creator setup meter', mutedSetup.meter === 0 && mutedSetup.bar === 0 && mutedSetup.status.includes('program muted') && !mutedSetup.rawSignalMissing, JSON.stringify(mutedSetup));
+    await js("var s=document.querySelector('.setup-mic-level input[type=range]');var set=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set;set.call(s,'100');s.dispatchEvent(new Event('input',{bubbles:true}));s.dispatchEvent(new Event('change',{bubbles:true}));");
+    await wait('setup program microphone meter restores after volume raise', async () => js("return (parseInt(document.querySelector('.setup-form .meter').style.getPropertyValue('--level'),10)||0)>0"), 10000);
+    check('raising Mic volume restores the creator setup meter', await js("return (parseInt(document.querySelector('.setup-form .meter').style.getPropertyValue('--level'),10)||0)>0"));
+  }
   if (quietInput) check('quiet input does not trigger the no-signal warning', !(await js("return !!document.querySelector('.setup-page .meter-resume-notice')")));
   if (quietInput) {
     await js("var s=document.querySelector('select[aria-label=Microphone]');s.value='rode-connect-silent';s.dispatchEvent(new Event('change',{bubbles:true}));");
@@ -213,6 +222,15 @@ try {
   } else {
     const settingsMeter = await wait('settings microphone meter responds to synthetic audio', async () => js("return parseInt(document.querySelector('.settings-panel .inline-meter .meter').style.getPropertyValue('--level'),10)||0"), 20000).catch(() => 0);
     check('settings microphone meter responds to synthetic audio', settingsMeter > 0, settingsMeter);
+    if (!quietInput) {
+      await js("var s=document.querySelector('.settings-panel input[type=range]');var set=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set;set.call(s,'0');s.dispatchEvent(new Event('input',{bubbles:true}));s.dispatchEvent(new Event('change',{bubbles:true}));");
+      await wait('Settings program microphone meter reaches zero', async () => js("return (parseInt(document.querySelector('.settings-panel .inline-meter .meter').style.getPropertyValue('--level'),10)||0)===0"), 10000);
+      const mutedSettings = await js("return {meter:parseInt(document.querySelector('.settings-panel .inline-meter .meter').style.getPropertyValue('--level'),10)||0,status:document.querySelector('.settings-panel .audio-status')?.textContent||'',warning:document.querySelector('.settings-panel .meter-resume-notice')?.textContent||''}");
+      check('zero Mic volume silences the Settings program meter', mutedSettings.meter === 0 && mutedSettings.status.includes('program muted') && !mutedSettings.warning, JSON.stringify(mutedSettings));
+      await js("var s=document.querySelector('.settings-panel input[type=range]');var set=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set;set.call(s,'100');s.dispatchEvent(new Event('input',{bubbles:true}));s.dispatchEvent(new Event('change',{bubbles:true}));");
+      await wait('Settings program microphone meter restores after volume raise', async () => js("return (parseInt(document.querySelector('.settings-panel .inline-meter .meter').style.getPropertyValue('--level'),10)||0)>0"), 10000);
+      check('raising Mic volume restores the Settings program meter', await js("return (parseInt(document.querySelector('.settings-panel .inline-meter .meter').style.getPropertyValue('--level'),10)||0)>0"));
+    }
   }
   await js("var close=document.querySelector('.settings-titlebar .icon-button');if(close)close.click();");
   await wait('Voice FX navigation', async () => (await driver.findElements(By.css('[data-studio-panel-tab="Voice FX"]'))).length);

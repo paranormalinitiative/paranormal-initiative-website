@@ -1,16 +1,16 @@
 {
   "schemaVersion": 1,
   "recordedDirective": "2026-11-27-STUDIOFLOW-MICROPHONE-DEVICE-SELECTION-REPAIR",
-  "description": "Release baseline for the StudioFlow operating-system-default microphone selection, explicit device persistence, stale-device fallback, RØDE virtual-route guidance and quiet external microphone meter repairs; permanent-deletion acknowledgement repair; Voice FX worklet path repair; Nova Edit entrypoint; protected destination workflow; and connected YouTube/Facebook Live destination creation. Microphone monitoring remains diagnostic and silent; deletion safety gates remain enforced; provider credentials remain server-side.",
+    "description": "Release baseline for the StudioFlow operating-system-default microphone selection, explicit device persistence, stale-device fallback, RØDE virtual-route guidance, quiet external microphone meter repairs and post-volume host meter behavior; permanent-deletion acknowledgement repair; Voice FX worklet path repair; Nova Edit entrypoint; protected destination workflow; and connected YouTube/Facebook Live destination creation. Device diagnostics remain silent; host program meters and program mix follow Mic volume; deletion safety gates remain enforced; provider credentials remain server-side.",
   "source": {
     "repository": "/Users/toddknipple/Documents/StudioFlow/web",
-    "approvedCommit": "da248595d95dc6bd531b1c2fd00dbe026c149614",
-    "previousApprovedCommit": "8ec382e23ff06d9f66207037ab0918106d28b325"
+      "approvedCommit": "8bb409087da4aa7f103483685b1436f7f4e73a25",
+      "previousApprovedCommit": "da248595d95dc6bd531b1c2fd00dbe026c149614"
   },
   "expectedAssets": {
     "javaScript": {
-      "name": "index-CdNlme-c.js",
-      "sha256": "3569d6069eb4920e87f59ae27e989699c84d382682b34104a3d68e74be901122"
+      "name": "index-D2snapiW.js",
+      "sha256": "02f30ce44e0793fc68cae16222fb5117864b6a7adde2be7f73a1482393b3a30d"
     },
     "css": {
       "name": "index-CI0wV3H0.css",
