@@ -89,7 +89,7 @@ try {
   if (!silentInput) check(quietInput ? 'microphone meter responds to quiet input' : 'microphone meter responds to synthetic audio', meter > 0, meter);
   if (quietInput) check('quiet input does not trigger the no-signal warning', !(await js("return !!document.querySelector('.setup-page .meter-resume-notice')")));
   if (silentInput) {
-    const warning = await wait('silent microphone warning', async () => js("return document.querySelector('.setup-page .meter-resume-notice')?.textContent || ''"), 10000).catch(() => '');
+    const warning = await wait('silent microphone warning', async () => js("return Array.from(document.querySelectorAll('.setup-page .meter-resume-notice')).map(node => node.textContent).find(text => text.includes('No input level detected')) || ''"), 10000).catch(() => '');
     check('connected silent microphone is reported as no level detected', warning.includes('No input level detected'), warning);
   }
   check('microphone level control exists', (await driver.findElements(By.css('.setup-mic-level input[type=range]'))).length === 1);
@@ -109,7 +109,7 @@ try {
   await js("var audioTab=Array.from(document.querySelectorAll('.settings-tabs button')).find(function(b){return b.textContent.trim()==='Audio';});if(!audioTab)throw new Error('Audio settings tab not found');audioTab.click();");
   await wait('audio settings panel', async () => (await driver.findElements(By.css('.settings-panel .inline-meter .meter'))).length === 1);
   if (silentInput) {
-    const settingsWarning = await wait('settings silent microphone warning', async () => js("return document.querySelector('.settings-panel .meter-resume-notice')?.textContent || ''"), 10000).catch(() => '');
+    const settingsWarning = await wait('settings silent microphone warning', async () => js("return Array.from(document.querySelectorAll('.settings-panel .meter-resume-notice')).map(node => node.textContent).find(text => text.includes('No input level detected')) || ''"), 10000).catch(() => '');
     check('Settings reports a connected microphone with no input level', settingsWarning.includes('No input level detected'), settingsWarning);
   } else {
     const settingsMeter = await wait('settings microphone meter responds to synthetic audio', async () => js("return parseInt(document.querySelector('.settings-panel .inline-meter .meter').style.getPropertyValue('--level'),10)||0"), 20000).catch(() => 0);
