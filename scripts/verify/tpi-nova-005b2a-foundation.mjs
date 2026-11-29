@@ -8,7 +8,7 @@ import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import vm from "node:vm";
 import assert from "node:assert/strict";
-import { novaDocToHtml, buildPublicationSnapshot, safeHref, bookmarkDomId } from "../../lib/nova-document-html.js";
+import { novaDocToHtml, buildPublicationSnapshot, safeHref, safeImageSrc, bookmarkDomId } from "../../lib/nova-document-html.js";
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const read = path => readFileSync(resolve(repoRoot, path), "utf8");
@@ -110,6 +110,24 @@ check("unknown field type fails safe as empty text", () => {
   assert.equal(html, "<p>ok</p>");
 });
 
+check("portable raster images survive Nova publication", () => {
+  const html = novaDocToHtml(doc([{ type: "paragraph", content: [{ type: "novaImage", attrs: { src: "data:image/png;base64,AAAA", alt: "Orb research illustration", title: "Orb research" } }] }]));
+  assert.equal(html, '<p><img src="data:image/png;base64,AAAA" alt="Orb research illustration" title="Orb research" loading="lazy"></p>');
+});
+
+check("image sources are restricted to safe web paths and raster data", () => {
+  assert.equal(safeImageSrc("/api/media/articles/todd/image.png"), "/api/media/articles/todd/image.png");
+  assert.equal(safeImageSrc("https://example.org/image.webp"), "https://example.org/image.webp");
+  assert.equal(safeImageSrc("data:image/svg+xml;base64,AAAA"), null);
+  assert.equal(safeImageSrc("javascript:alert(1)"), null);
+});
+
+check("unsafe image attributes are escaped and rejected", () => {
+  const safe = novaDocToHtml(doc([{ type: "paragraph", content: [{ type: "novaImage", attrs: { src: "data:image/png;base64,AAAA", alt: 'A \"quoted\" image' } }] }]));
+  assert.match(safe, /alt="A &quot;quoted&quot; image"/);
+  assert.equal(novaDocToHtml(doc([{ type: "paragraph", content: [{ type: "novaImage", attrs: { src: "javascript:alert(1)" } }] }])), "<p></p>");
+});
+
 check("publication snapshot freezes DATE/TIME/FILENAME values", () => {
   const document = doc([{ type: "paragraph", content: [field("DATE"), { type: "text", text: " | " }, field("TIME"), { type: "text", text: " | " }, field("FILENAME")] }]);
   const first = buildPublicationSnapshot({ doc: document, title: "005B2A Original Title", articleType: "Research Paper", destination: "education", now: FIXED });
@@ -132,7 +150,8 @@ check("draft JSON keeps field semantics; publication does not mutate the documen
 check("browser converter matches the deterministic renderer", () => {
   const document = doc([
     { type: "paragraph", content: [bookmark("Intro"), { type: "text", text: "A " }, field("FILENAME"), { type: "text", text: " " }, field("DATE")] },
-    { type: "paragraph", content: [{ type: "text", text: "Safe", marks: link("#Intro") }, { type: "text", text: " bad", marks: link("javascript:alert(1)") }] }
+    { type: "paragraph", content: [{ type: "text", text: "Safe", marks: link("#Intro") }, { type: "text", text: " bad", marks: link("javascript:alert(1)") }] },
+    { type: "paragraph", content: [{ type: "novaImage", attrs: { src: "/api/media/articles/todd/orb.png", alt: "Orb" } }] }
   ]);
   const ctx = { now: FIXED, title: "Parity" };
   assert.equal(browser.novaDocToHtml(document, ctx), novaDocToHtml(document, ctx));

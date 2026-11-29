@@ -1,6 +1,6 @@
 // Conversion between the Content Editor's article HTML and the Nova structured
 // document (TipTap JSON). It supports only the approved Nova formatting set:
-// paragraphs, headings (h1-h3), bold, italic, underline, links, bullet and
+// paragraphs, headings (h1-h3), bold, italic, underline, links, images, bullet and
 // ordered lists, blockquotes, horizontal rules and simple tables. Anything else
 // is reported in `unsupported` rather than silently dropped.
 (function (global) {
@@ -8,10 +8,10 @@
   // Legacy Education Center articles commonly store their document body inside
   // semantic layout wrappers. These are containers, not document blocks; their
   // children must be converted instead of being discarded as unsupported tags.
-  const CONTAINER_TAGS = new Set(["ARTICLE", "SECTION", "MAIN", "HEADER", "FOOTER", "ASIDE", "NAV"]);
+  const CONTAINER_TAGS = new Set(["ARTICLE", "SECTION", "MAIN", "HEADER", "FOOTER", "ASIDE", "NAV", "FIGURE"]);
   const INLINE_MARK_TAGS = { B: "bold", STRONG: "bold", I: "italic", EM: "italic", U: "underline" };
   const SUPPORTED_TAGS = new Set([
-    ...BLOCK_TAGS, ...CONTAINER_TAGS, "LI", "A", "BR", "SPAN", "TBODY", "THEAD", "TR", "TH", "TD", ...Object.keys(INLINE_MARK_TAGS)
+    ...BLOCK_TAGS, ...CONTAINER_TAGS, "LI", "A", "BR", "SPAN", "IMG", "FIGCAPTION", "TBODY", "THEAD", "TR", "TH", "TD", ...Object.keys(INLINE_MARK_TAGS)
   ]);
 
   function textNode(text, marks) {
@@ -27,6 +27,12 @@
     }
     if (node.nodeType !== 1) return;
     const tag = node.tagName;
+    if (tag === "IMG") {
+      const src = safeImageSrc(node.getAttribute("src"));
+      if (!src) unsupported.add("img");
+      else out.push({ type: "novaImage", attrs: { src, alt: node.getAttribute("alt") || "Document image", ...(node.getAttribute("title") ? { title: node.getAttribute("title") } : {}) } });
+      return;
+    }
     if (tag === "BR") {
       out.push({ type: "hardBreak" });
       return;
@@ -107,6 +113,18 @@
     if (/^H[1-6]$/.test(tag)) {
       const level = Math.min(3, Math.max(1, Number(tag[1])));
       return { type: "heading", attrs: { level }, content: inlineContent(node, unsupported) };
+    }
+    if (tag === "IMG") {
+      const src = safeImageSrc(node.getAttribute("src"));
+      if (!src) {
+        unsupported.add("img");
+        return null;
+      }
+      return { type: "paragraph", content: [{ type: "novaImage", attrs: { src, alt: node.getAttribute("alt") || "Document image", ...(node.getAttribute("title") ? { title: node.getAttribute("title") } : {}) } }] };
+    }
+    if (tag === "FIGCAPTION") {
+      const content = inlineContent(node, unsupported);
+      return content.length ? { type: "paragraph", content } : { type: "paragraph" };
     }
     if (tag === "P" || tag === "DIV" || tag === "SPAN") {
       const content = inlineContent(node, unsupported);
@@ -314,9 +332,30 @@
     return "";
   }
 
+  function safeImageSrc(rawSrc) {
+    const value = String(rawSrc || "").trim();
+    if (!value || /[\u0000-\u0020"'<>]/.test(value)) return null;
+    if (/^https?:\/\//i.test(value)) return value;
+    if (/^\/(?!\/)/.test(value)) return value;
+    if (/^data:image\/(?:png|jpe?g|gif|webp|avif);base64,[A-Za-z0-9+/=]+$/i.test(value)) return value;
+    return null;
+  }
+
+  function escapeAttribute(value) {
+    return escapeText(value).replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+
   function renderInline(nodes, ctx) {
     return (nodes || []).map(node => {
       if (node.type === "hardBreak") return "<br>";
+      if (node.type === "novaImage") {
+        const attrs = node.attrs || {};
+        const src = safeImageSrc(attrs.src);
+        if (!src) return "";
+        const alt = String(attrs.alt || "Document image").slice(0, 400);
+        const title = String(attrs.title || "").slice(0, 400);
+        return `<img src="${escapeAttribute(src)}" alt="${escapeAttribute(alt)}"${title ? ` title="${escapeAttribute(title)}"` : ""} loading="lazy">`;
+      }
       if (node.type === "tpiBookmark") {
         const name = node.attrs && node.attrs.name;
         return typeof name === "string" && BOOKMARK_NAME.test(name) ? `<a id="${bookmarkDomId(name)}"></a>` : "";
