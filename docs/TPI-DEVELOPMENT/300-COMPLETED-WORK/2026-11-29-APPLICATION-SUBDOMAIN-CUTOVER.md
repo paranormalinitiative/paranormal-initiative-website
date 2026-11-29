@@ -11,8 +11,8 @@ migration or permission change was performed.
 
 | Application | Custom Domain | Worker | Version |
 | --- | --- | --- | --- |
-| StudioFlow | `https://studio.paranormalinitiative.com/` | `tpi-studioflow` | `4366395d-957e-4937-93a5-dc01e6ea5b90` |
-| Nova | `https://nova.paranormalinitiative.com/` | `tpi-nova` | `29081403-db74-44fc-8614-951a01472150` |
+| StudioFlow | `https://studio.paranormalinitiative.com/` | `tpi-studioflow` | `6aaa813d-2dac-4c4e-b749-bba0260f9bf7` |
+| Nova | `https://nova.paranormalinitiative.com/` | `tpi-nova` | `e6778b77-e1fd-4fb0-a966-c36e46972ece` |
 
 Cloudflare created the DNS and certificate bindings through Wrangler Custom
 Domain declarations in `wrangler.studioflow.toml` and `wrangler.nova.toml`.
@@ -33,22 +33,28 @@ The main website Worker remained the authentication and member front door.
 
 ## Release evidence
 
-- Source commit: `d6748038b43bd9f2e993bbdf4eccb4d132604589`
-- Release: `rel-d6748038b43b-1dd498b7aa3c`
-- Certification digest: `f35701a26e5364e113de6859e209e2a2b715798da3eb6957c0af35fd7440a16f`
+- Source commit: `a114921716ba20626db9248223f810e1bd9389f8`
+- Release: `rel-a114921716ba-5b703392959a`
+- Certification digest: `d638aa564deb6c529e84073622986828d8f57d26a80fa4b91aa54cba4f9ae6a3`
 - Full preflight: 61 gates passed.
 - Production smoke: 10/10 passed.
 - Isolated production Firefox acceptance: 65/65 passed.
 - Direct isolated Firefox StudioFlow subdomain acceptance: root and legacy
   paths rendered the authenticated StudioFlow application using the shared
   session.
-- Direct anonymous and limited-QA Nova-host requests returned the expected
-  protected `403`. The authorized Nova-entry source boundary remains certified
-  at 13/13; no owner credential was used to bypass the available QA account's
-  capability limit.
+- Direct canonical and legacy Nova-host acceptance passed 21/21 with the
+  authorized synthetic `qa-nova-prod` identity, including shared-cookie
+  continuity, Documents, Slides, the Nova API, and the editorial compatibility
+  route. Anonymous protected-route monitoring passed 14/14.
 
-Website Worker version: `ee81b998-e086-45fe-ba4b-4667fe584bf1`.
-Coordinated website rollback target: `af3c782d-c759-4eba-8a0e-9238b26f3f46`.
+Website Worker version: `228680df-e3cf-48d1-8350-a30980056c5a`.
+Coordinated website rollback target: `f5fa09a6-eceb-47e2-91a3-0dd766b444ea`.
+StudioFlow rollback target: `24e26b76-849e-4565-99cc-137b1625b356`.
+Nova rollback target: `cfc4bdb0-c618-44e9-81ec-23a408992f57`.
 The previous service versions are recorded in
 `.local-dev/application-service-deployments.json` and were not needed for
 rollback.
+
+The compatibility aliases remain active: the website's `/studio/` and `/nova/`
+paths continue to route to the protected application services while members
+transition to the canonical subdomains.

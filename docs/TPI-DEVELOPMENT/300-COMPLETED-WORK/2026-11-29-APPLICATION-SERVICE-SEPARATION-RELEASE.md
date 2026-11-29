@@ -15,15 +15,15 @@ was part of the cutover.
 
 | Component | Worker | Deployed version | Source/release identity |
 | --- | --- | --- | --- |
-| StudioFlow | `tpi-studioflow` | `b82eaccc-5bdd-4c60-bf63-3682bb255a05` | StudioFlow source `2d48f07c64723031a056eea37ed6d611a957d076` |
-| Nova | `tpi-nova` | `5cb81ae9-6c67-4d6c-b5c7-c3ba3166b38d` | Website source `96e30847479198b86ee9d4151d2e03c2d48ff09a` |
-| Website/member/Groups front door | `theparanormalinitiative` | `e8c839ec-89a1-4fdb-82dd-00257a148482` | Release `rel-96e308474791-60bb7a8c9a00`, source `96e30847479198b86ee9d4151d2e03c2d48ff09a` |
+| StudioFlow | `tpi-studioflow` | `6aaa813d-2dac-4c4e-b749-bba0260f9bf7` | StudioFlow source `2d48f07c64723031a056eea37ed6d611a957d076` |
+| Nova | `tpi-nova` | `e6778b77-e1fd-4fb0-a966-c36e46972ece` | Website source `a114921716ba20626db9248223f810e1bd9389f8` |
+| Website/member/Groups front door | `theparanormalinitiative` | `228680df-e3cf-48d1-8350-a30980056c5a` | Release `rel-a114921716ba-5b703392959a`, source `a114921716ba20626db9248223f810e1bd9389f8` |
 
-Certification digest: `b6de17f18324b2710d2818278d8e753facdae267b1f9e8e81a6870c92fab6ba1`.
+Certification digest: `d638aa564deb6c529e84073622986828d8f57d26a80fa4b91aa54cba4f9ae6a3`.
 
-Main Worker rollback target: `7e4c5e05-196c-48d7-8b3f-288c9db009a1`.
-StudioFlow rollback target: `4f93b561-ea39-4f24-a95c-3eabbf80994c`.
-Nova rollback target: `43010245-dafb-4177-a1f3-214249ef888a`.
+Main Worker rollback target: `f5fa09a6-eceb-47e2-91a3-0dd766b444ea`.
+StudioFlow rollback target: `24e26b76-849e-4565-99cc-137b1625b356`.
+Nova rollback target: `cfc4bdb0-c618-44e9-81ec-23a408992f57`.
 
 ## What is now separated
 
@@ -67,7 +67,7 @@ separation release.
 
 ## Verification evidence
 
-The guarded full preflight certified the exact candidate with 60 passing gates,
+The guarded full preflight certified the exact candidate with 61 passing gates,
 including:
 
 - permission matrix, Groups isolation, route inventory, theme invariants,
@@ -90,6 +90,24 @@ Live production verification then passed:
 - isolated Firefox Developer Edition acceptance through the production host:
   65/65;
 - new main Worker confirmed at 100% traffic.
+
+## Post-cutover hardening
+
+The final coordinated follow-up release repaired the trailing-slash behavior
+for the website's legacy `/nova/` alias and refreshed the Firefox acceptance
+harness. The canonical-host and alias acceptance then passed **21/21** with
+the authorized synthetic `qa-nova-prod` identity. The identity remains a plain
+member with Contributor and Creator Studio capabilities only; it has no staff,
+editorial-review, or editorial-publish authority. Its credential is stored
+owner-only in `.local-dev/qa-nova-prod.json` and is never printed by the
+verification tools.
+
+The repeatable anonymous boundary monitor is
+`npm run verify:application-hosts`. It checks canonical and legacy protected
+routes, cross-application 404 isolation, anonymous session behavior, and the
+main authentication, Messenger, notifications, and Administration boundaries.
+It passed **14/14** after deployment. Legacy `/studio/` and `/nova/` aliases
+remain enabled during member transition.
 
 ## Future-agent operating map
 

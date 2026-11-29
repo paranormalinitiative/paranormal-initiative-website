@@ -23,16 +23,23 @@ The implementation and future-agent map are documented in [Application Service
 Separation](100-DIRECTIVES/TPI-ARCH-006-APPLICATION-SERVICE-SEPARATION.md) and
 the [Application Service Separation Release](300-COMPLETED-WORK/2026-11-29-APPLICATION-SERVICE-SEPARATION-RELEASE.md).
 
-Release `rel-96e308474791-60bb7a8c9a00` passed 60 certification gates. The
+Release `rel-a114921716ba-5b703392959a` passed 61 certification gates. The
 StudioFlow Worker `tpi-studioflow` is version
-`b82eaccc-5bdd-4c60-bf63-3682bb255a05`; the Nova Worker `tpi-nova` is version
-`5cb81ae9-6c67-4d6c-b5c7-c3ba3166b38d`; and the website/member/Groups Worker is
-version `e8c839ec-89a1-4fdb-82dd-00257a148482` at 100% traffic. Live anonymous
+`6aaa813d-2dac-4c4e-b749-bba0260f9bf7`; the Nova Worker `tpi-nova` is version
+`e6778b77-e1fd-4fb0-a966-c36e46972ece`; and the website/member/Groups Worker is
+version `228680df-e3cf-48d1-8350-a30980056c5a` at 100% traffic. Live anonymous
 smoke passed 10/10 and isolated production Firefox acceptance passed 65/65.
 Rollback targets are StudioFlow
-`4f93b561-ea39-4f24-a95c-3eabbf80994c`, Nova
-`43010245-dafb-4177-a1f3-214249ef888a`, and website
-`7e4c5e05-196c-48d7-8b3f-288c9db009a1`.
+`24e26b76-849e-4565-99cc-137b1625b356`, Nova
+`cfc4bdb0-c618-44e9-81ec-23a408992f57`, and website
+`f5fa09a6-eceb-47e2-91a3-0dd766b444ea`.
+
+Post-cutover hardening passed canonical and legacy host acceptance 21/21 with
+the synthetic `qa-nova-prod` identity and the anonymous boundary monitor
+14/14. The monitor is available as `npm run verify:application-hosts`; it is
+read-only and checks authentication, redirects, protected 403 boundaries,
+cross-application 404 isolation, and the main member API boundaries. The
+`/studio/` and `/nova/` compatibility aliases remain active during transition.
 
 The release uses a fail-closed `503` when a required production application
 service is missing. Local and development configurations remain integrated so
