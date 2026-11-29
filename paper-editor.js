@@ -3115,7 +3115,16 @@ ${articleHtml}
   resizeHandle?.addEventListener("pointercancel", stopResize);
   resizeHandle?.addEventListener("keydown", handleResizeKey);
 
+  function normalizeHostedNovaWebsiteLinks() {
+    if (window.location.protocol !== "https:" || window.location.hostname.toLowerCase() !== "nova.paranormalinitiative.com") return;
+    const websiteOrigin = "https://paranormalinitiative.com";
+    document.querySelectorAll('a[href="member-home.html"], a[href="creator-videos.html"]').forEach(link => {
+      link.href = `${websiteOrigin}/${link.getAttribute("href")}`;
+    });
+  }
+
   async function initEditorAccess() {
+    normalizeHostedNovaWebsiteLinks();
     loadPostSettingsWidth();
     editor.innerHTML = "<p><br></p>";
     htmlView.value = cleanHtml(editor.innerHTML);

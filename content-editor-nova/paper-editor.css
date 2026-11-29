@@ -1,0 +1,331 @@
+/* Nova-owned shell styling for paper-editor.html.
+   This file intentionally replaces the website stylesheet on the Nova service.
+   The editor owns its document bootstrap and must remain independent of the
+   website Worker theme and HTML. */
+
+:root { color-scheme: dark; }
+
+html,
+body {
+  min-width: 0;
+  min-height: 100%;
+  margin: 0;
+}
+
+body.paper-editor-page {
+  --nova-bg: #141b17;
+  --nova-panel: #1f2824;
+  --nova-panel-strong: #26312c;
+  --nova-border: #34433b;
+  --nova-accent: #4bb263;
+  --nova-mint: #8ce8b6;
+  --nova-text: #e8f0ea;
+  --nova-muted: #97a89e;
+  background: var(--nova-bg);
+  color: var(--nova-text);
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  line-height: 1.45;
+}
+
+.paper-editor-page,
+.paper-editor-page * { box-sizing: border-box; }
+
+.paper-editor-page button,
+.paper-editor-page input,
+.paper-editor-page select,
+.paper-editor-page textarea { font: inherit; }
+
+.paper-editor-page a { color: var(--nova-mint); text-decoration: none; }
+.paper-editor-page a:hover { color: #b5f5ce; }
+
+.paper-editor-page .nova-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  min-height: 56px;
+  padding: 0 22px;
+  background: var(--nova-panel);
+  border-bottom: 1px solid var(--nova-border);
+}
+
+.paper-editor-page .nova-brand { display: flex; align-items: center; gap: 10px; }
+.paper-editor-page .nova-brand-mark {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: var(--nova-accent);
+  color: #0c120e;
+  font-weight: 800;
+}
+.paper-editor-page .nova-brand-text { display: grid; line-height: 1.15; }
+.paper-editor-page .nova-brand-text strong { color: var(--nova-text); font-size: 15px; }
+.paper-editor-page .nova-brand-text span { color: var(--nova-muted); font-size: 12px; }
+.paper-editor-page .nova-topnav { display: flex; gap: 6px; }
+.paper-editor-page .nova-mode {
+  min-height: 32px;
+  padding: 6px 12px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--nova-muted);
+  cursor: pointer;
+}
+.paper-editor-page .nova-mode.is-active {
+  border-color: var(--nova-border);
+  background: var(--nova-panel-strong);
+  color: var(--nova-mint);
+}
+.paper-editor-page .nova-mode:disabled { cursor: default; opacity: .6; }
+.paper-editor-page .nova-back { margin-left: auto; font-size: 13px; }
+
+.paper-editor-page .paper-editor-shell {
+  width: 100%;
+  min-height: calc(100vh - 56px);
+  padding: 18px 22px;
+}
+.paper-editor-page .paper-editor-shell > .workflow-feedback { margin-bottom: 14px; }
+.paper-editor-page .nova-body {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  column-gap: 24px;
+  min-height: calc(100vh - 92px);
+}
+.paper-editor-page .nova-sidebar {
+  min-width: 0;
+  padding: 18px 12px;
+  background: var(--nova-panel);
+  border: 1px solid var(--nova-border);
+  border-radius: 12px;
+}
+.paper-editor-page .nova-nav-group { margin-top: 20px; }
+.paper-editor-page .nova-nav-title {
+  margin: 0 8px 7px;
+  color: var(--nova-muted);
+  font-size: 11px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.paper-editor-page .nova-nav-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--nova-text);
+  text-align: left;
+  cursor: pointer;
+}
+.paper-editor-page .nova-nav-item:hover,
+.paper-editor-page .nova-nav-item.is-active { background: var(--nova-panel-strong); }
+.paper-editor-page .nova-nav-item[disabled] { color: var(--nova-muted); cursor: default; }
+.paper-editor-page .nova-nav-item span[data-nova-count] { color: var(--nova-muted); font-size: 12px; }
+.paper-editor-page .nova-new-document {
+  width: 100%;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--nova-accent);
+  color: #0d150f;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.paper-editor-page .paper-editor-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 16px minmax(300px, min(360px, 30%));
+  min-width: 0;
+  min-height: 640px;
+  overflow: visible;
+  background: transparent;
+}
+.paper-editor-page .editor-pane {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 640px;
+  overflow: visible;
+  background: var(--nova-panel);
+  border: 1px solid var(--nova-border);
+  border-radius: 12px;
+}
+.paper-editor-page .editor-resize-handle { width: 16px; pointer-events: none; }
+.paper-editor-page .post-settings-panel {
+  min-width: 0;
+  min-height: 640px;
+  max-height: calc(100vh - 120px);
+  padding: 16px 16px 20px;
+  overflow-y: auto;
+  background: var(--nova-panel);
+  border: 1px solid var(--nova-border);
+  border-radius: 12px;
+}
+.paper-editor-page .post-settings-panel h3 { margin: 0; color: var(--nova-text); font-size: 15px; }
+.paper-editor-page .post-settings-panel label {
+  display: grid;
+  gap: 6px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--nova-border);
+}
+.paper-editor-page .post-settings-panel label > span { color: var(--nova-muted); font-size: 13px; }
+.paper-editor-page .post-settings-panel input,
+.paper-editor-page .post-settings-panel select {
+  width: 100%;
+  min-height: 38px;
+  padding: 8px 10px;
+  border: 1px solid var(--nova-border);
+  border-radius: 8px;
+  outline: none;
+  background: #0f1512;
+  color: var(--nova-text);
+}
+.paper-editor-page .post-settings-panel input:focus,
+.paper-editor-page .post-settings-panel select:focus { border-color: var(--nova-accent); }
+.paper-editor-page .settings-action {
+  width: 100%;
+  margin-top: 18px;
+  padding: 9px 12px;
+  border: 1px solid var(--nova-border);
+  border-radius: 8px;
+  background: var(--nova-panel-strong);
+  color: var(--nova-text);
+  cursor: pointer;
+}
+
+.paper-editor-page .nova-document-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  padding: 14px 20px 10px;
+  border-bottom: 1px solid var(--nova-border);
+}
+.paper-editor-page .nova-document-heading { display: flex; align-items: center; gap: 14px; min-width: 0; flex: 1 1 360px; }
+.paper-editor-page .nova-document-back,
+.paper-editor-page .nova-document-action,
+.paper-editor-page .nova-document-more > summary {
+  padding: 6px 12px;
+  border: 1px solid var(--nova-border);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--nova-text);
+  font-size: 13px;
+  cursor: pointer;
+}
+.paper-editor-page .nova-document-back { border-radius: 999px; }
+.paper-editor-page .nova-document-status { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
+.paper-editor-page .nova-save-state { margin: 0 4px 0 0; color: var(--nova-muted); font-size: 13px; }
+.paper-editor-page .nova-document-action[data-action="save-draft"] { border-color: var(--nova-accent); }
+.paper-editor-page .nova-document-action-danger { border-color: #b0623b; background: rgba(176,98,59,.16); color: #ffd9d2; }
+.paper-editor-page .paper-title-input {
+  min-width: 0;
+  width: min(100%, 520px);
+  padding: 4px 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--nova-text);
+  font-size: 22px;
+  font-weight: 600;
+}
+.paper-editor-page .paper-title-input:focus { border-bottom: 1px solid var(--nova-accent); }
+.paper-editor-page .nova-utility-menu { position: relative; }
+.paper-editor-page .nova-utility-menu > summary { list-style: none; }
+.paper-editor-page .nova-utility-panel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 200px;
+  padding: 8px;
+  background: var(--nova-panel-strong);
+  border: 1px solid var(--nova-border);
+  border-radius: 10px;
+}
+.paper-editor-page .nova-utility-panel button,
+.paper-editor-page .nova-utility-panel a { padding: 7px 9px; border: 0; background: transparent; color: var(--nova-text); text-align: left; cursor: pointer; }
+.paper-editor-page .nova-utility-panel button:hover,
+.paper-editor-page .nova-utility-panel a:hover { background: var(--nova-panel); }
+
+.paper-editor-page #nova-content-editor .nova-shared-document-canvas { padding: 26px 18px 48px; background: #0f1712; border-color: var(--nova-border); }
+.paper-editor-page #nova-content-editor .nova-prose {
+  width: min(100%, 816px);
+  min-height: 62vh;
+  margin: 0 auto;
+  padding: 64px 72px 96px;
+  background: #202b25;
+  border: 1px solid var(--nova-border);
+  border-radius: 6px;
+  color: #eef4ef;
+  box-shadow: 0 10px 30px rgba(0,0,0,.35);
+}
+.paper-editor-page #nova-content-editor .ProseMirror:focus { outline: none; }
+
+.paper-editor-page .nova-home { padding: 24px 28px; }
+.paper-editor-page .nova-home-header { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
+.paper-editor-page .nova-home-header h2 { margin: 0; font-size: 22px; }
+.paper-editor-page .nova-home-note,
+.paper-editor-page .nova-home-empty,
+.paper-editor-page .nova-doc-time,
+.paper-editor-page .nova-doc-meta { color: var(--nova-muted); font-size: 13px; }
+.paper-editor-page .nova-doc-row {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto 150px;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  padding: 12px 14px;
+  margin-bottom: 8px;
+  border: 1px solid var(--nova-border);
+  border-radius: 10px;
+  background: var(--nova-panel);
+  color: var(--nova-text);
+  text-align: left;
+  cursor: pointer;
+}
+.paper-editor-page .nova-doc-row:hover { border-color: var(--nova-accent); }
+.paper-editor-page .nova-doc-main { display: flex; min-width: 0; flex-direction: column; gap: 3px; }
+.paper-editor-page .nova-doc-states { display: flex; flex-wrap: wrap; gap: 6px; }
+.paper-editor-page .nova-chip,
+.paper-editor-page .workflow-chip { display: inline-block; padding: 2px 9px; border: 1px solid var(--nova-border); border-radius: 999px; color: var(--nova-muted); font-size: 12px; white-space: nowrap; }
+.paper-editor-page .workflow-chip.is-published { border-color: var(--nova-accent); color: var(--nova-mint); }
+.paper-editor-page .nova-home-error { padding: 10px 12px; border: 1px solid #b0623b; border-radius: 8px; color: #f0c9b3; }
+.paper-editor-page [hidden] { display: none !important; }
+.paper-editor-page.editor-booting .paper-editor-layout,
+.paper-editor-page.editor-booting .nova-home { visibility: hidden; }
+.paper-editor-page.editor-locked .paper-editor-shell { display: none; }
+.paper-editor-page .editor-access-gate { display: grid; place-items: center; min-height: calc(100vh - 180px); padding: 32px 18px; }
+.paper-editor-page .editor-access-card { display: grid; gap: 14px; width: min(440px,100%); padding: 26px; background: var(--nova-panel); border: 1px solid var(--nova-border); border-radius: 12px; }
+.paper-editor-page .editor-access-card h2,
+.paper-editor-page .editor-access-card p { margin: 0; }
+.paper-editor-page .editor-access-card label { display: grid; gap: 6px; color: var(--nova-muted); font-size: 13px; }
+.paper-editor-page .editor-access-card input { min-height: 40px; padding: 8px 10px; border: 1px solid var(--nova-border); border-radius: 8px; background: #0f1512; color: var(--nova-text); }
+.paper-editor-page .editor-access-card button { padding: 10px 12px; border: 0; border-radius: 8px; background: var(--nova-accent); color: #0d150f; font-weight: 700; cursor: pointer; }
+.paper-editor-page .access-note { color: var(--nova-muted); font-size: 13px; }
+.paper-editor-page .access-error { color: #f0c9b3; }
+
+@media (max-width: 1180px) {
+  .paper-editor-page .paper-editor-layout { grid-template-columns: minmax(0,1fr) 16px minmax(260px,300px); }
+}
+@media (max-width: 900px) {
+  .paper-editor-page .nova-topbar { flex-wrap: wrap; gap: 12px; min-height: 56px; padding: 10px 14px; }
+  .paper-editor-page .paper-editor-shell { padding: 12px 14px; }
+  .paper-editor-page .nova-body { grid-template-columns: 1fr; }
+  .paper-editor-page .nova-sidebar { border-radius: 12px; }
+  .paper-editor-page .paper-editor-layout { grid-template-columns: 1fr; }
+  .paper-editor-page .editor-resize-handle { display: none; }
+  .paper-editor-page .post-settings-panel { max-height: none; }
+  .paper-editor-page .nova-doc-row { grid-template-columns: 1fr; }
+  .paper-editor-page #nova-content-editor .nova-prose { padding: 36px 24px 64px; }
+}

@@ -69,7 +69,7 @@ check("future application roots normalize without changing legacy paths", () => 
   const nova = new Request("https://nova.paranormalinitiative.com/");
   assert.equal(isApplicationHost(studio, "studioflow"), true);
   assert.equal(applicationPathForRequest(studio, "studioflow"), "/studio");
-  assert.equal(applicationPathForRequest(nova, "nova"), "/nova");
+  assert.equal(applicationPathForRequest(nova, "nova"), "/paper-editor.html");
   assert.equal(applicationPathForRequest(new Request("http://127.0.0.1:8787/studio/"), "studioflow"), "/studio/");
 });
 

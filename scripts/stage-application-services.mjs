@@ -49,7 +49,14 @@ copyFile(join(repoRoot, "worker-nova.js"), join(novaRoot, "worker-nova.js"));
 copyRuntime(novaRoot);
 copyDirectoryContents(join(repoRoot, "nova"), join(novaRoot, "nova"));
 copyDirectoryContents(join(repoRoot, "content-editor-nova"), join(novaRoot, "content-editor-nova"));
-for (const file of ["paper-editor.html", "paper-editor.js", "content-editor-nova-convert.js"]) {
+for (const file of [
+  "paper-editor.html",
+  "paper-editor.js",
+  "api-client.js",
+  "legacy-contributions.js",
+  "education-subjects.js",
+  "content-editor-nova-convert.js",
+]) {
   copyFile(join(repoRoot, file), join(novaRoot, file));
 }
 copyFile(join(repoRoot, "wrangler.nova.toml"), join(novaRoot, "wrangler.toml"));

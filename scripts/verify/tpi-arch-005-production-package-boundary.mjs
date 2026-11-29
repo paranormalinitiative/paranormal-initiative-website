@@ -73,8 +73,22 @@ check("StudioFlow service package remains complete", () => {
 check("Nova service package remains complete", () => {
   assert.equal(existsSync(join(services, "nova", "worker-nova.js")), true);
   assert.equal(existsSync(join(services, "nova", "content-editor-nova", "content-editor.html")), true);
+  assert.equal(existsSync(join(services, "nova", "content-editor-nova", "paper-editor.css")), true);
   assert.equal(existsSync(join(services, "nova", "paper-editor.html")), true);
+  assert.equal(existsSync(join(services, "nova", "paper-editor.js")), true);
+  assert.equal(existsSync(join(services, "nova", "api-client.js")), true);
+  assert.equal(existsSync(join(services, "nova", "legacy-contributions.js")), true);
+  assert.equal(existsSync(join(services, "nova", "education-subjects.js")), true);
   assert.equal(existsSync(join(services, "nova", "wrangler.toml")), true);
+});
+
+check("Nova paper editor keeps its application-owned bootstrap", () => {
+  const html = readFileSync(join(services, "nova", "paper-editor.html"), "utf8");
+  assert.match(html, /\/content-editor-nova\/paper-editor\.css/);
+  assert.doesNotMatch(html, /includes\.js/);
+  assert.match(html, /api-client\.js/);
+  assert.match(html, /legacy-contributions\.js/);
+  assert.match(html, /education-subjects\.js/);
 });
 
 check("website front door fails closed when a required service is absent", () => {
