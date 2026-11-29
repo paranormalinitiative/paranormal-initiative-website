@@ -66,6 +66,12 @@ check("release preflight protects unchanged application bytes", () => {
   assert.match(release, /protectedApplicationDifferences/);
   assert.match(releaseImpact, /PROTECTED_APPLICATION_PREFIXES/);
 });
+check("release preflight certifies the independent application package boundary", () => {
+  assert.match(release, /Production application package boundary/);
+  assert.match(release, /TPI_APPLICATION_SERVICES_REQUIRED/);
+  assert.match(deployGuard, /isProductionApplicationAsset/);
+  assert.match(packageSource, /verify:arch-005-production-package-boundary/);
+});
 check("release preflight runs the durable application-boundary gate", () => {
   assert.match(release, /tpi-arch-002-application-boundaries\.mjs/);
   assert.match(packageSource, /verify:arch-002-application-boundaries/);

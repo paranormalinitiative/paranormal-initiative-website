@@ -43,7 +43,7 @@ import {
   verifyCertification,
   writeCertification,
 } from "./release-certification.mjs";
-import { classifyReleaseImpact, protectedApplicationDifferences, protectedApplicationScope } from "./release-impact.mjs";
+import { classifyReleaseImpact, PROTECTED_APPLICATION_PREFIXES, protectedApplicationDifferences, protectedApplicationScope } from "./release-impact.mjs";
 import { classifyReleaseTier, previousCertifiedCommit } from "./release-tier.mjs";
 
 const repoRoot = resolve(new URL("..", import.meta.url).pathname);
@@ -176,12 +176,30 @@ function protectedApplicationVerificationRequired(changedFiles = []) {
   return protectedApplicationScope(changedFiles).verify;
 }
 function assertProtectedApplicationIntegrity(previousManifest, stagedCandidateRoot, profile, changedFiles = []) {
+  const stagedAssets = hashTree(join(stagedCandidateRoot, "assets"));
+  const stagedConfiguration = join(stagedCandidateRoot, CANDIDATE_CONFIGURATION_DIRECTORY, "wrangler.toml");
+  const independentApplicationServices = existsSync(stagedConfiguration)
+    && readFileSync(stagedConfiguration, "utf8").includes('TPI_APPLICATION_SERVICES_REQUIRED = "1"');
+
+  // Once production uses the independent application packages, the website
+  // candidate must intentionally contain none of the protected application
+  // assets. Their integrity is proven by the service-package boundary gate;
+  // requiring the old website-asset baseline here would reject the one-time
+  // move even though the application bytes remain certified in their packages.
+  if (independentApplicationServices) {
+    const duplicated = stagedAssets
+      .filter(entry => PROTECTED_APPLICATION_PREFIXES.some(prefix => entry.path.startsWith(prefix)))
+      .map(entry => entry.path);
+    if (duplicated.length) fail(`independent application services require protected application assets to be absent from the website candidate: ${duplicated.slice(0, 12).join(", ")}${duplicated.length > 12 ? `, +${duplicated.length - 12} more` : ""}`);
+    return;
+  }
+
   if (!previousManifest?.deployable?.assets) {
     fail(`${profile} release cannot be certified without a previous protected-application baseline`);
   }
   const changed = protectedApplicationDifferences(
     previousManifest.deployable.assets,
-    hashTree(join(stagedCandidateRoot, "assets")),
+    stagedAssets,
     { allowedPrefixes: allowedProtectedApplicationPrefixes(changedFiles) },
   );
   if (changed.length) fail(`protected application bytes changed during a ${profile} release: ${changed.slice(0, 12).join(", ")}${changed.length > 12 ? `, +${changed.length - 12} more` : ""}`);
