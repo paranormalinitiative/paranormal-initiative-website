@@ -593,6 +593,15 @@ packages. `release:production` deploys the two application Workers first, then
 the website Worker, using the same certified source commit and the same D1/R2
 bindings. No migration or data copy is part of this process.
 
+The first live cutover is recorded in
+`300-COMPLETED-WORK/2026-11-29-APPLICATION-SERVICE-SEPARATION-RELEASE.md`.
+It deployed `tpi-studioflow` version
+`4f93b561-ea39-4f24-a95c-3eabbf80994c`, `tpi-nova` version
+`43010245-dafb-4177-a1f3-214249ef888a`, and the website Worker version
+`7e4c5e05-196c-48d7-8b3f-288c9db009a1`. The production bindings are declared
+only in `wrangler.toml`; the official local and development configurations
+remain single-Worker and continue to use port 8787.
+
 For application changes, run the full preflight. Do not deploy a service with a
 direct Wrangler command. If application deployment or live acceptance fails,
 stop and use the recorded service and website versions to restore the last

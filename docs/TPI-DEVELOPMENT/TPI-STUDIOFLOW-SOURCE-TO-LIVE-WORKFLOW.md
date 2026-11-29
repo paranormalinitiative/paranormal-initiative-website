@@ -2,22 +2,28 @@
 
 Status: ACTIVE / CANONICAL
 
-Last verified: 2026-11-28
+Last verified: 2026-11-29
 
 This document is the single operational explanation of how StudioFlow moves
 from source code to the live website. It supplements the mandatory
 `TPI-LOCAL-TO-PRODUCTION-RUNBOOK.md`; it does not create a second release path.
 
-## Current development status (2026-11-28)
+## Current development status (2026-11-29)
 
-**STUDIOFLOW CORE — STABLE / MAINTENANCE MODE.** The latest verified production
-release is the StudioFlow microphone device-selection, RØDE virtual-routing,
-program-meter, and theme-independent green-meter repair. Website source
-`866d7dceb6aa59cb7e419bb33a64cfb483a2e5f8` integrates authoritative StudioFlow
-source `2d48f07c64723031a056eea37ed6d611a957d076`. Release
-`rel-866d7dceb6aa-baa4d7bef88a` deployed Worker
-`0994ee34-a351-4736-b0c5-e4db53ec4803` at 100% traffic; rollback is
-`1d3b2dd6-02f6-4732-8fc0-d9abdf534df7`.
+**STUDIOFLOW CORE — STABLE / INDEPENDENT SERVICE DEPLOYED.** The current
+production application source is authoritative StudioFlow commit
+`2d48f07c64723031a056eea37ed6d611a957d076`, integrated by website source
+`729761e220cfbdf99dc0e033b9bcb63b4d537215`. The independent `tpi-studioflow`
+Worker is version `4f93b561-ea39-4f24-a95c-3eabbf80994c`. The website/member
+front door is version `7e4c5e05-196c-48d7-8b3f-288c9db009a1` at 100% traffic
+through release `rel-729761e220cf-ebb86048962e`; its rollback target is
+`02c7bc27-d244-42c1-8583-e4ae694a5e33`. Nova is independently deployed as
+`tpi-nova` version `43010245-dafb-4177-a1f3-214249ef888a`.
+
+The production host delegates `/studio/` and its protected APIs through
+`STUDIOFLOW_SERVICE`, while local owner acceptance remains the single-Worker
+`http://127.0.0.1:8787/studio/`. Live anonymous smoke passed 10/10 and isolated
+Firefox Developer Edition acceptance passed 65/65 after the cutover.
 
 The process described here is unchanged and remains fully valid for any future
 StudioFlow change, including maintenance repairs and the deferred phases below.
@@ -43,8 +49,8 @@ What changed is the *order of work*, not the workflow.
   suite. A direct application change or shared Worker/runtime change reopens
   those checks automatically.
 
-The direct StudioFlow change correctly reopened the protected application
-checks. The 2026-11-28 release passed 31 certified gates, anonymous production
+The application-service cutover correctly reopened the protected application
+checks. The 2026-11-29 release passed 59 certified gates, anonymous production
 smoke 10/10, and isolated live Firefox acceptance 65/65. Documentation-only
 reconciliation after that release does not create a no-op Worker deployment.
 The protected-application integrity guard is the build-isolation boundary:
@@ -63,6 +69,16 @@ HTML or CSS change to rewrite an application document at request time. The
 boundary is enforced by `verify:arch-002-application-boundaries` and is part of
 the full release profile. Groups, member entitlements, and application API
 authorization remain server-side and are not inferred from theme state.
+
+### Independent service boundary
+
+Production `wrangler.toml` binds `STUDIOFLOW_SERVICE` to `tpi-studioflow` and
+`NOVA_SERVICE` to `tpi-nova`. The guarded release stages and hashes those
+application packages separately, deploys them before the website front door,
+and then verifies the public host through isolated Firefox. The main candidate
+retains protected application bytes as an immutable fallback for the official
+single-Worker local runtime and safe front-door rollback; removing that
+fallback requires its own certified phase.
 
 ## 2026-11-28 site-wide microphone-volume repair
 

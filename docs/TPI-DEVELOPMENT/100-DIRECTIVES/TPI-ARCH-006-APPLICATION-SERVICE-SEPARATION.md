@@ -1,6 +1,6 @@
 # TPI-ARCH-006 — Application Service Separation
 
-Status: implementation in progress on `codex/tpi-development`.
+Status: **deployed and live verified** on `codex/tpi-development`.
 
 ## Purpose
 
@@ -38,6 +38,9 @@ The certified release candidate contains three independently hashed packages:
 - the website candidate;
 - `application-services/studioflow` with `worker-studioflow.js` and StudioFlow assets;
 - `application-services/nova` with `worker-nova.js`, Nova assets, and the editorial entry files.
+
+The first production cutover completed on 2026-11-29. The exact deployment
+record is [Application Service Separation Release](../300-COMPLETED-WORK/2026-11-29-APPLICATION-SERVICE-SEPARATION-RELEASE.md).
 
 Production deployment order is:
 
@@ -113,3 +116,11 @@ TPI_PRODUCTION_DEPLOY=approved npm run release:production
 The release candidate is immutable. Do not rebuild an application after
 certification, change a service binding by hand, apply schema SQL inside the
 release, or use a browser profile containing owner data for automated testing.
+
+During this first cutover the website candidate retains the protected
+application bytes as an immutable local/deployment fallback while production
+requests use the service bindings. This preserves the official single-Worker
+port-8787 development environment and gives rollback a known-good front-door
+fallback. Removing those duplicate fallback bytes is a later, separately
+certified phase and must not be attempted by simply deleting directories from
+the website candidate.

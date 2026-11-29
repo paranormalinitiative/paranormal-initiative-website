@@ -1,8 +1,8 @@
 # TPI Current Development Status
 
-## 2026-11-29 — Application service separation implementation
+## 2026-11-29 — Application service separation deployed and audited
 
-Status: **IMPLEMENTED IN SOURCE; PRODUCTION CUTOVER RUNS THROUGH THE GUARDED RELEASE.**
+Status: **DEPLOYED AND LIVE VERIFIED.**
 
 The repository now has one executable boundary map for Website, Member/Groups,
 StudioFlow, and Nova; independent `tpi-studioflow` and `tpi-nova` Worker
@@ -18,9 +18,22 @@ mutation is part of this work. StudioFlow and Nova theme adapters are
 application-owned, while site theme selection remains supported.
 
 The implementation and future-agent map are documented in [Application Service
-Separation](100-DIRECTIVES/TPI-ARCH-006-APPLICATION-SERVICE-SEPARATION.md).
-Production status is not claimed until the guarded preflight, service deploy,
-website deploy, and live acceptance all pass.
+Separation](100-DIRECTIVES/TPI-ARCH-006-APPLICATION-SERVICE-SEPARATION.md) and
+the [Application Service Separation Release](300-COMPLETED-WORK/2026-11-29-APPLICATION-SERVICE-SEPARATION-RELEASE.md).
+
+Release `rel-729761e220cf-ebb86048962e` passed 59 certification gates. The
+StudioFlow Worker `tpi-studioflow` is version
+`4f93b561-ea39-4f24-a95c-3eabbf80994c`; the Nova Worker `tpi-nova` is version
+`43010245-dafb-4177-a1f3-214249ef888a`; and the website/member/Groups Worker is
+version `7e4c5e05-196c-48d7-8b3f-288c9db009a1` at 100% traffic. Live anonymous
+smoke passed 10/10 and isolated production Firefox acceptance passed 65/65.
+The main Worker rollback target is
+`02c7bc27-d244-42c1-8583-e4ae694a5e33`.
+
+The release retained protected application bytes as an immutable fallback in
+the website candidate so the official local 127.0.0.1:8787 runtime and
+front-door rollback remain safe. Removing that fallback is a future separately
+certified phase, not an automatic cleanup.
 
 ## 2026-11-29 — Published article library button placement corrected site-wide
 
