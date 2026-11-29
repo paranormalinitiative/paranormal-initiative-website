@@ -1,5 +1,23 @@
 # TPI Current Development Status
 
+## 2026-11-29 — Published article library button corrected site-wide
+
+Status: **DEPLOYED AND LIVE VERIFIED.**
+
+Published Nova articles now keep their back-link label synchronized with the
+destination route. The orb paper now shows **Back to Investigation Science**
+and links directly to the Investigation Science shelf. Main Education Center
+destinations continue to use **Back to Research Library**. See [Nova Published
+Article Library Button Repair](300-COMPLETED-WORK/2026-11-29-NOVA-PUBLISHED-ARTICLE-LIBRARY-BUTTON-REPAIR.md).
+
+Release `rel-53680aed5dff-2c6fb5b5793c` deployed Worker
+`0c549166-480c-44f0-a133-106425a926ef` from source commit
+`53680aed5dff7d421f5b2f5e645aa12b298cb1c5`. Full preflight passed 34 gates,
+live anonymous smoke passed 10/10, and live browser verification confirmed the
+correct label and Investigation Science destination. No member permissions,
+Groups, StudioFlow, recordings, Nova ownership, or unrelated documents
+changed.
+
 ## 2026-11-29 — Nova paper image edit and republish verified
 
 Status: **DEPLOYED AND LIVE VERIFIED.**
