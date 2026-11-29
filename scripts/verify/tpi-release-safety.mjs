@@ -8,6 +8,7 @@ const runbook = read("docs/TPI-DEVELOPMENT/TPI-LOCAL-TO-PRODUCTION-RUNBOOK.md");
 const release = read("scripts/tpi-release.mjs");
 const releaseImpact = read("scripts/release-impact.mjs");
 const deployGuard = read("scripts/deploy-production-guarded.mjs");
+const applicationServiceDeploy = read("scripts/deploy-application-services.mjs");
 const agents = read("AGENTS.md");
 const packageSource = read("package.json");
 const studioflowStage = read("scripts/stage-studioflow-authoritative.mjs");
@@ -71,6 +72,10 @@ check("release preflight certifies the independent application package boundary"
   assert.match(release, /TPI_APPLICATION_SERVICES_REQUIRED/);
   assert.match(deployGuard, /isProductionApplicationAsset/);
   assert.match(packageSource, /verify:arch-005-production-package-boundary/);
+});
+check("application service deployment records the newest active version", () => {
+  assert.match(applicationServiceDeploy, /deployments\.matchAll/);
+  assert.match(applicationServiceDeploy, /versions\.at\(-1\)/);
 });
 check("release preflight runs the durable application-boundary gate", () => {
   assert.match(release, /tpi-arch-002-application-boundaries\.mjs/);

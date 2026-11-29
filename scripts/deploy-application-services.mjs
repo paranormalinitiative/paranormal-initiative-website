@@ -26,7 +26,8 @@ function activeVersion(worker) {
     stdio: ["ignore", "pipe", "pipe"],
     maxBuffer: 8 * 1024 * 1024,
   });
-  return deployments.match(/Version\(s\):\s+\(100%\)\s+([0-9a-f-]{36})/)?.[1] || null;
+  const versions = [...deployments.matchAll(/Version\(s\):\s+\(100%\)\s+([0-9a-f-]{36})/g)].map(match => match[1]);
+  return versions.at(-1) || null;
 }
 function rollback(application) {
   if (!application.previousVersion) return;
