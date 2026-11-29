@@ -95,7 +95,11 @@
       parsed.pathname = path.slice("/studio".length) || "/";
     } else if (application === "nova" && (path === "/nova" || path.indexOf("/nova/") === 0)) {
       parsed.pathname = path.slice("/nova".length) || "/";
-    } else if (application !== "nova" || (path !== "/paper-editor" && path !== "/paper-editor/" && path !== "/paper-editor.html")) {
+    } else if (application === "nova" && (path === "/paper-editor" || path === "/paper-editor/" || path === "/paper-editor.html")) {
+      // The old paper-editor document remains a compatibility alias, but the
+      // production launch surface is the standalone Nova application root.
+      parsed.pathname = "/";
+    } else if (application !== "nova") {
       return href;
     }
     parsed.protocol = "https:";

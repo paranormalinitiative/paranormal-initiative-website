@@ -35,6 +35,17 @@ if (!sidebar.includes('data-nav="admin-events" data-admin-only hidden')) failure
 if (!shell.includes('document.querySelectorAll("[data-admin-only]").forEach(function (element)')) failures.push("member shell must apply the server-derived admin visibility gate");
 if (!shell.includes("element.hidden = !canUseAdminPanel")) failures.push("member shell must hide admin-only navigation for unauthorized users");
 
+// Production member launches must enter the standalone application roots.
+// Relative links remain intentionally unchanged so local development stays on
+// the authoritative 127.0.0.1:8787 Worker and paper-editor.html remains an
+// explicit compatibility alias.
+if (!sidebar.includes('href="paper-editor.html"') || !shell.includes('nova: "https://nova.paranormalinitiative.com"')) {
+  failures.push("Nova must keep its local compatibility link and canonical production host");
+}
+if (!shell.includes('path === "/paper-editor.html"') || !shell.includes('parsed.pathname = "/"')) {
+  failures.push("production paper-editor launches must resolve to the Nova application root");
+}
+
 if (failures.length) {
   console.error(failures.join("\n"));
   process.exit(1);
