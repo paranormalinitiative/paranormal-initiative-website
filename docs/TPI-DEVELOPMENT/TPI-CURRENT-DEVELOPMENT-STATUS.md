@@ -1,5 +1,22 @@
 # TPI Current Development Status
 
+## 2026-11-29 — Creator Incentive and dual permissions verified in production
+
+Status: **IMPLEMENTED AND LIVE VERIFIED — NO DUPLICATE MIGRATION NEEDED.**
+
+The cumulative Creator/Contributor capability ledger, Founding Membership
+classes, All-Access union, audited numbering, and Creator Incentive eligibility
+foundation are already active in production. Read-only production evidence
+shows 3 class definitions, 8 membership records, 12 capability entitlements,
+and 0 participation rows. The 165/165 entitlement regression remains green;
+Groups, member permissions, StudioFlow, Nova, recordings, and existing access
+boundaries remain isolated. See
+[Creator Incentive and Dual-Permissions Production Verification](300-COMPLETED-WORK/2026-11-29-CREATOR-INCENTIVE-DUAL-PERMISSIONS-VERIFICATION.md).
+
+The remaining decision is financial policy: qualification thresholds, amounts,
+percentages, schedules, approval, payout, and accounting rules. No financial
+behavior is being guessed or exposed before that policy is approved.
+
 ## 2026-11-28 — Final snapshot metadata backfill completed
 
 Status: **COMPLETED — ALL 282 SNAPSHOTS STAMPED.**

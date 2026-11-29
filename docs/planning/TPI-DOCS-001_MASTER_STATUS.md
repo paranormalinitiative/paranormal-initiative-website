@@ -1,5 +1,15 @@
 # TPI-DOCS-001 — Master Documentation Status
 
+## Current correction — November 29, 2026
+
+The Creator Incentive eligibility foundation and cumulative dual-permission
+model are already implemented and live. Production read-only verification found
+the three class definitions, 8 memberships, 12 capability entitlements, and no
+participation rows. The remaining work is an owner-approved financial policy;
+the application does not invent payout amounts, thresholds, percentages,
+schedules, or accounting rules. See the
+[production verification record](../TPI-DEVELOPMENT/300-COMPLETED-WORK/2026-11-29-CREATOR-INCENTIVE-DUAL-PERMISSIONS-VERIFICATION.md).
+
 ## Current Project Snapshot — November 14, 2026
 
 This snapshot supersedes older “current,” “next,” and release-state statements below
