@@ -34,6 +34,7 @@ import { join, relative, resolve } from "node:path";
 import { verifyPassword } from "./local-credential-reset.mjs";
 import {
   buildManifest,
+  CANDIDATE_CONFIGURATION_DIRECTORY,
   collectSourceIdentity,
   computeManifestDigest,
   describeCertification,
