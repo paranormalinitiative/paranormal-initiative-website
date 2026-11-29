@@ -3134,6 +3134,86 @@ footer {
     color: var(--text-secondary);
 }
 
+/* Nova publication surface: keep structured documents visually consistent
+   with the editor, including tables created with the historical 40px cell
+   minimum-width sentinel. */
+.lesson-reading-copy {
+    overflow-wrap: anywhere;
+}
+
+.lesson-reading-copy table {
+    width: 100%;
+    max-width: 100%;
+    margin: 1.2em 0;
+    border-collapse: collapse;
+    table-layout: auto;
+    color: var(--text-secondary);
+    font-size: 14px;
+}
+
+.lesson-reading-copy table[style*="width:40px"],
+.lesson-reading-copy table[style*="width: 40px"] {
+    width: 100% !important;
+}
+
+.lesson-reading-copy th,
+.lesson-reading-copy td {
+    min-width: 80px;
+    padding: 8px 10px;
+    border: 1px solid var(--border-default);
+    vertical-align: top;
+}
+
+.lesson-reading-copy th {
+    color: var(--text-primary);
+    background: var(--accent-muted);
+    font-weight: 700;
+    text-align: left;
+}
+
+.lesson-reading-copy table[data-tpi-style="accent"] th {
+    color: var(--text-primary);
+    background: var(--accent-muted);
+}
+
+.lesson-reading-copy table[data-tpi-style="striped"] tbody tr:nth-child(even) td,
+.lesson-reading-copy table[data-tpi-style="striped"] tbody tr:nth-child(even) th {
+    background: var(--accent-muted);
+}
+
+.lesson-reading-copy th p,
+.lesson-reading-copy td p {
+    margin: 0;
+}
+
+.lesson-reading-copy hr {
+    height: 1px;
+    margin: 2em 0;
+    border: 0;
+    background: var(--border-default);
+}
+
+.lesson-reading-copy img,
+.lesson-reading-copy video,
+.lesson-reading-copy iframe {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 1.2em auto;
+}
+
+@media (max-width: 720px) {
+    .lesson-reading-copy table {
+        font-size: 13px;
+    }
+
+    .lesson-reading-copy th,
+    .lesson-reading-copy td {
+        min-width: 0;
+        padding: 7px 8px;
+    }
+}
+
 .lesson-reading-copy a {
     color: var(--accent-hover);
 }

@@ -91,6 +91,16 @@ check("professional table attributes render with bounded HTML", () => {
   assert.equal(html, '<table data-tpi-width-pct="80" data-tpi-autofit="fixed" data-tpi-alignment="center" data-tpi-style="accent" data-tpi-border-style="solid" data-tpi-border-width="2" data-tpi-border-color="#abcdef" style="width:80%;table-layout:fixed;margin-left:auto;margin-right:auto;border-collapse:collapse;border-style:solid;border-width:2px;border-color:#abcdef"><tr data-tpi-height-px="48" style="height:48px"><th colspan="2" data-tpi-vertical-align="middle" data-tpi-fill="#112233" style="vertical-align:middle;background-color:#112233"><p>Header</p></th></tr><tr><td rowspan="2" data-tpi-vertical-align="bottom" data-tpi-cell-border-style="dashed" data-tpi-cell-border-width="1" data-tpi-cell-border-color="#445566" style="vertical-align:bottom;border-style:dashed;border-width:1px;border-color:#445566"><p>Body</p></td><td><p>Value</p></td></tr></table>');
 });
 
+check("the 40px cell-minimum sentinel publishes as a full-width table", () => {
+  const html = novaDocToHtml({ type: "doc", content: [{
+    type: "table",
+    attrs: { widthPx: 40 },
+    content: [{ type: "tableRow", content: [{ type: "tableCell", content: [{ type: "paragraph", content: [{ type: "text", text: "cell" }] }] }] }]
+  }] });
+  assert.match(html, /style="width:100%"/);
+  assert.doesNotMatch(html, /width:40px/);
+});
+
 check("unsafe table values never reach publication HTML", () => {
   const unsafe = { type: "doc", content: [{ type: "table", attrs: { widthPx: 999999, borderColor: "red", borderStyle: "expression(alert(1))", autoFit: "url(javascript:x)" }, content: [{ type: "tableRow", content: [{ type: "tableCell", attrs: { fill: "url(javascript:x)", verticalAlign: "middle; color:red" }, content: [{ type: "paragraph" }] }] }] }] };
   const html = novaDocToHtml(unsafe);

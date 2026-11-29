@@ -2314,7 +2314,7 @@ ${articleHtml}
         id: articleId,
         title: "Untitled Content",
         contributionType: "Research Paper",
-        destination: "research-papers.html",
+        destination: "education-area-investigation-science.html",
         status: "draft"
       });
       const linkResponse = await fetch(`/api/articles/${encodeURIComponent(articleId)}/nova`, {

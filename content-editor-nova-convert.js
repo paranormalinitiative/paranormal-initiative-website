@@ -242,6 +242,11 @@
     const attrs = node.attrs || {};
     const widthPx = safeNumber(attrs.widthPx, 40, 1600);
     const widthPct = safeNumber(attrs.widthPct, 10, 100);
+    // 40px is the historical TipTap cell-minimum sentinel, not a useful
+    // document table width. Keep browser conversion aligned with the server
+    // publication renderer and Nova's full-width editor surface.
+    const defaultWindowWidth = widthPx === 40 && !widthPct;
+    const effectiveWidthPx = defaultWindowWidth ? null : widthPx;
     const autoFit = safeEnum(attrs.autoFit, TABLE_AUTOFIT);
     const alignment = safeEnum(attrs.alignment, TABLE_ALIGNMENTS);
     const indentLeft = safeNumber(attrs.indentLeft, 0, 288) || 0;
@@ -250,13 +255,13 @@
     const borderWidth = safeNumber(attrs.borderWidth, 0, 6) ?? 1;
     const borderColor = safeColor(attrs.borderColor);
     const styles = [
-      widthPx ? `width:${widthPx}px` : widthPct ? `width:${widthPct}%` : "",
+      effectiveWidthPx ? `width:${effectiveWidthPx}px` : widthPct ? `width:${widthPct}%` : defaultWindowWidth ? "width:100%" : "",
       autoFit === "fixed" ? "table-layout:fixed" : autoFit === "contents" ? "table-layout:auto" : "",
       alignment === "center" ? "margin-left:auto;margin-right:auto" : alignment === "right" ? "margin-left:auto;margin-right:0" : indentLeft ? `margin-left:${indentLeft}px` : "",
       borderStyle && borderWidth > 0 ? `border-collapse:collapse;border-style:${borderStyle};border-width:${borderWidth}px;border-color:${borderColor || "#33403a"}` : ""
     ].filter(Boolean);
     const output = {};
-    if (widthPx) output["data-tpi-width-px"] = widthPx;
+    if (effectiveWidthPx) output["data-tpi-width-px"] = effectiveWidthPx;
     if (widthPct) output["data-tpi-width-pct"] = widthPct;
     if (autoFit) output["data-tpi-autofit"] = autoFit;
     if (alignment) output["data-tpi-alignment"] = alignment;

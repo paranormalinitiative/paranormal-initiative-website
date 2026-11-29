@@ -59,6 +59,13 @@
     return parts.join(" · ");
   }
 
+  function getDestinationHref(destination) {
+    const normalized = String(destination || "");
+    return normalized === "research-papers.html"
+      ? "education-area-investigation-science.html"
+      : normalized || "education-center.html";
+  }
+
   function getArticleMediaLabel(article) {
     const explicitType = String(article.mediaType || "").trim();
     if (explicitType) return explicitType;
@@ -106,7 +113,7 @@
       <div class="lesson-reading-copy">${formatPublishedBody(article.bodyHtml || article.articleHtml || "")}</div>
     </article>
     <section class="lesson-navigation-band">
-      <a class="portal-button" href="${escapeHtml(article.destination)}">Back to ${escapeHtml(article.destinationLabel || "Research Library")}</a>
+      <a class="portal-button" href="${escapeHtml(getDestinationHref(article.destination))}">Back to ${escapeHtml(article.destinationLabel || "Research Library")}</a>
     </section>
   `;
   window.dispatchEvent(new CustomEvent("tpi:article-ready", { detail: { article } }));

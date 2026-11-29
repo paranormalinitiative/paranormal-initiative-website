@@ -65,6 +65,7 @@
     "verify:admin-center-firefox": "node scripts/e2e/tpi-admin-center-firefox.mjs",
     "verify:site-wide-visual-audit": "node scripts/e2e/tpi-site-wide-visual-audit.mjs",
     "verify:visual-family": "node scripts/e2e/tpi-ops-017-visual-family.mjs",
+    "verify:nova-publication-formatting": "node scripts/verify/tpi-nova-publication-formatting.mjs",
     "ops:reconcile-production-d1-ledger": "node scripts/qa/tpi-ops-021-d1-ledger-reconciliation.mjs",
     "verify:production-d1-ledger": "node scripts/qa/tpi-ops-021-d1-ledger-reconciliation.mjs --verify-reconciled",
     "verify:member-sidebar": "node scripts/verify/tpi-member-sidebar.mjs",

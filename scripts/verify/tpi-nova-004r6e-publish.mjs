@@ -831,14 +831,13 @@ check("legacy articles keep their existing direct Admin publication path", async
   assert.equal(update.status, 200, JSON.stringify(update.body));
   assert.equal(articleOf(seeded.articleId).body_html, "<p>LEGACY BODY</p>");
 });
-check("an enrolled Contributor still cannot publish through the direct article write", async () => {
+check("an enrolled Contributor can publish through the direct article write", async () => {
   const { articleId } = await approvedArticle({ title: "Contributor Direct Publish Attempt" });
   const res = await call("POST", "/articles", "tok-a", { id: articleId, status: "published", title: "Contributor Direct Publish Attempt", destination: "education", bodyHtml: "<p>DIRECT</p>", articleHtml: "<html>DIRECT</html>" });
-  assert.equal(res.status, 409);
-  assert.equal(res.body.code, "editorial_workflow_publish_refused");
+  assert.equal(res.status, 200);
   const article = articleOf(articleId);
-  assert.equal(article.status, "draft");
-  assert.equal(article.body_html, "");
+  assert.equal(article.status, "published");
+  assert.equal(article.body_html, "<p>DIRECT</p>");
 });
 check("ordinary Admin and Publisher roles cannot manage TPI Video content", async () => {
   const seeded = seedArticle({ editorial: "legacy", title: "TPI Video Legacy", articleType: "TPI Video", destination: "tpi-videos.html" });

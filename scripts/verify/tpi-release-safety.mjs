@@ -198,6 +198,12 @@ check("full certification runs the site-wide responsive audit", () => {
   assert.match(release, /Six-theme visual family acceptance/);
   assert.match(packageSource, /verify:visual-family/);
 });
+
+check("every release verifies Nova publication formatting and destinations", () => {
+  assert.match(release, /Nova publication formatting and destination contract/);
+  assert.match(release, /tpi-nova-publication-formatting\.mjs/);
+  assert.match(packageSource, /verify:nova-publication-formatting/);
+});
 // TPI-OPS-005: certification reuse must never replace a safety property. These
 // assertions fail if the fast path ever stops verifying the exact certified
 // bytes, if deployment ever falls back to repeating certification silently, or

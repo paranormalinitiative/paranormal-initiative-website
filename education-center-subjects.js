@@ -26,6 +26,12 @@
     "tpi-videos.html": "🎬",
   };
 
+  // Keep older research-paper records visible in the catalog while new Nova
+  // documents use the canonical Investigation Science destination.
+  const destinationAliases = Object.freeze({
+    "research-papers.html": "education-area-investigation-science.html",
+  });
+
   const escapeHtml = (value) => String(value || "").replace(/[&<>"']/g, (char) => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
   }[char]));
@@ -53,7 +59,8 @@
       const payload = await response.json();
       (payload.articles || []).forEach((article) => {
         const destination = String(article.destination || "");
-        const normalized = destination.endsWith(".html") ? destination : `${destination}.html`;
+        const normalizedDestination = destination.endsWith(".html") ? destination : `${destination}.html`;
+        const normalized = destinationAliases[normalizedDestination] || normalizedDestination;
         if (groups.has(normalized)) groups.get(normalized).push({
           href: articleHref(article),
           title: article.title,
