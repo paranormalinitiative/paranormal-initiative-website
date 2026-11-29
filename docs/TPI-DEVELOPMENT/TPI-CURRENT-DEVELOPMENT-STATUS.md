@@ -7821,5 +7821,8 @@ recording, media, or member data changed.
 Local verification passed: Administration Center contract 95/95, admin
 functional contract 16/16, navigation 13/13, source contract 9/9, analytics
 11/11, and isolated Firefox acceptance 32/32. Mutation controls were inspected
-but not submitted against the owner's live account. The guarded production
-release and post-deployment owner acceptance remain the next release step.
+but not submitted against the owner's live account. The guarded release
+`rel-ed8008fb0e17-fbb9fc467f26` deployed website Worker
+`af3c782d-c759-4eba-8a0e-9238b26f3f46`; anonymous smoke passed 10/10 and the
+post-deployment owner review passed for the dashboard, Creator Studio Access,
+and Education Center.

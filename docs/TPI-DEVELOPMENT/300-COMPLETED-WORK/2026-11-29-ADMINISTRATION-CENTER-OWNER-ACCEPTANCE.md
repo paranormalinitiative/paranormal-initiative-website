@@ -3,8 +3,7 @@
 **Date:** 2026-11-29  
 **Scope:** Canonical Administration Center owner/executive review, protected
 navigation, mutation boundaries, and shared shell lifecycle  
-**Status:** Implemented in source; local acceptance passed; guarded production
-promotion pending
+**Status:** Implemented, guarded-release verified, deployed, and owner-accepted
 
 ## Result
 
@@ -72,7 +71,17 @@ alone does not imply editorial review or publication authority.
 
 ## Production record
 
-The release record, Worker version, rollback target, production smoke result,
-and post-deployment owner acceptance are appended here after the guarded
-production command completes.
+- Website release: `rel-ed8008fb0e17-fbb9fc467f26`
+- Source commit: `ed8008fb0e1715c6fc353f0b986069e3a031f206`
+- Website Worker: `af3c782d-c759-4eba-8a0e-9238b26f3f46`
+- Website rollback target: `e8c839ec-89a1-4fdb-82dd-00257a148482`
+- StudioFlow service redeploy: `767e1566-bb22-4a24-b095-6ec10ba1a46e`
+- Nova service redeploy: `c73f5b4c-7fa7-468d-becb-00fc9e7e9c69`
+- Certified preflight: **37 gates passed**, Tier 1 full profile
+- Anonymous production smoke: **10/10**
+- Post-deployment owner Firefox review: canonical dashboard, Creator Studio
+  Access, and Education Center rendered successfully; the orb paper remained
+  published under Todd Wayne.
+- Production D1, R2, Studios, recordings, Groups, permissions, and Nova
+  documents were not changed by this release.
 
