@@ -1186,10 +1186,12 @@
     // TPI-NOVA-004R6F: the server decides eligibility (canStartRevision); the button
     // only reflects it.
     show("workflow-start-revision", isLinked && payload?.canStartRevision === true);
-    // Contributor access includes direct publication. Existing workflow labels
-    // remain readable for historical records, but they do not remove Publish.
+    // The compatibility publication path is only for owner-authored documents
+    // that have not entered the review workflow. Enrolled documents use the
+    // explicit submission/review/publisher controls below.
     const leadershipOnly = isLeadershipOnlyDestination(payload?.destination) || payload?.contributionType === "TPI Video";
-    show("publish", (!leadershipOnly || hasEducationLeadershipAccess()));
+    show("publish", !isLinked && (!leadershipOnly || hasEducationLeadershipAccess()));
+    show("workflow-publish", isLinked && status === "legacy" && !locked && !isVideo);
     if (novaMode.handle && novaMode.handle.setReadOnly) {
       novaMode.handle.setReadOnly(locked);
     }
@@ -1269,6 +1271,32 @@
   document.querySelector('[data-action="workflow-submit"]')?.addEventListener("click", () => runWorkflowAction("submit"));
   document.querySelector('[data-action="workflow-resubmit"]')?.addEventListener("click", () => runWorkflowAction("resubmit"));
   document.querySelector('[data-action="workflow-withdraw"]')?.addEventListener("click", () => runWorkflowAction("withdraw"));
+
+  async function publishLinkedNovaCompatibility() {
+    const articleId = currentArticleId;
+    if (!articleId || !novaLink.itemId || novaLink.conflict) return;
+    window.clearTimeout(novaLink.timer);
+    const saved = await saveLinkedNovaDocument();
+    if (!saved) return;
+    const response = await fetch(`/api/articles/${encodeURIComponent(articleId)}/nova/publish`, {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "Content-Type": "application/json" },
+      body: "{}"
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      setStatus(data.error || "Publication failed");
+      await refreshWorkflowState(articleId);
+      return;
+    }
+    setStatus("Published to the Education Center");
+    await refreshWorkflowState(articleId);
+  }
+
+  document.querySelectorAll('[data-action="workflow-publish"]').forEach(button => {
+    button.addEventListener("click", publishLinkedNovaCompatibility);
+  });
 
   // TPI-NOVA-004R6F: opens the next revision of a published article. The public
   // snapshot is not touched; only the Nova working document becomes editable.

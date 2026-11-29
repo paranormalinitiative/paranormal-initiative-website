@@ -321,6 +321,7 @@ export async function onRequest(context) {
     if (request.method === "GET" && path === "/articles") return handleListArticles(request, env);
     if (request.method === "POST" && path === "/articles") return requireEditorialWorkspaceAccess(request, env, user => handleCreateArticle(request, env, user));
     if (request.method === "POST" && path.match(/^\/articles\/[^/]+\/nova$/)) return requireContributorArticleAccess(request, env, path, user => handleArticleNovaLink(path, request, env, user));
+    if (request.method === "POST" && path.match(/^\/articles\/[^/]+\/nova\/publish$/)) return requireContributorArticleAccess(request, env, path, user => handleArticleNovaCompatibilityPublish(path, env, user));
     if (request.method === "GET" && path.match(/^\/articles\/[^/]+\/nova\/item$/)) return requireContributorArticleAccess(request, env, path, user => handleArticleNovaItem(path, env, user));
     if (request.method === "PUT" && path.match(/^\/articles\/[^/]+\/nova\/item$/)) return requireContributorArticleAccess(request, env, path, user => handleArticleNovaItemUpdate(path, request, env, user));
     if (request.method === "PUT" && path.match(/^\/articles\/[^/]+\/metadata$/)) return requireContributorArticleAccess(request, env, path, user => handleArticleMetadataUpdate(path, request, env, user));
@@ -5798,6 +5799,68 @@ async function handleArticleNovaItemUpdate(path, request, env, user) {
     });
   }
   return response;
+}
+
+// Compatibility publication for owner-authored documents that predate the
+// review workflow. It reads the current linked Nova document server-side and
+// uses the same deterministic renderer as reviewed publications; the client
+// never supplies HTML. Enrolled documents must use the review/publisher path.
+async function handleArticleNovaCompatibilityPublish(path, env, user) {
+  const resolved = await resolveArticleNovaItem(path.replace(/\/publish$/, "/item"), env, user);
+  if (resolved.response) return resolved.response;
+  const article = await env.TPI_DB.prepare(`
+    SELECT id, destination, href, title, subtitle, article_type, author, source, labels,
+           status, editorial_status, created_by
+    FROM articles WHERE id = ?
+  `).bind(resolved.article.id).first();
+  if (!article) return json({ error: "Article not found." }, 404);
+  if ((article.editorial_status || "legacy") !== "legacy") {
+    return json({ error: "This document must be published through the editorial review workflow.", code: "editorial_workflow_required" }, 409);
+  }
+  let envelope;
+  try { envelope = JSON.parse(resolved.item.content_json); } catch { envelope = null; }
+  const doc = novaDocumentFromContent(envelope);
+  if (!novaDocHasPublishableContent(doc)) {
+    return json({ error: "The Nova document has no publishable content.", code: "nova_document_empty" }, 422);
+  }
+  const title = clean(article.title);
+  if (!title || /^untitled/i.test(title)) return json({ error: "A real title is required before publishing." }, 400);
+  const snapshot = buildPublicationSnapshot({
+    doc,
+    title,
+    subtitle: article.subtitle || "",
+    author: article.author || "",
+    articleType: article.article_type || "Research Paper",
+    source: article.source || "",
+    labels: article.labels || "",
+    destination: article.destination || ""
+  });
+  const updated = await env.TPI_DB.prepare(`
+    UPDATE articles
+    SET body_html = ?, article_html = ?, status = 'published', updated_at = CURRENT_TIMESTAMP
+    WHERE id = ? AND created_by = ? AND COALESCE(editorial_status, 'legacy') = 'legacy' AND status != 'deleted'
+  `).bind(snapshot.bodyHtml, snapshot.articleHtml, article.id, user.id).run();
+  if (!Number(updated?.meta?.changes || 0)) {
+    return json({ error: "This article changed before publication completed. Refresh and try again.", code: "publication_state_conflict" }, 409);
+  }
+  if (article.status !== "published") {
+    await notifyActiveMembers(env, {
+      title: `New educational content: ${title}`,
+      body: article.subtitle || `${article.article_type || "Article"} by ${article.author || user.display_name || user.username}`,
+      actionHref: article.href || `published-article.html?id=${encodeURIComponent(article.id)}`,
+      type: "education",
+      createdBy: user.id,
+      excludeContributorId: user.id
+    });
+  }
+  return json({
+    article: {
+      id: article.id,
+      href: article.href || `published-article.html?id=${encodeURIComponent(article.id)}`,
+      status: "published",
+      publicationPath: "nova-renderer"
+    }
+  });
 }
 
 const EDUCATION_LEADERSHIP_ROLE_CODES = Object.freeze([

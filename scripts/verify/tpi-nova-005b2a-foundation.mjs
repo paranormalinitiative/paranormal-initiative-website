@@ -195,6 +195,25 @@ check("Insert controls are wired into the shared toolbar and honor read-only sta
   assert.match(commandSources.editor, /readOnly \|\| !editor/);
 });
 
+check("linked Nova publication uses the server renderer instead of the static HTML dialog", () => {
+  const editor = read("paper-editor.js");
+  const html = read("paper-editor.html");
+  const api = read("functions/api/[[path]].js");
+  assert.match(editor, /\/nova\/publish/);
+  assert.match(html, /data-action="workflow-publish"/);
+  assert.match(editor, /show\("publish", !isLinked/);
+  assert.match(api, /handleArticleNovaCompatibilityPublish/);
+  assert.match(api, /buildPublicationSnapshot\(/);
+  assert.match(api, /editorial_workflow_required/);
+});
+
+check("Nova publication keeps owner scope and refuses client-supplied HTML", () => {
+  const api = read("functions/api/[[path]].js");
+  assert.match(api, /created_by = \? AND COALESCE\(editorial_status, 'legacy'\) = 'legacy'/);
+  assert.match(api, /resolved\.item\.content_json/);
+  assert.doesNotMatch(api, /handleArticleNovaCompatibilityPublish[\s\S]{0,500}data\.bodyHtml/);
+});
+
 check("autosave keeps the existing expectedVersion and no-op body comparison", () => {
   assert.match(commandSources.editor, /expectedVersion: versionRef\.current/);
   assert.match(commandSources.editor, /contentJson === savedContentRef\.current && nextTitle === savedTitleRef\.current/);
