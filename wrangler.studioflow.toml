@@ -7,6 +7,9 @@ compatibility_flags = ["nodejs_compat"]
 [observability]
 enabled = true
 
+[vars]
+TPI_SESSION_COOKIE_DOMAIN = "paranormalinitiative.com"
+
 [assets]
 directory = "."
 binding = "ASSETS"

@@ -13,6 +13,9 @@ remote = true
 enabled = true
 
 [vars]
+# Shared only across TPI-controlled production subdomains. Local and
+# development configurations intentionally omit this variable.
+TPI_SESSION_COOKIE_DOMAIN = "paranormalinitiative.com"
 # Production requires StudioFlow and Nova to be present as service bindings.
 # The official local Worker intentionally omits this flag and remains a
 # complete single-Worker owner-acceptance environment.

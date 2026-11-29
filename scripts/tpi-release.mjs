@@ -396,6 +396,7 @@ async function preflight() {
     run("Durable StudioFlow and Nova application boundaries", process.execPath, ["scripts/verify/tpi-arch-002-application-boundaries.mjs"], { timing: { bucket: "certification" } });
     run("Protected application build isolation", process.execPath, ["scripts/verify/tpi-arch-003-build-isolation.mjs"], { timing: { bucket: "certification" } });
     run("Independent application service boundaries", process.execPath, ["scripts/verify/tpi-arch-004-application-separation.mjs"], { timing: { bucket: "certification" } });
+    run("Subdomain session-cookie migration contract", process.execPath, ["scripts/verify/tpi-session-cookie-migration.mjs"], { timing: { bucket: "certification" } });
     run("Groups owner-only policy boundary", process.execPath, ["scripts/verify/tpi-groups-owner-only-policy.mjs"], { timing: { bucket: "certification" } });
     run("Creator Incentive financial policy fail-closed boundary", process.execPath, ["scripts/verify/tpi-creator-incentive-policy-boundary.mjs"], { timing: { bucket: "certification" } });
     run("Administration Center Firefox complete surface acceptance", process.execPath, ["scripts/e2e/tpi-admin-center-firefox.mjs"], {

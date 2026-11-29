@@ -70,6 +70,16 @@ check("hosted cookie policy remains Secure", sessionCookieAttributes(
   { TPI_ENV: "development", TPI_LOCAL_ONLY: "0" },
   60
 ).includes("Secure"));
+check("shared cookie domain is limited to controlled TPI hosts", sessionCookieAttributes(
+  new Request("https://studio.paranormalinitiative.com/api/auth/login"),
+  { TPI_SESSION_COOKIE_DOMAIN: "paranormalinitiative.com" },
+  60
+).includes("Domain=paranormalinitiative.com"));
+check("unrelated hosted domains cannot receive the shared cookie", !sessionCookieAttributes(
+  new Request("https://paranormalinitiative.com.evil.test/api/auth/login"),
+  { TPI_SESSION_COOKIE_DOMAIN: "paranormalinitiative.com" },
+  60
+).includes("Domain="));
 check("forwarded host cannot grant local cookie policy", sessionCookieAttributes(
   new Request("http://198.51.100.10:8787/api/auth/login", { headers: { "X-Forwarded-Host": "127.0.0.1:8787" } }),
   { TPI_ENV: "local", TPI_LOCAL_ONLY: "1" },

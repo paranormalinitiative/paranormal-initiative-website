@@ -1,5 +1,5 @@
 import { onRequest as handleApiRequest } from "./functions/api/[[path]].js";
-import { getSessionUser, hasCreatorStudioAccess } from "./lib/auth.js";
+import { getSessionUser, hasCreatorStudioAccess, migrateSessionCookieResponse } from "./lib/auth.js";
 import { CAPABILITY, memberHasCapability } from "./lib/membership-entitlements.js";
 import { effectiveStaffRole, hasAdministrationCenterRole } from "./lib/staff-roles.js";
 import { scrapeAndUpdateEvents } from "./lib/event-scraper.js";
@@ -359,7 +359,7 @@ async function serveCanonicalAdminCenter(request, env) {
   return serveAssets(new Request(targetUrl, request), env);
 }
 
-export default {
+const websiteWorker = {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     // Keep public and social links resilient when they use a conventional
@@ -696,6 +696,16 @@ export default {
     }
     // Keep scraper run history bounded (scraper_runs only — never content).
     await pruneScraperRuns(env);
+  },
+};
+
+export default {
+  async fetch(request, env, ctx) {
+    const response = await websiteWorker.fetch(request, env, ctx);
+    return migrateSessionCookieResponse(response, request, env);
+  },
+  scheduled(event, env, ctx) {
+    return websiteWorker.scheduled(event, env, ctx);
   },
 };
 

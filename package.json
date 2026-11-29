@@ -63,6 +63,7 @@
     "verify:arch-002-application-boundaries": "node scripts/verify/tpi-arch-002-application-boundaries.mjs",
     "verify:arch-003-build-isolation": "node scripts/verify/tpi-arch-003-build-isolation.mjs",
     "verify:arch-004-application-separation": "node scripts/verify/tpi-arch-004-application-separation.mjs",
+    "verify:session-cookie-migration": "node scripts/verify/tpi-session-cookie-migration.mjs",
     "verify:arch-005-production-package-boundary": "node scripts/verify/tpi-arch-005-production-package-boundary.mjs",
     "verify:groups-owner-only-policy": "node scripts/verify/tpi-groups-owner-only-policy.mjs",
     "verify:creator-incentive-policy": "node scripts/verify/tpi-creator-incentive-policy-boundary.mjs",
