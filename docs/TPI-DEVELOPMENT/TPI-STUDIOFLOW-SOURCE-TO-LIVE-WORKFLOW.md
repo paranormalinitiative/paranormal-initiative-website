@@ -11,8 +11,10 @@ from source code to the live website. It supplements the mandatory
 ## Current development status (2026-11-29)
 
 **STUDIOFLOW CORE — STABLE / INDEPENDENT SERVICE DEPLOYED.** The current
-production application source is authoritative StudioFlow commit
-`2d48f07c64723031a056eea37ed6d611a957d076`. The independent `tpi-studioflow`
+production application source remains the last deployed baseline while the
+destination-readiness candidate is certified. The candidate source is
+authoritative StudioFlow commit
+`9c43543776331bf59db7a5188731c2c200176e28`. The independent `tpi-studioflow`
 Worker is version `b82eaccc-5bdd-4c60-bf63-3682bb255a05`. The website/member
 front door is version `e8c839ec-89a1-4fdb-82dd-00257a148482` at 100% traffic
 through release `rel-96e308474791-60bb7a8c9a00`; its rollback target is
@@ -37,6 +39,10 @@ What changed is the *order of work*, not the workflow.
   delivery until an approved production relay/provider adapter is configured.
   Local RTMP delivery is maintained as an engineering companion on port 8789;
   it must never compete with the authoritative Worker on port 8787.
+- **Candidate improvements:** Nova Documents now searches server-backed titles;
+  StudioFlow Destinations checks RTMP relay health and FFmpeg availability and
+  reports hosted relay configuration honestly. See
+  `300-COMPLETED-WORK/2026-11-29-NOVA-STUDIOFLOW-EDITORIAL-DESTINATION-IMPROVEMENTS.md`.
 - **Release flow:** `npm run release:preflight` then
   `TPI_PRODUCTION_DEPLOY=approved npm run release:production`. A StudioFlow
   change that alters the built bundle also changes the certified deployable

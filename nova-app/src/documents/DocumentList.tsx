@@ -7,13 +7,15 @@ interface Props {
   collections: NovaCollection[];
   view: "active" | "archived" | "trash";
   filterLabel: string;
+  search: string;
   loading: boolean;
   onOpen: (id: string) => void;
   onCreate: () => void;
   creating: boolean;
+  onSearch: (value: string) => void;
 }
 
-export function DocumentList({ items, collections, view, filterLabel, loading, onOpen, onCreate, creating }: Props) {
+export function DocumentList({ items, collections, view, filterLabel, search, loading, onOpen, onCreate, creating, onSearch }: Props) {
   return (
     <section className="nova-list-panel" aria-label="Documents" data-testid="document-list-panel">
       <div className="nova-list-head">
@@ -37,6 +39,23 @@ export function DocumentList({ items, collections, view, filterLabel, loading, o
         ) : null}
       </div>
 
+      <label className="nova-document-search">
+        <span>Search documents</span>
+        <input
+          type="search"
+          data-testid="document-search"
+          value={search}
+          maxLength={160}
+          placeholder="Search by title"
+          onChange={event => onSearch(event.target.value)}
+        />
+        {search ? (
+          <button type="button" className="nova-document-search-clear" onClick={() => onSearch("")} aria-label="Clear document search">
+            Clear
+          </button>
+        ) : null}
+      </label>
+
       {loading ? (
         <p className="nova-muted" role="status">Loading documents…</p>
       ) : items.length === 0 ? (
@@ -44,7 +63,9 @@ export function DocumentList({ items, collections, view, filterLabel, loading, o
           <h2>{view === "active" ? "No documents here yet" : view === "archived" ? "Nothing archived" : "Trash is empty"}</h2>
           <p>
             {view === "active"
-              ? "Create a document to start writing. Nova saves structured document JSON, not HTML."
+              ? search
+                ? "No document titles match this search. Try a different term or clear the search."
+                : "Create a document to start writing. Nova saves structured document JSON, not HTML."
               : view === "archived"
                 ? "Archived documents remain available and can be restored at any time."
                 : "Documents in Trash can be restored until they are permanently deleted."}

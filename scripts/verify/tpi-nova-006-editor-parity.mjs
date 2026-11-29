@@ -9,6 +9,9 @@ const insert = read("nova-app/src/shared-editor/InsertTools.tsx");
 const extensions = read("nova-app/src/shared-editor/editorExtensions.ts");
 const toolbar = read("nova-app/src/shared-editor/EditorToolbar.tsx");
 const documentEditor = read("nova-app/src/documents/DocumentEditor.tsx");
+const documentsSurface = read("nova-app/src/documents/DocumentsSurface.tsx");
+const documentList = read("nova-app/src/documents/DocumentList.tsx");
+const api = read("nova-app/src/lib/api.ts");
 const findReplace = read("nova-app/src/shared-editor/FindReplacePanel.tsx");
 const styles = read("nova-app/src/styles.css");
 const hostStyles = read("style.css");
@@ -25,6 +28,7 @@ const checks = [
   ["Documents keeps structured table controls", /renderTableDesign/.test(ribbon) && /renderTableLayout/.test(ribbon) && /setNovaTableStyle/.test(ribbon) && /mergeNovaCells/.test(ribbon)],
   ["Documents keeps bookmarks, fields, and references", /InsertTools/.test(ribbon) && /createBookmark/.test(insert) && /insertField/.test(insert) && /Citation/.test(ribbon)]
   , ["Documents provide safe Trash restore and permanent deletion", /permanent-delete/.test(documentEditor) && /permanentlyDelete/.test(documentEditor) && /DELETE PERMANENTLY/.test(documentEditor) && /Restore/.test(documentEditor)]
+  , ["Document library provides server-backed title search", /search: search\.trim\(\)/.test(documentsSurface) && /data-testid="document-search"/.test(documentList) && /onSearch/.test(documentList) && /title LIKE/.test(read("lib/nova.js")) && /search\?: string/.test(api)]
 ];
 
 let failed = 0;

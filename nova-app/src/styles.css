@@ -352,6 +352,23 @@ a { color: var(--nova-mint); }
   letter-spacing: -0.01em;
 }
 .nova-list-count { margin: 6px 0 0; font-size: 12.5px; color: var(--nova-text-muted); }
+.nova-document-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 22px 0 14px;
+  padding: 10px 12px;
+  border: 1px solid var(--nova-line);
+  border-radius: 10px;
+  background: rgba(31, 40, 36, 0.7);
+}
+.nova-document-search span { flex: 0 0 auto; color: var(--nova-text-muted); font-size: 12px; font-weight: 600; }
+.nova-document-search input { min-width: 0; flex: 1; border: 0; outline: 0; background: transparent; color: var(--nova-text); font: inherit; }
+.nova-document-search input::placeholder { color: var(--nova-text-muted); }
+.nova-document-search:focus-within { border-color: var(--nova-mint); box-shadow: 0 0 0 2px rgba(140, 232, 182, 0.12); }
+.nova-document-search-clear { flex: 0 0 auto; border: 0; border-radius: 5px; padding: 4px 7px; color: var(--nova-mint); background: rgba(140, 232, 182, 0.1); font-size: 11px; cursor: pointer; }
+.nova-document-search-clear:hover { background: rgba(140, 232, 182, 0.18); }
 
 .nova-doc-rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .nova-doc-row {

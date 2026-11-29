@@ -25,6 +25,7 @@ const BLANK_CONTENT = {
 export default function DocumentsSurface({ documentId, onNavigateDocument }: Props) {
   const [view, setView] = useState<View>("active");
   const [filter, setFilter] = useState("all");
+  const [search, setSearch] = useState("");
   const [collections, setCollections] = useState<NovaCollection[]>([]);
   const [items, setItems] = useState<NovaItemSummary[]>([]);
   const [loading, setLoading] = useState(true);
@@ -43,7 +44,8 @@ export default function DocumentsSurface({ documentId, onNavigateDocument }: Pro
         novaApi.listCollections(),
         novaApi.listItems({
           status: view,
-          collectionId: filter === "all" ? undefined : filter
+          collectionId: filter === "all" ? undefined : filter,
+          search: search.trim() || undefined
         })
       ]);
       setCollections(collectionsResponse.collections);
@@ -56,7 +58,7 @@ export default function DocumentsSurface({ documentId, onNavigateDocument }: Pro
     } finally {
       setLoading(false);
     }
-  }, [view, filter]);
+  }, [view, filter, search]);
 
   useEffect(() => { void load(); }, [load, refreshToken]);
 
@@ -218,10 +220,12 @@ export default function DocumentsSurface({ documentId, onNavigateDocument }: Pro
             collections={collections}
             view={view}
             filterLabel={filterLabel}
+            search={search}
             loading={loading}
             creating={creating}
             onOpen={id => onNavigateDocument(id)}
             onCreate={() => void createDocument()}
+            onSearch={setSearch}
           />
         )}
       </main>

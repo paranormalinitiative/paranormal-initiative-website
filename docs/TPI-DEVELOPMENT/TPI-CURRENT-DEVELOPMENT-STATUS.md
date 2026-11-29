@@ -45,6 +45,17 @@ The release uses a fail-closed `503` when a required production application
 service is missing. Local and development configurations remain integrated so
 owner acceptance still uses the complete application at port 8787.
 
+## 2026-11-29 — Nova search and StudioFlow destination readiness
+
+Status: **IMPLEMENTED / RELEASE CANDIDATE READY.**
+
+Nova Documents now has server-backed title search with folder, Archive, and
+Trash scoping. StudioFlow Destinations now checks the configured RTMP relay and
+FFmpeg before showing delivery as ready; hosted environments explicitly report
+that the approved relay still needs configuration. Existing documents,
+permissions, Studios, recordings, and provider credentials are unchanged. See
+[Nova Editorial Search and StudioFlow Destination Readiness](300-COMPLETED-WORK/2026-11-29-NOVA-STUDIOFLOW-EDITORIAL-DESTINATION-IMPROVEMENTS.md).
+
 Creator Incentive financial policy is **ON HOLD**. Payouts remain disabled;
 qualification, amounts, percentages, schedules, approvals, accounting, and
 payout method will not be implemented until the owner approves that policy.
