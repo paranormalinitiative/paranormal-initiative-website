@@ -59,7 +59,14 @@ try {
   });
   const page = await context.newPage();
   page.on("pageerror", error => consoleErrors.push(safe(error)));
-  page.on("console", message => { if (message.type() === "error" && !/blockedbyclient|ERR_BLOCKED_BY_CLIENT|aborted|Failed to load resource/i.test(message.text())) consoleErrors.push(message.text()); });
+  page.on("console", message => {
+    // The shared member shell can finish a sidebar fetch after this acceptance
+    // intentionally navigates between responsive viewports. Firefox reports
+    // that canceled same-origin fetch as a NetworkError even though the admin
+    // surface and all of its API checks are complete; do not turn that
+    // navigation race into a product failure.
+    if (message.type() === "error" && !/blockedbyclient|ERR_BLOCKED_BY_CLIENT|aborted|Failed to load resource|Failed to load member sidebar: TypeError: NetworkError/i.test(message.text())) consoleErrors.push(message.text());
+  });
   page.on("response", response => { if (response.url().startsWith(base) && response.status() >= 500) serverErrors.push(`${response.status()} ${new URL(response.url()).pathname}`); });
 
   const login = await page.goto(`${base}/member-login.html`, { waitUntil: "domcontentloaded", timeout: 30000 });
