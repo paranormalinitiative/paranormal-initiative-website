@@ -88,11 +88,6 @@ const adminReadPaths = [
   "/api/admin/overview?range=30d",
   "/api/admin/analytics?range=30d",
   "/api/admin/audit-logs?page=1&limit=25",
-  "/api/admin/founding-50",
-  "/api/admin/founding-50/applications?status=all&pageSize=25",
-  "/api/admin/creator-partnership",
-  "/api/admin/creator-studio/entitlements",
-  "/api/invites",
   "/api/admin/contributors",
   "/api/admin/members",
   "/api/admin/community/posts?page=1&limit=25",
@@ -101,18 +96,30 @@ const adminReadPaths = [
   "/api/admin/articles?page=1&limit=25",
   "/api/admin/reports?page=1&limit=25",
   "/api/admin/notifications?page=1&limit=25",
-  "/api/admin/channels",
-  "/api/admin/roles",
-  "/api/admin/restrictions",
   "/api/admin/events?page=1&limit=25",
-  "/api/admin/settings",
-  "/api/admin/scraper-runs?page=1&limit=25",
   "/api/admin/teams?page=1&limit=25",
   "/api/admin/teams/claims?status=pending&page=1&limit=25"
 ];
 for (const path of adminReadPaths) {
   const result = await request(path, {}, admin);
   check(`administrator read ${path}`, result.response.status === 200, `HTTP ${result.response.status}`);
+}
+
+const administratorRestrictedPaths = [
+  "/api/admin/founding-50",
+  "/api/admin/founding-50/applications?status=all&pageSize=25",
+  "/api/admin/creator-partnership",
+  "/api/admin/creator-studio/entitlements",
+  "/api/invites",
+  "/api/admin/channels",
+  "/api/admin/roles",
+  "/api/admin/restrictions",
+  "/api/admin/settings",
+  "/api/admin/scraper-runs?page=1&limit=25",
+];
+for (const path of administratorRestrictedPaths) {
+  const result = await request(path, {}, admin);
+  check(`administrator restricted area ${path} is correctly owner/full-admin scoped`, result.response.status === 403, `HTTP ${result.response.status}`);
 }
 
 for (const path of ["/api/admin/overview?range=30d", "/api/admin/members", "/api/admin/settings", "/api/admin/teams?page=1&limit=25"]) {
