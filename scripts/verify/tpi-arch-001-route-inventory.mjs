@@ -34,7 +34,7 @@ const clauses = dispatch.split("\n").filter(line => /^\s*if \(/.test(line));
 check("route inventory snapshot covers the current dispatch clause count", () => {
   // This is the Phase 0 snapshot. A route addition/removal must deliberately
   // update the inventory rather than silently changing the security surface.
-  assert.equal(clauses.length, 321);
+  assert.equal(clauses.length, 322);
   assert.ok(clauses.every(line => /request\.method|path\s*(?:===|\.match|\.startsWith)/.test(line)), "every dispatch clause is path/method based");
 });
 
