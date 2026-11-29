@@ -10,6 +10,10 @@ enabled = true
 [vars]
 TPI_SESSION_COOKIE_DOMAIN = "paranormalinitiative.com"
 
+[[routes]]
+pattern = "studio.paranormalinitiative.com"
+custom_domain = true
+
 [assets]
 directory = "."
 binding = "ASSETS"
