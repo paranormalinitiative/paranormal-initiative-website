@@ -319,6 +319,10 @@ export async function onRequest(context) {
     if (request.method === "POST" && path === "/notes/attachments") return requireStudioAccess(request, env, user => handleUploadNoteAttachment(request, env, user));
     if (request.method === "GET" && path.match(/^\/notes\/attachments\/[^/]+$/)) return requireStudioAccess(request, env, user => handleGetNoteAttachment(path, env, user));
     if (request.method === "DELETE" && path.match(/^\/notes\/attachments\/[^/]+$/)) return requireStudioAccess(request, env, user => handleDeleteNoteAttachment(path, env, user));
+    // TPI-NOVA-004R6C: linked article workflow status for the standalone Nova
+    // Editorial Workspace. The route is read-only; mutations continue through
+    // the existing contributor workflow routes below.
+    if (request.method === "GET" && path.match(/^\/nova\/items\/[^/]+\/editorial$/)) return requireStudioAccess(request, env, user => handleNovaEditorialStatus(path, env, user));
     // TPI-NOVA-003: Nova Core persistence. Nova Edit and the Nova Editorial
     // Workspace share this one owner-scoped storage layer; handlers live in
     // lib/nova.js and every route is gated by Studio access (never public).
@@ -6156,6 +6160,85 @@ async function workflowPayload(env, articleId) {
     locked: isNovaLocked(row?.editorial_status),
     submission: submission ? { submittedAt: submission.submitted_at, submittedNovaVersion: submission.submitted_nova_version, outcome: submission.outcome } : null
   };
+}
+
+// Standalone Nova needs the same contributor-safe workflow read model as the
+// legacy article list, but keyed by the linked Nova item. Reviewer identity,
+// private notes and publisher-only facts never leave the existing protected
+// Administration Center routes.
+async function handleNovaEditorialStatus(path, env, user) {
+  const match = path.match(/^\/nova\/items\/([^/]+)\/editorial$/);
+  const itemId = match ? clean(decodeURIComponent(match[1])) : "";
+  if (!itemId) return json({ error: "Nova item id is required." }, 400);
+
+  const article = await env.TPI_DB.prepare(`
+    SELECT a.id AS articleId, a.title, a.subtitle, a.destination,
+           a.article_type AS articleType, a.href, a.status AS publicationStatus,
+           a.editorial_status AS editorialStatus, a.created_by AS contributorId,
+           a.nova_item_id AS novaItemId
+    FROM articles a
+    JOIN nova_items n ON n.id = a.nova_item_id AND n.owner_id = a.created_by
+    WHERE a.nova_item_id = ? AND a.created_by = ?
+    LIMIT 1
+  `).bind(itemId, user.id).first();
+
+  if (!article) return json({ linked: false, itemId }, 200);
+  if (article.articleType === "TPI Video" || article.destination === "tpi-videos.html") {
+    return json({ linked: true, applicable: false, itemId, article: { articleId: article.articleId, title: article.title, articleType: article.articleType } }, 200);
+  }
+
+  const latestSubmission = await env.TPI_DB.prepare(`
+    SELECT submitted_at, submitted_nova_version, published_at, approved_nova_version, outcome
+    FROM article_editorial_submissions
+    WHERE article_id = ?
+    ORDER BY created_at DESC
+    LIMIT 1
+  `).bind(article.articleId).first();
+  const openSubmission = await currentOpenSubmission(env, article.articleId);
+  const currentNova = await env.TPI_DB.prepare("SELECT version, status, deleted_at FROM nova_items WHERE id = ? AND owner_id = ? LIMIT 1").bind(itemId, user.id).first();
+  const revisionCheck = canStartRevision({
+    articleStatus: article.publicationStatus,
+    editorialStatus: article.editorialStatus || "legacy",
+    publishedNovaVersion: latestSubmission?.approved_nova_version == null ? null : Number(latestSubmission.approved_nova_version),
+    currentNovaVersion: currentNova && currentNova.deleted_at == null && currentNova.status !== "deleted" ? Number(currentNova.version) : null,
+    openSubmissions: openSubmission ? 1 : 0
+  });
+  const feedback = await env.TPI_DB.prepare(`
+    SELECT note, created_at
+    FROM article_editorial_events
+    WHERE article_id = ? AND event_type = 'changes_requested' AND visible_to_contributor = 1
+    ORDER BY created_at DESC, rowid DESC
+    LIMIT 1
+  `).bind(article.articleId).first();
+  const status = article.editorialStatus || "legacy";
+  return json({
+    linked: true,
+    applicable: true,
+    itemId,
+    article: {
+      articleId: article.articleId,
+      title: article.title,
+      subtitle: article.subtitle || "",
+      destination: article.destination || "",
+      articleType: article.articleType || "",
+      href: article.href || null,
+      editorialStatus: status,
+      publicationStatus: article.publicationStatus || "draft"
+    },
+    workflow: {
+      locked: isNovaLocked(status),
+      canSubmit: status === "legacy" || status === "draft",
+      canWithdraw: status === "submitted" && !openSubmission?.review_started_at,
+      canResubmit: status === "changes_requested",
+      canStartRevision: revisionCheck.ok === true,
+      submittedAt: latestSubmission?.submitted_at || null,
+      submittedNovaVersion: latestSubmission?.submitted_nova_version == null ? null : Number(latestSubmission.submitted_nova_version),
+      publishedAt: latestSubmission?.published_at || null,
+      publishedNovaVersion: latestSubmission?.approved_nova_version == null ? null : Number(latestSubmission.approved_nova_version),
+      reviewFeedback: status === "changes_requested" ? feedback?.note || null : null,
+      reviewFeedbackAt: status === "changes_requested" ? feedback?.created_at || null : null
+    }
+  }, 200);
 }
 
 async function handleArticleSubmission(path, env, user) {

@@ -161,6 +161,8 @@ const USERS = {
   owner: { id: "nova004-owner", username: "nova_004_owner", token: "nova004-session-owner", role: "admin" },
   member: { id: "nova004-member", username: "nova_004_member", token: "nova004-session-member", role: "member" }
 };
+const EDITORIAL_ITEM_ID = "nova004-editorial-item";
+const EDITORIAL_ARTICLE_ID = "nova004-editorial-article";
 
 function applyMigrations() {
   const result = runWrangler([
@@ -175,12 +177,22 @@ function applyMigrations() {
 
 function seedSyntheticAccounts() {
   const seedPath = join(root, "seed.sql");
-  writeFileSync(seedPath, Object.values(USERS).map(user => `
+  const editorialContent = JSON.stringify(docEnvelope({ type: "paragraph", content: [{ type: "text", text: "Editorial acceptance document" }] }));
+  writeFileSync(seedPath, `${Object.values(USERS).map(user => `
     INSERT OR REPLACE INTO contributors (id, username, password_hash, display_name, role, active)
     VALUES (${sqlString(user.id)}, ${sqlString(user.username)}, 'synthetic-not-a-real-password', ${sqlString(`Synthetic Nova ${user.role}`)}, ${sqlString(user.role)}, 1);
     INSERT OR REPLACE INTO sessions (token, contributor_id, expires_at)
     VALUES (${sqlString(user.token)}, ${sqlString(user.id)}, '2030-01-01T00:00:00.000Z');
-  `).join("\n"), "utf8");
+  `).join("\n")}
+    INSERT OR REPLACE INTO member_entitlements (id, contributor_id, capability, source_type, source_id, state, granted_by, notes)
+    VALUES ('nova004-contributor-entitlement', '${USERS.owner.id}', 'contributor', 'admin_grant', 'nova004-verification', 'active', '${USERS.owner.id}', 'Throwaway browser acceptance capability');
+    INSERT OR REPLACE INTO nova_items (id, owner_id, type, title, status, format_version, content_json, content_bytes, version)
+    VALUES ('${EDITORIAL_ITEM_ID}', '${USERS.owner.id}', 'nova-document', 'Editorial acceptance document', 'active', 1, ${sqlString(editorialContent)}, ${Buffer.byteLength(editorialContent, "utf8")}, 1);
+    INSERT OR REPLACE INTO nova_revisions (id, item_id, owner_id, revision_number, title, format_version, content_json, content_bytes)
+    VALUES ('nova004-editorial-revision', '${EDITORIAL_ITEM_ID}', '${USERS.owner.id}', 1, 'Editorial acceptance document', 1, ${sqlString(editorialContent)}, ${Buffer.byteLength(editorialContent, "utf8")});
+    INSERT OR REPLACE INTO articles (id, destination, href, title, subtitle, article_type, author, body_html, article_html, labels, status, created_by, nova_item_id)
+    VALUES ('${EDITORIAL_ARTICLE_ID}', 'education', '/education/editorial-acceptance', 'Editorial acceptance document', '', 'Research Paper', 'Synthetic Nova Owner', '<p>Editorial acceptance document</p>', '<p>Editorial acceptance document</p>', '', 'draft', '${USERS.owner.id}', '${EDITORIAL_ITEM_ID}');
+  `, "utf8");
   const result = d1(["--file", seedPath, "--yes"]);
   if (result.status !== 0) throw new Error(`synthetic seeding failed: ${(result.stderr || result.stdout || "").trim().slice(0, 2000)}`);
 }
@@ -440,6 +452,34 @@ async function checkFirefox(driver) {
   check("document list surface renders", await exists("[data-testid='document-list-panel']"));
   check("Documents loads as a lazy surface without a blocking error", await exists("[data-testid='document-count']") && !(await exists("[data-testid='surface-error']")));
   await checkNoAppErrors("Firefox shell load reported no uncaught application errors");
+
+  // Linked Education Center article workflow: the standalone Nova surface
+  // must expose contributor-safe actions while keeping the server authoritative.
+  await driver.get(`${base}/nova/#/documents/${EDITORIAL_ITEM_ID}`);
+  await driver.wait(until.elementLocated(By.css("[data-testid='editorial-workflow-panel']")), 20_000, "editorial workflow panel did not load");
+  const initialEditorialStatus = await textOf("[data-testid='editorial-status']");
+  check("linked Nova document shows editorial workflow status", /Not enrolled/i.test(initialEditorialStatus), initialEditorialStatus);
+  check("linked draft exposes Submit for review", await exists("[data-testid='submit-for-review']"));
+  await click("[data-testid='submit-for-review']");
+  await sleep(1200);
+  const afterSubmitStatus = await textOf("[data-testid='editorial-status']");
+  const afterSubmitApi = await js(`return fetch('/api/nova/items/${EDITORIAL_ITEM_ID}/editorial', {credentials:'same-origin', cache:'no-store'}).then(function(r){return r.json();});`);
+  check("Submit for review updates the linked article state", /Submitted/i.test(afterSubmitStatus), JSON.stringify({ afterSubmitStatus, afterSubmitApi }).slice(0, 500));
+  check("submitted document becomes read-only", await exists("[data-testid='readonly-banner']") && (await saveState()) === "readonly");
+  check("submitted document explains the editorial lock", /editorial process|locked/i.test(await textOf("[data-testid='readonly-banner']")));
+  check("submitted document offers withdrawal", await exists("[data-testid='withdraw-submission']"));
+  if (await exists("[data-testid='withdraw-submission']")) {
+    await click("[data-testid='withdraw-submission']");
+    await sleep(1200);
+    const afterWithdrawStatus = await textOf("[data-testid='editorial-status']");
+    const afterWithdrawApi = await js(`return fetch('/api/nova/items/${EDITORIAL_ITEM_ID}/editorial', {credentials:'same-origin', cache:'no-store'}).then(function(r){return r.json();});`);
+    check("Withdraw submission returns the linked article to draft", /Draft/i.test(afterWithdrawStatus), JSON.stringify({ afterWithdrawStatus, afterWithdrawApi }).slice(0, 500));
+    check("withdrawal restores document editing", !(await exists("[data-testid='readonly-banner']")) && (await saveState()) !== "readonly");
+    check("draft exposes Submit for review again", await exists("[data-testid='submit-for-review']"));
+  }
+  await checkNoAppErrors("Firefox editorial workflow interaction reported no uncaught application errors");
+  await driver.get(`${base}/nova/`);
+  await driver.wait(until.elementLocated(By.css("[data-testid='nova-sidebar']")), 20_000, "Nova shell did not reload after editorial workflow check");
 
   // Folders: create, rename, select.
   await click("[data-testid='new-folder']");

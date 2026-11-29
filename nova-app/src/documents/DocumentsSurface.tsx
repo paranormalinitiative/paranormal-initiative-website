@@ -11,6 +11,7 @@ import { Modal } from "../shared-editor/Modal";
 interface Props {
   documentId: string | null;
   onNavigateDocument: (id: string | null) => void;
+  editorialMode?: boolean;
 }
 
 type View = "active" | "archived" | "trash";
@@ -22,7 +23,7 @@ const BLANK_CONTENT = {
   doc: { type: "doc", content: [{ type: "paragraph" }] }
 };
 
-export default function DocumentsSurface({ documentId, onNavigateDocument }: Props) {
+export default function DocumentsSurface({ documentId, onNavigateDocument, editorialMode = true }: Props) {
   const [view, setView] = useState<View>("active");
   const [filter, setFilter] = useState("all");
   const [search, setSearch] = useState("");
@@ -211,6 +212,7 @@ export default function DocumentsSurface({ documentId, onNavigateDocument }: Pro
           <DocumentEditor
             itemId={documentId}
             collections={collections}
+            editorialMode={editorialMode}
             onBack={() => { refresh(); onNavigateDocument(null); }}
             onChanged={refresh}
           />

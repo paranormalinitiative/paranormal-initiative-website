@@ -2,6 +2,7 @@ import type {
   NovaCollection,
   NovaCollectionListResponse,
   NovaContentEnvelope,
+  NovaEditorialStatusResponse,
   NovaItem,
   NovaItemListResponse,
   NovaItemStatus,
@@ -32,7 +33,8 @@ interface ErrorBody {
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const headers = new Headers(init.headers);
   if (init.body !== undefined) headers.set("Content-Type", "application/json");
-  const response = await fetch(`${NOVA_API}${path}`, {
+  const endpoint = path.startsWith("/../") ? `/api${path.slice(3)}` : `${NOVA_API}${path}`;
+  const response = await fetch(endpoint, {
     ...init,
     credentials: "same-origin",
     cache: "no-store",
@@ -89,6 +91,26 @@ export const novaApi = {
 
   getItem(id: string) {
     return request<{ item: NovaItem }>(`/items/${encodeURIComponent(id)}`);
+  },
+
+  getEditorialStatus(id: string) {
+    return request<NovaEditorialStatusResponse>(`/items/${encodeURIComponent(id)}/editorial`);
+  },
+
+  submitArticleForReview(articleId: string) {
+    return request<{ editorialStatus: string; publicationStatus: string }>(`/../articles/${encodeURIComponent(articleId)}/submission`, { method: "POST" });
+  },
+
+  withdrawArticleSubmission(articleId: string) {
+    return request<{ editorialStatus: string; publicationStatus: string }>(`/../articles/${encodeURIComponent(articleId)}/submission/withdraw`, { method: "POST" });
+  },
+
+  resubmitArticle(articleId: string) {
+    return request<{ editorialStatus: string; publicationStatus: string }>(`/../articles/${encodeURIComponent(articleId)}/submission/resubmit`, { method: "POST" });
+  },
+
+  startArticleRevision(articleId: string) {
+    return request<{ editorialStatus: string; publicationStatus: string }>(`/../articles/${encodeURIComponent(articleId)}/revision/start`, { method: "POST" });
   },
 
   createItem(body: { title: string; content: NovaContentEnvelope; collectionId?: string | null; templateKey?: string; sourceKind?: string; sourceRef?: string }) {

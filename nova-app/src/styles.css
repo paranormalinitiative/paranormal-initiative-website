@@ -557,6 +557,29 @@ a { color: var(--nova-mint); }
 .nova-banner-draft { border-color: rgba(224, 176, 98, 0.45); background: rgba(224, 176, 98, 0.08); }
 .nova-banner-readonly { border-color: var(--nova-line); background: #1c2521; }
 
+.nova-editorial-panel {
+  display: grid;
+  gap: 10px;
+  margin: 2px 0 14px;
+  padding: 14px 16px;
+  border: 1px solid rgba(140, 232, 182, 0.28);
+  border-radius: var(--nova-radius);
+  background: linear-gradient(135deg, rgba(31, 50, 40, 0.82), rgba(25, 33, 29, 0.92));
+}
+.nova-editorial-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
+.nova-editorial-heading h2 { margin: 0; font-family: var(--nova-serif); font-size: 19px; color: var(--nova-text); }
+.nova-editorial-status { display: inline-flex; align-items: center; padding: 4px 9px; border: 1px solid var(--nova-line); border-radius: 999px; color: var(--nova-text-secondary); font-size: 10px; letter-spacing: 0.07em; text-transform: uppercase; white-space: nowrap; }
+.nova-editorial-status-submitted, .nova-editorial-status-in_review { color: var(--nova-warn); border-color: rgba(224, 176, 98, 0.45); background: rgba(224, 176, 98, 0.08); }
+.nova-editorial-status-approved { color: var(--nova-mint); border-color: rgba(140, 232, 182, 0.45); background: rgba(140, 232, 182, 0.08); }
+.nova-editorial-status-changes_requested { color: #f3c48b; border-color: rgba(243, 196, 139, 0.55); background: rgba(243, 196, 139, 0.08); }
+.nova-editorial-copy, .nova-editorial-footnote { margin: 0; color: var(--nova-text-secondary); font-size: 12.5px; line-height: 1.55; }
+.nova-editorial-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.nova-editorial-feedback { padding: 9px 11px; border-left: 3px solid var(--nova-warn); background: rgba(224, 176, 98, 0.08); color: var(--nova-text-secondary); font-size: 12.5px; }
+.nova-editorial-feedback strong { color: var(--nova-text); }
+.nova-editorial-feedback p { margin: 4px 0 2px; white-space: pre-wrap; }
+.nova-editorial-feedback time { color: var(--nova-text-muted); font-size: 11px; }
+.nova-editorial-footnote { display: inline-flex; align-items: center; gap: 6px; color: var(--nova-text-muted); }
+
 .nova-meta-row {
   display: flex;
   align-items: center;

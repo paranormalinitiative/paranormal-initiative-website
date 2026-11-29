@@ -95,6 +95,37 @@ export interface NovaCollectionListResponse {
   collections: NovaCollection[];
 }
 
+export interface NovaEditorialWorkflow {
+  locked: boolean;
+  canSubmit: boolean;
+  canWithdraw: boolean;
+  canResubmit: boolean;
+  canStartRevision: boolean;
+  submittedAt: string | null;
+  submittedNovaVersion: number | null;
+  publishedAt: string | null;
+  publishedNovaVersion: number | null;
+  reviewFeedback: string | null;
+  reviewFeedbackAt: string | null;
+}
+
+export interface NovaEditorialStatusResponse {
+  linked: boolean;
+  applicable?: boolean;
+  itemId: string;
+  article?: {
+    articleId: string;
+    title: string;
+    subtitle: string;
+    destination: string;
+    articleType: string;
+    href: string | null;
+    editorialStatus?: string;
+    publicationStatus?: string;
+  };
+  workflow?: NovaEditorialWorkflow;
+}
+
 export interface NovaRevisionListResponse {
   revisions: NovaRevision[];
   retention: number;

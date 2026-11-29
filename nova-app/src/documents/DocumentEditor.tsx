@@ -6,7 +6,7 @@ import { NovaApiError, describeNovaError, novaApi } from "../lib/api";
 import { clearDraft, readDraft, writeDraft, type NovaDraft } from "../lib/draft";
 import { formatShortTimestamp, formatTimestamp, statusLabel } from "../lib/format";
 import { collectionPath } from "../lib/tree";
-import type { NovaCollection, NovaDocumentComment, NovaDocumentEnvelope, NovaDocumentMeta, NovaItem } from "../lib/types";
+import type { NovaCollection, NovaDocumentComment, NovaDocumentEnvelope, NovaDocumentMeta, NovaEditorialStatusResponse, NovaItem } from "../lib/types";
 import { AccessNotice } from "./AccessNotice";
 import { EditorToolbar } from "../shared-editor/EditorToolbar";
 import type { DocumentViewMode } from "../shared-editor/OfficeRibbon";
@@ -18,6 +18,7 @@ import { novaExtensions } from "../shared-editor/editorExtensions";
 import { FindReplacePanel } from "../shared-editor/FindReplacePanel";
 import { DocumentCommentsPanel } from "./DocumentCommentsPanel";
 import { PageSetupPanel } from "./PageSetupPanel";
+import { EditorialWorkflowPanel } from "./EditorialWorkflowPanel";
 
 // Matches the StudioFlow Notes autosave cadence: long enough to avoid writing on
 // every keystroke, short enough that a lost tab costs little work.
@@ -32,6 +33,7 @@ type SaveState =
 interface EditorProps {
   itemId: string;
   collections: NovaCollection[];
+  editorialMode?: boolean;
   onBack: () => void;
   onChanged: () => void;
 }
@@ -39,6 +41,7 @@ interface EditorProps {
 interface WorkspaceProps {
   item: NovaItem;
   collections: NovaCollection[];
+  editorialMode: boolean;
   onBack: () => void;
   onChanged: () => void;
 }
@@ -71,7 +74,7 @@ function conflictPayload(error: unknown): NovaItem | null {
   return payload?.item ?? null;
 }
 
-export function DocumentEditor({ itemId, collections, onBack, onChanged }: EditorProps) {
+export function DocumentEditor({ itemId, collections, editorialMode = true, onBack, onChanged }: EditorProps) {
   const [item, setItem] = useState<NovaItem | null>(null);
   const [loading, setLoading] = useState(true);
   const [failure, setFailure] = useState<{ status: number | null; message: string } | null>(null);
@@ -117,13 +120,14 @@ export function DocumentEditor({ itemId, collections, onBack, onChanged }: Edito
       key={item.id}
       item={item}
       collections={collections}
+      editorialMode={editorialMode}
       onBack={onBack}
       onChanged={onChanged}
     />
   );
 }
 
-function DocumentWorkspace({ item, collections, onBack, onChanged }: WorkspaceProps) {
+function DocumentWorkspace({ item, collections, editorialMode, onBack, onChanged }: WorkspaceProps) {
   const documentContent = item.content as NovaDocumentEnvelope;
   const [serverItem, setServerItem] = useState<NovaItem>(item);
   const [title, setTitle] = useState(item.title);
@@ -142,8 +146,9 @@ function DocumentWorkspace({ item, collections, onBack, onChanged }: WorkspacePr
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deleteConfirm, setDeleteConfirm] = useState("");
   const [dirty, setDirty] = useState(false);
+  const [editorialStatus, setEditorialStatus] = useState<NovaEditorialStatusResponse | null>(null);
 
-  const readOnly = serverItem.status !== "active";
+  const readOnly = serverItem.status !== "active" || editorialStatus?.workflow?.locked === true;
 
   const versionRef = useRef(item.version);
   const savedContentRef = useRef(JSON.stringify(item.content));
@@ -654,13 +659,11 @@ function DocumentWorkspace({ item, collections, onBack, onChanged }: WorkspacePr
         {readOnly ? (
           <div className="nova-banner nova-banner-readonly" role="status" data-testid="readonly-banner">
             <div>
-              <strong>This document is {serverItem.status === "archived" ? "archived" : "in Trash"} and read-only.</strong>
-              <p>Restore it to continue editing. Nothing is lost while it sits here.</p>
+              <strong>{editorialStatus?.workflow?.locked ? "This document is locked for editorial review." : `This document is ${serverItem.status === "archived" ? "archived" : "in Trash"} and read-only.`}</strong>
+              <p>{editorialStatus?.workflow?.locked ? "Editing resumes when the submission is withdrawn or reviewers request changes." : "Restore it to continue editing. Nothing is lost while it sits here."}</p>
             </div>
             <div className="nova-banner-actions">
-              <button type="button" className="nova-button" data-testid="restore-document" disabled={busy} onClick={() => void runAction("restore")}>
-                Restore
-              </button>
+              {serverItem.status !== "active" ? <button type="button" className="nova-button" data-testid="restore-document" disabled={busy} onClick={() => void runAction("restore")}>Restore</button> : null}
             </div>
           </div>
         ) : null}
@@ -711,6 +714,8 @@ function DocumentWorkspace({ item, collections, onBack, onChanged }: WorkspacePr
             </button>
           ) : null}
         </div>
+
+        {editorialMode ? <EditorialWorkflowPanel itemId={item.id} onStateChange={setEditorialStatus} /> : null}
 
         <EditorToolbar
           editor={editor}

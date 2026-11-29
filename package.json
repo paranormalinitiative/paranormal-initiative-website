@@ -125,6 +125,7 @@
     "verify:nova-006-editor-parity": "node scripts/verify/tpi-nova-006-editor-parity.mjs",
     "verify:nova-007-workstation": "node scripts/verify/tpi-nova-007-workstation.mjs",
     "verify:nova-008-studioflow": "node scripts/verify/tpi-nova-008-studioflow-nova-edit.mjs",
+    "verify:nova-009-editorial-workspace": "node scripts/verify/tpi-nova-009-editorial-workspace.mjs",
     "verify:nova-004r6b": "node scripts/verify/tpi-nova-004r6b-workflow.mjs",
     "verify:nova-004r6c": "node scripts/verify/tpi-nova-004r6c-submission.mjs",
     "verify:nova-004r6d": "node scripts/verify/tpi-nova-004r6d-review.mjs",

@@ -97,7 +97,7 @@ export function App() {
       </header>
 
       <Suspense fallback={<div className="nova-booting" role="status">Opening Nova…</div>}>
-        {slidesActive ? <SlidesSurface presentationId={presentationId} onNavigatePresentation={navigatePresentation} /> : <DocumentsSurface documentId={documentId} onNavigateDocument={navigate} />}
+        {slidesActive ? <SlidesSurface presentationId={presentationId} onNavigatePresentation={navigatePresentation} /> : <DocumentsSurface documentId={documentId} onNavigateDocument={navigate} editorialMode={!studioflowMode} />}
       </Suspense>
     </div>
   );

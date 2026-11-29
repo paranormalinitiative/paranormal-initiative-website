@@ -1,0 +1,34 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+
+const root = resolve(import.meta.dirname, "../..");
+const read = file => readFileSync(resolve(root, file), "utf8");
+const surface = read("nova-app/src/documents/EditorialWorkflowPanel.tsx");
+const editor = read("nova-app/src/documents/DocumentEditor.tsx");
+const api = read("nova-app/src/lib/api.ts");
+const types = read("nova-app/src/lib/types.ts");
+const worker = read("functions/api/[[path]].js");
+const styles = read("nova-app/src/styles.css");
+
+const checks = [
+  ["standalone Nova reads linked article workflow status", api.includes("getEditorialStatus") && surface.includes("getEditorialStatus") && worker.includes("handleNovaEditorialStatus")],
+  ["workflow status is contributor-safe and owner-scoped", worker.includes("a.created_by = ?") && worker.includes("reviewFeedback") && !worker.includes("reviewer_id: article")],
+  ["Nova exposes Submit for Review", surface.includes("submit-for-review") && api.includes("submitArticleForReview") && api.includes("/submission")],
+  ["Nova exposes guarded withdrawal", surface.includes("withdraw-submission") && api.includes("withdrawArticleSubmission") && api.includes("submission/withdraw")],
+  ["Nova exposes resubmission after requested changes", surface.includes("resubmit-for-review") && api.includes("resubmitArticle") && api.includes("submission/resubmit")],
+  ["Nova exposes published revision start", surface.includes("start-new-revision") && api.includes("startArticleRevision") && api.includes("revision/start")],
+  ["workflow lock disables the editor", editor.includes("editorialStatus?.workflow?.locked") && editor.includes("setEditorialStatus") && editor.includes("editorialMode")],
+  ["StudioFlow Nova Edit does not receive editorial workflow controls", read("nova-app/src/shell/App.tsx").includes("editorialMode={!studioflowMode}")],
+  ["workflow payload has server-derived action flags", types.includes("NovaEditorialWorkflow") && worker.includes("canSubmit") && worker.includes("canStartRevision")],
+  ["workflow panel has accessible status and feedback surfaces", surface.includes('aria-label="Editorial workflow"') && surface.includes('data-testid="editorial-status"') && surface.includes('data-testid="editorial-feedback"')],
+  ["workflow panel keeps the approved green Nova visual language", styles.includes(".nova-editorial-panel") && styles.includes(".nova-editorial-status-approved")]
+];
+
+let failed = 0;
+for (const [label, pass] of checks) {
+  try { assert.equal(pass, true); console.log(`  ok   ${label}`); }
+  catch { failed += 1; console.log(`  fail ${label}`); }
+}
+console.log(`TPI-NOVA-009 editorial workspace verifier: ${checks.length - failed} passed, ${failed} failed`);
+if (failed) process.exitCode = 1;
