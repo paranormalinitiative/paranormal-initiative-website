@@ -1,5 +1,25 @@
 # TPI Current Development Status
 
+## 2026-11-29 — Durability priorities implemented and browser-audited
+
+Status: **IMPLEMENTED LOCALLY — 1,340/1,340 site-wide checks; guarded release pending.**
+
+The release workflow now verifies the live production migration ledger without
+applying SQL, protects StudioFlow/Nova build boundaries with source and byte
+integrity gates, runs complete authenticated Administration Center Firefox
+acceptance, and runs the site-wide responsive plus six-theme visual audits.
+Groups remain owner-only and isolated from StudioFlow, Nova, and member
+capabilities. Creator Incentive eligibility and participation remain available,
+but payouts are explicitly disabled until the owner approves financial policy.
+
+Local results: Administration Center 32/32, site-wide route/layout audit
+1,340/1,340, six-theme visual family 204/204, build isolation 7/7, Groups
+policy 7/7, and Creator Incentive policy 5/5. No production data, D1 rows,
+R2 objects, Studios, recordings, permissions, Groups, or Nova documents were
+changed by this implementation. See
+[Durability priorities implementation](300-COMPLETED-WORK/2026-11-29-DURABILITY-PRIORITIES-IMPLEMENTATION.md)
+and [Site-wide visual and responsive audit](200-AUDITS/2026-11-29-SITE-WIDE-VISUAL-RESPONSIVE-AUDIT.md).
+
 ## 2026-11-29 — Production D1 ledger and Administration Center audit complete
 
 Status: **COMPLETED — LEDGER RECONCILED; ADMINISTRATION CENTER SITE-WIDE AUDIT PASSED.**

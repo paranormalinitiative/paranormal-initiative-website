@@ -15,6 +15,8 @@ const qaRunner = read("scripts/qa/run-qa.mjs");
 const firefoxAcceptance = read("scripts/verify/tpi-studioflow-firefox-acceptance.mjs");
 const isolatedWorker = read("scripts/e2e/isolated-worker.mjs");
 const isolatedApiE2E = read("scripts/e2e/api-e2e.sh");
+const ledgerReconciliation = read("scripts/qa/tpi-ops-021-d1-ledger-reconciliation.mjs");
+const adminFirefox = read("scripts/e2e/tpi-admin-center-firefox.mjs");
 
 const checks = [];
 function check(name, assertion) {
@@ -174,6 +176,27 @@ check("isolated E2E applies migrations through one ordered disposable D1 operati
   assert.match(isolatedWorker, /migrations_dir =/);
   assert.match(isolatedApiE2E, /d1 migrations apply TPI_DB/);
   assert.doesNotMatch(isolatedApiE2E, /migration_passed=/);
+});
+check("full certification verifies the production D1 migration ledger without applying SQL", () => {
+  assert.match(ledgerReconciliation, /--verify-reconciled/);
+  assert.match(ledgerReconciliation, /if \(verifyReconciled\)/);
+  assert.doesNotMatch(ledgerReconciliation, /migrations apply/);
+  assert.match(release, /Production D1 migration ledger consistency \(live, read-only\)/);
+  assert.match(packageSource, /verify:production-d1-ledger/);
+});
+check("complete Administration Center acceptance uses an isolated Firefox surface sweep", () => {
+  assert.match(release, /Administration Center Firefox complete surface acceptance/);
+  assert.match(adminFirefox, /firefox/);
+  assert.match(adminFirefox, /Administration navigation/);
+  assert.match(adminFirefox, /horizontal overflow/);
+  assert.match(adminFirefox, /credentialsPrinted: false/);
+});
+check("full certification runs the site-wide responsive audit", () => {
+  assert.match(release, /Site-wide responsive and layout audit/);
+  assert.match(release, /tpi-site-wide-visual-audit\.mjs/);
+  assert.match(packageSource, /verify:site-wide-visual-audit/);
+  assert.match(release, /Six-theme visual family acceptance/);
+  assert.match(packageSource, /verify:visual-family/);
 });
 // TPI-OPS-005: certification reuse must never replace a safety property. These
 // assertions fail if the fast path ever stops verifying the exact certified

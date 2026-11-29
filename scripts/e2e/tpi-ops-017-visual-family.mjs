@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 const repo=resolve(dirname(fileURLToPath(import.meta.url)),'../..');
 const require=createRequire(resolve(repo,'package.json'));
 const {firefox}=require('playwright');
-const base='http://127.0.0.1:8787';
+const base=(process.env.TPI_VISUAL_FAMILY_BASE_URL || 'http://127.0.0.1:8787').replace(/\/$/,'');
 const credentialPath=resolve(repo,'.local-dev/local-auth-credentials.json');
 if((fs.statSync(credentialPath).mode&0o777)!==0o600)throw new Error('Synthetic audit credentials must have mode 0600.');
 const creds=JSON.parse(fs.readFileSync(credentialPath,'utf8')).accounts;

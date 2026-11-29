@@ -269,6 +269,30 @@ verification-only release leaves them frozen. A full risk tier may still be
 selected for release tooling, but risk classification no longer means that
 StudioFlow or Nova is rebuilt automatically.
 
+### Durable schema and application boundaries
+
+The production migration ledger is a release invariant. Full-platform
+certification runs the read-only check below and refuses to certify when the
+repository migration names and production `d1_migrations` disagree:
+
+```sh
+npm run verify:production-d1-ledger
+```
+
+This check never applies SQL. A new schema change must be reviewed as an
+explicit migration operation with a protected pre-change export, applied with
+the maintained Wrangler migration command, and then re-certified. Do not
+repair the ledger by hand or execute migration SQL through an unrelated API
+request.
+
+Website-only releases keep StudioFlow, Nova Editorial Workspace, and the
+Administration Center application bytes under the maintenance lock. The
+candidate hash guard still runs for every release; a protected application
+byte change is allowed only when the corresponding application source is part
+of the same reviewed change. The complete authenticated Administration Center
+Firefox surface sweep and the site-wide responsive audit run in full-platform
+certification.
+
 Open local development in Firefox Developer Edition and verify the actual
 workflow. Do not use or modify Crossroads for destructive testing.
 

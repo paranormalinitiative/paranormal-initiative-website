@@ -15,6 +15,8 @@ import { hashPassword, hashRateLimitKey, isLegacyPasswordHash, verifyPassword } 
 import { normalizeCommunityText } from "../../lib/community-text.js";
 import {
   CAPABILITY,
+  CREATOR_INCENTIVE_POLICY_STATUS,
+  CREATOR_INCENTIVE_PAYOUTS_ENABLED,
   MEMBERSHIP_CLASSES,
   describeCapabilities,
   incentiveEligibility,
@@ -2479,7 +2481,8 @@ async function handleAdminFoundingMemberships(request, env) {
       transitions: "additional memberships accumulate; historical issuance is never erased",
     },
     creatorIncentive: {
-      policyStatus: "UNRESOLVED — OWNER DECISION REQUIRED",
+      policyStatus: CREATOR_INCENTIVE_POLICY_STATUS,
+      payoutsEnabled: CREATOR_INCENTIVE_PAYOUTS_ENABLED,
       note: "Eligibility follows the Creator capability. Amounts, thresholds, percentages, schedules and payouts are not defined by any authoritative directive and are not implemented here.",
       participation: await listIncentiveParticipation(env, 200),
     },
@@ -2667,7 +2670,8 @@ async function handleAdminCreatorIncentive(request, env) {
   const accounts = await listCreatorCapableAccounts(env);
   return json({
     program: "Creator Incentive",
-    policyStatus: "UNRESOLVED — OWNER DECISION REQUIRED",
+    policyStatus: CREATOR_INCENTIVE_POLICY_STATUS,
+    payoutsEnabled: CREATOR_INCENTIVE_PAYOUTS_ENABLED,
     policyNote: "No authoritative directive defines incentive amounts, payout values, qualification thresholds, point systems, revenue percentages, reward schedules, approval requirements, payout frequency, creator eligibility earnings rules, or accounting rules. Only eligibility and participation tracking are implemented.",
     eligibilityBasis: "creator capability (Founding Creator, Founding All-Access, or a legitimate independent creator source)",
     accounts,

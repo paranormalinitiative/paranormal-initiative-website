@@ -14,6 +14,7 @@ const backupPath = resolve(
     ".local-dev/production-backups/tpi-contributor-portal-before-ledger-reconciliation-2026-11-29.sql",
 );
 const apply = process.argv.includes("--apply");
+const verifyReconciled = process.argv.includes("--verify-reconciled");
 const migrationDirectory = resolve(repoRoot, "migrations");
 
 function fail(message) {
@@ -103,7 +104,7 @@ try {
   const missing = reconcile(expectedNames, currentRows);
   const report = {
     suite: "TPI-OPS-021-D1-LEDGER-RECONCILIATION",
-    mode: apply ? "apply" : "dry-run",
+    mode: apply ? "apply" : verifyReconciled ? "verify-reconciled" : "dry-run",
     database,
     repositoryMigrationCount: expectedNames.length,
     recordedBefore: currentRows.length,
@@ -112,6 +113,12 @@ try {
     backup: null,
     writes: 0,
   };
+
+  if (verifyReconciled) {
+    if (missing.length) fail(`Production migration ledger is missing ${missing.length} repository migration name(s): ${missing.join(", ")}`);
+    console.log(JSON.stringify({ ...report, status: "RECONCILED", verified: true }, null, 2));
+    process.exit(0);
+  }
 
   if (!apply) {
     console.log(JSON.stringify({ ...report, status: "DRY_RUN_READY", next: "Set TPI_PRODUCTION_LEDGER_RECONCILE=approved and pass --apply after reviewing this report." }, null, 2));

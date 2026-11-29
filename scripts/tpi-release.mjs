@@ -22,9 +22,10 @@
 // configuration, the manifest digest and every deployable file hash. Anything
 // that cannot be re-proven refuses and requires `npm run release:certify`.
 //
-// Deployment requires TPI_PRODUCTION_DEPLOY=approved. No migration command is
-// present in this workflow and the disposable E2E service cannot use port 8787
-// or .local-dev/state.
+// Deployment requires TPI_PRODUCTION_DEPLOY=approved. This workflow never
+// applies schema SQL. Full certification performs a read-only production ledger
+// check, while schema changes remain an explicit, separately reviewed operation.
+// The disposable E2E service cannot use port 8787 or .local-dev/state.
 
 import { createHash } from "node:crypto";
 import { execFileSync, spawnSync } from "node:child_process";
@@ -358,6 +359,9 @@ async function preflight() {
   run("Refresh running local Worker assets", process.execPath, ["scripts/local-dev.mjs", "refresh"], { timing: { bucket: "staging" } });
   if (impact.profile === "full" || impact.profile === "studioflow") await verifyAuthLifecycle(impact);
   if (impact.profile === "full") {
+    run("Production D1 migration ledger consistency (live, read-only)", process.execPath, ["scripts/qa/tpi-ops-021-d1-ledger-reconciliation.mjs", "--verify-reconciled"], {
+      timing: { bucket: "cloudflare" },
+    });
     // TPI-ARCH-002 Phase 0/1: executable authorization, Groups, route, and
     // semantic-theme inventories. These are source/fixture-only gates; they
     // do not contact production, mutate D1/R2, or change application runtime.
@@ -368,6 +372,13 @@ async function preflight() {
     run("Nova second entry-point boundary", process.execPath, ["scripts/verify/tpi-arch-001-nova-entry-boundary.mjs"], { timing: { bucket: "certification" } });
     run("StudioFlow and Nova media authorization", process.execPath, ["scripts/verify/tpi-arch-001-media-authorization.mjs"], { timing: { bucket: "certification" } });
     run("Durable StudioFlow and Nova application boundaries", process.execPath, ["scripts/verify/tpi-arch-002-application-boundaries.mjs"], { timing: { bucket: "certification" } });
+    run("Protected application build isolation", process.execPath, ["scripts/verify/tpi-arch-003-build-isolation.mjs"], { timing: { bucket: "certification" } });
+    run("Groups owner-only policy boundary", process.execPath, ["scripts/verify/tpi-groups-owner-only-policy.mjs"], { timing: { bucket: "certification" } });
+    run("Creator Incentive financial policy fail-closed boundary", process.execPath, ["scripts/verify/tpi-creator-incentive-policy-boundary.mjs"], { timing: { bucket: "certification" } });
+    run("Administration Center Firefox complete surface acceptance", process.execPath, ["scripts/e2e/tpi-admin-center-firefox.mjs"], {
+      env: { TPI_ADMIN_FIREFOX_BASE_URL: "http://127.0.0.1:8787", TPI_ADMIN_FIREFOX_REQUIRE_EXECUTION: "1" },
+      timing: { bucket: "certification", browser: true },
+    });
     run("Legacy Admin session and staff-role regression", process.execPath, ["scripts/verify/tpi-staff-roles.mjs"], { timing: { bucket: "certification" } });
     run("Password hash compatibility and upgrade regression", process.execPath, ["scripts/verify/tpi-password-hash.mjs"], { timing: { bucket: "certification" } });
     run("Password recovery API regression", process.execPath, ["scripts/verify/tpi-password-recovery.mjs"], { timing: { bucket: "certification" } });
@@ -405,6 +416,10 @@ async function preflight() {
     await runLocalAuthCheck("Administration Center authentication smoke");
     run("Administration Center source and route contract", process.execPath, ["scripts/qa/tpi-admin-006-preview.mjs"], {
       timing: { bucket: "certification" },
+    });
+    run("Administration Center Firefox complete surface acceptance", process.execPath, ["scripts/e2e/tpi-admin-center-firefox.mjs"], {
+      env: { TPI_ADMIN_FIREFOX_BASE_URL: "http://127.0.0.1:8787", TPI_ADMIN_FIREFOX_REQUIRE_EXECUTION: "1" },
+      timing: { bucket: "certification", browser: true },
     });
     run("Administration Center local browser acceptance", process.execPath, ["scripts/e2e/tpi-ops-015-local-browser.mjs"], {
       env: { TPI_OPS015_BASE_URL: "http://127.0.0.1:8787", TPI_OPS015_REQUIRE_EXECUTION: "1" },
@@ -461,6 +476,19 @@ async function preflight() {
       run("Targeted Help Center separation regression", "npm", ["run", "verify:help-center-separation"], { timing: { bucket: "certification" } });
     }
   }
+  // Site-wide visual protection is shared by every release profile. Route
+  // access is already impact-aware, but shared CSS/theme/HTML changes can
+  // affect a different page family than the changed file suggests.
+  if (impact.profile !== "full") {
+    run("Site-wide responsive and layout audit", process.execPath, ["scripts/e2e/tpi-site-wide-visual-audit.mjs"], {
+      env: { TPI_SITE_AUDIT_BASE_URL: "http://127.0.0.1:8787" },
+      timing: { bucket: "certification", browser: true },
+    });
+  }
+  run("Six-theme visual family acceptance", process.execPath, ["scripts/e2e/tpi-ops-017-visual-family.mjs"], {
+    env: { TPI_VISUAL_FAMILY_BASE_URL: "http://127.0.0.1:8787" },
+    timing: { bucket: "certification", browser: true },
+  });
   if (protectedApplicationVerificationRequired(impact.changedFiles)) {
     run("Firefox Developer Edition release acceptance", process.execPath, ["scripts/verify/tpi-studioflow-firefox-acceptance.mjs"], {
       env: { TPI_FIREFOX_ACCOUNT: "test_admin", TPI_FIREFOX_BASE_URL: "http://127.0.0.1:8787" },
