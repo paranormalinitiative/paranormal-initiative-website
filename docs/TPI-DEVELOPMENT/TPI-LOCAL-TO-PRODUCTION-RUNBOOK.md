@@ -66,21 +66,28 @@ finish with `READY`. `release:production` must finish with
 
 ## Latest verified release record
 
-The latest successful application deployment used website source commit
-`7d8e2abf3cd7694a94d8ba5d4e0088fdb75c6b66` and authoritative StudioFlow
+The latest successful application-service deployment used website source commit
+`96e30847479198b86ee9d4151d2e03c2d48ff09a` and authoritative StudioFlow
 source commit `2d48f07c64723031a056eea37ed6d611a957d076`. Release
-`rel-7d8e2abf3cd7-054c68ae233a` deployed Worker version
-`04f201cd-855f-46a2-b4ca-a82611d2c9c7` on 2026-11-29. The immediate rollback
-reference is `9586294b-d626-44e4-b6b8-1129a4b8494c`. The detailed record is
-`100-DIRECTIVES/TPI-ARCH-010-STRICT-RECOVERY-SNAPSHOT-AUTHORIZATION.md`.
+`rel-96e308474791-60bb7a8c9a00` deployed the independent application packages
+and website front door on 2026-11-29. The detailed record is
+`300-COMPLETED-WORK/2026-11-29-APPLICATION-SERVICE-SEPARATION-RELEASE.md`.
 
-That Tier-1 shared-API release passed 30 certified preflight gates, including
-the complete protected-application, StudioFlow, Notes, mobile, Cloudflare,
-rollback, and guarded Wrangler checks. Production then passed anonymous smoke
-10/10 and isolated Firefox Developer Edition acceptance 65/65; the new Worker
-was confirmed at 100% traffic. It made no production schema migration, R2
-deletion, Crossroads mutation, or owner-browser storage change. Every future
-release must execute the commands above again.
+Live versions are: `tpi-studioflow`
+`b82eaccc-5bdd-4c60-bf63-3682bb255a05`, `tpi-nova`
+`5cb81ae9-6c67-4d6c-b5c7-c3ba3166b38d`, and website Worker
+`e8c839ec-89a1-4fdb-82dd-00257a148482`. Rollback targets are StudioFlow
+`4f93b561-ea39-4f24-a95c-3eabbf80994c`, Nova
+`43010245-dafb-4177-a1f3-214249ef888a`, and website
+`7e4c5e05-196c-48d7-8b3f-288c9db009a1`.
+
+That Tier-1 full-platform release passed 60 certified preflight gates,
+including the complete protected-application, StudioFlow, Nova, permissions,
+package-boundary, rollback, and guarded Wrangler checks. Production then passed
+anonymous smoke 10/10 and isolated Firefox Developer Edition acceptance 65/65;
+the new website Worker was confirmed at 100% traffic. It made no production
+schema migration, R2 deletion, Crossroads mutation, or owner-browser storage
+change. Every future release must execute the commands above again.
 
 The production command opens a new isolated Firefox Developer Edition profile
 and authenticates with the dedicated synthetic `qa-studioflow-*` member account
@@ -589,18 +596,21 @@ acceptance continues to use port 8787.
 
 The certified candidate includes the website package plus the independently
 hashed `application-services/studioflow` and `application-services/nova`
-packages. `release:production` deploys the two application Workers first, then
-the website Worker, using the same certified source commit and the same D1/R2
-bindings. No migration or data copy is part of this process.
+packages. The website package excludes the StudioFlow and Nova application
+directories, entry files, and service Worker files. `release:production`
+deploys the two application Workers first, then the website Worker, using the
+same certified source commit and the same D1/R2/session contract. No migration
+or data copy is part of this process.
 
-The first live cutover is recorded in
+The complete live split is recorded in
 `300-COMPLETED-WORK/2026-11-29-APPLICATION-SERVICE-SEPARATION-RELEASE.md`.
 It deployed `tpi-studioflow` version
-`4f93b561-ea39-4f24-a95c-3eabbf80994c`, `tpi-nova` version
-`43010245-dafb-4177-a1f3-214249ef888a`, and the website Worker version
-`7e4c5e05-196c-48d7-8b3f-288c9db009a1`. The production bindings are declared
+`b82eaccc-5bdd-4c60-bf63-3682bb255a05`, `tpi-nova` version
+`5cb81ae9-6c67-4d6c-b5c7-c3ba3166b38d`, and the website Worker version
+`e8c839ec-89a1-4fdb-82dd-00257a148482`. The production bindings are declared
 only in `wrangler.toml`; the official local and development configurations
-remain single-Worker and continue to use port 8787.
+remain single-Worker and continue to use port 8787. A missing required binding
+fails closed with a no-store `503` rather than serving a partial application.
 
 For application changes, run the full preflight. Do not deploy a service with a
 direct Wrangler command. If application deployment or live acceptance fails,

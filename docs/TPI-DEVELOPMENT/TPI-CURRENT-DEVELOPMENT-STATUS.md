@@ -1,6 +1,6 @@
 # TPI Current Development Status
 
-## 2026-11-29 — Application service separation deployed and audited
+## 2026-11-29 — Production application packages fully separated and audited
 
 Status: **DEPLOYED AND LIVE VERIFIED.**
 
@@ -9,9 +9,11 @@ StudioFlow, and Nova; independent `tpi-studioflow` and `tpi-nova` Worker
 entrypoints; production service bindings; a versioned server-derived
 `/api/authz/context` contract; application-only staging packages; and a release
 order that certifies and deploys the application Workers before the website
-front door. The official local StudioFlow runtime remains `127.0.0.1:8787`.
+front door. The production website package excludes StudioFlow and Nova
+application files. The official local StudioFlow runtime remains
+`127.0.0.1:8787`.
 
-The first cutover deliberately keeps the current D1 database, R2 bucket,
+The cutover deliberately keeps the current D1 database, R2 bucket,
 session cookie, Studio ownership, recordings, Groups, permissions, and Nova
 documents unchanged. Groups remains owner-only, and no membership or permission
 mutation is part of this work. StudioFlow and Nova theme adapters are
@@ -21,19 +23,24 @@ The implementation and future-agent map are documented in [Application Service
 Separation](100-DIRECTIVES/TPI-ARCH-006-APPLICATION-SERVICE-SEPARATION.md) and
 the [Application Service Separation Release](300-COMPLETED-WORK/2026-11-29-APPLICATION-SERVICE-SEPARATION-RELEASE.md).
 
-Release `rel-729761e220cf-ebb86048962e` passed 59 certification gates. The
+Release `rel-96e308474791-60bb7a8c9a00` passed 60 certification gates. The
 StudioFlow Worker `tpi-studioflow` is version
-`4f93b561-ea39-4f24-a95c-3eabbf80994c`; the Nova Worker `tpi-nova` is version
-`43010245-dafb-4177-a1f3-214249ef888a`; and the website/member/Groups Worker is
-version `7e4c5e05-196c-48d7-8b3f-288c9db009a1` at 100% traffic. Live anonymous
+`b82eaccc-5bdd-4c60-bf63-3682bb255a05`; the Nova Worker `tpi-nova` is version
+`5cb81ae9-6c67-4d6c-b5c7-c3ba3166b38d`; and the website/member/Groups Worker is
+version `e8c839ec-89a1-4fdb-82dd-00257a148482` at 100% traffic. Live anonymous
 smoke passed 10/10 and isolated production Firefox acceptance passed 65/65.
-The main Worker rollback target is
-`02c7bc27-d244-42c1-8583-e4ae694a5e33`.
+Rollback targets are StudioFlow
+`4f93b561-ea39-4f24-a95c-3eabbf80994c`, Nova
+`43010245-dafb-4177-a1f3-214249ef888a`, and website
+`7e4c5e05-196c-48d7-8b3f-288c9db009a1`.
 
-The release retained protected application bytes as an immutable fallback in
-the website candidate so the official local 127.0.0.1:8787 runtime and
-front-door rollback remain safe. Removing that fallback is a future separately
-certified phase, not an automatic cleanup.
+The release uses a fail-closed `503` when a required production application
+service is missing. Local and development configurations remain integrated so
+owner acceptance still uses the complete application at port 8787.
+
+Creator Incentive financial policy is **ON HOLD**. Payouts remain disabled;
+qualification, amounts, percentages, schedules, approvals, accounting, and
+payout method will not be implemented until the owner approves that policy.
 
 ## 2026-11-29 — Published article library button placement corrected site-wide
 

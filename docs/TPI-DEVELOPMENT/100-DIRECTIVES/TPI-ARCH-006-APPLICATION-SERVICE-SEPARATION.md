@@ -6,9 +6,10 @@ Status: **deployed and live verified** on `codex/tpi-development`.
 
 The Paranormal Initiative now has explicit application boundaries for the public
 website, member/Groups platform, StudioFlow, and Nova. The public host paths
-remain unchanged. The first separation keeps the existing D1 database, R2
-bucket, session cookie, and object keys so current members, permissions,
-Studios, recordings, Groups, and Nova documents do not require a data move.
+remain unchanged. Production deploys the website, StudioFlow, and Nova as
+separate Worker packages while keeping the existing D1 database, R2 bucket,
+session cookie, and object keys. Current members, permissions, Studios,
+recordings, Groups, and Nova documents therefore require no data move.
 
 ## Ownership map
 
@@ -39,21 +40,23 @@ The certified release candidate contains three independently hashed packages:
 - `application-services/studioflow` with `worker-studioflow.js` and StudioFlow assets;
 - `application-services/nova` with `worker-nova.js`, Nova assets, and the editorial entry files.
 
-The first production cutover completed on 2026-11-29. The exact deployment
-record is [Application Service Separation Release](../300-COMPLETED-WORK/2026-11-29-APPLICATION-SERVICE-SEPARATION-RELEASE.md).
+The complete production package split completed on 2026-11-29. The exact
+deployment record is [Application Service Separation Release](../300-COMPLETED-WORK/2026-11-29-APPLICATION-SERVICE-SEPARATION-RELEASE.md).
 
 Production deployment order is:
 
 1. certify the complete candidate and all boundary/permission gates;
 2. deploy `tpi-studioflow` and `tpi-nova` from the certified application packages;
-3. deploy `theparanormalinitiative` from the same certified candidate;
+3. deploy `theparanormalinitiative` from the website package, which excludes
+   StudioFlow and Nova application assets;
 4. run anonymous smoke, permission checks, and isolated Firefox acceptance;
-5. record each Worker version and rollback target.
+5. record each Worker version and rollback target in the release record.
 
-If the website front door fails after the service deployment, the website Worker
-is rolled back first. The application Workers remain on the certified bytes and
-are not data migrations; a later service rollback uses the recorded service
-deployment package. No schema SQL is part of this separation.
+If live acceptance fails, the release runner rolls back the website front door
+and then the application Workers from the recorded deployment versions. The
+three packages are versioned independently, but the release is treated as one
+coordinated production unit. No schema SQL or data copy is part of this
+separation.
 
 ## Authorization contract
 
@@ -117,10 +120,15 @@ The release candidate is immutable. Do not rebuild an application after
 certification, change a service binding by hand, apply schema SQL inside the
 release, or use a browser profile containing owner data for automated testing.
 
-During this first cutover the website candidate retains the protected
-application bytes as an immutable local/deployment fallback while production
-requests use the service bindings. This preserves the official single-Worker
-port-8787 development environment and gives rollback a known-good front-door
-fallback. Removing those duplicate fallback bytes is a later, separately
-certified phase and must not be attempted by simply deleting directories from
-the website candidate.
+Production website candidates exclude `studio/`, `nova/`,
+`content-editor-nova/`, the Paper Editor entry files, and the application
+Worker entry files. If a required production service binding is absent, the
+website front door returns a no-store `503` rather than serving a mixed or
+partial application. Local and development configurations intentionally omit
+the bindings and continue serving the complete integrated application through
+the official single Worker on port 8787.
+
+The Administration Center remains part of the website/member package. Groups
+remains owner-only and does not grant StudioFlow or Nova access. Creator
+Incentive financial behavior remains disabled and fail-closed until its policy
+is approved; eligibility foundations are not a payout policy.

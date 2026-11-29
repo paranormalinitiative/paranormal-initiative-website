@@ -2,25 +2,28 @@
 
 Status: **DEPLOYED AND LIVE VERIFIED.**
 
-This release established the first production application-service boundary for
-The Paranormal Initiative. Website/member/Groups remains the host front door;
-StudioFlow and Nova now have independent Worker entrypoints and production
-service bindings. The deployment preserved the existing session cookie, D1
-database, R2 bucket, Studio ownership, recordings, Groups, member permissions,
-and Nova documents. No migration or production data repair was part of the
-cutover.
+This release completed the production application-package split for The
+Paranormal Initiative. Website/member/Groups remains the host front door;
+StudioFlow and Nova run as independent Workers with separate staged packages
+and production service bindings. The website package no longer carries the
+StudioFlow or Nova application files. The deployment preserved the existing
+session cookie, D1 database, R2 bucket, Studio ownership, recordings, Groups,
+member permissions, and Nova documents. No migration or production data repair
+was part of the cutover.
 
 ## Exact release identities
 
 | Component | Worker | Deployed version | Source/release identity |
 | --- | --- | --- | --- |
-| StudioFlow | `tpi-studioflow` | `4f93b561-ea39-4f24-a95c-3eabbf80994c` | StudioFlow source `2d48f07c64723031a056eea37ed6d611a957d076` |
-| Nova | `tpi-nova` | `43010245-dafb-4177-a1f3-214249ef888a` | Website source `729761e220cfbdf99dc0e033b9bcb63b4d537215` |
-| Website/member/Groups front door | `theparanormalinitiative` | `7e4c5e05-196c-48d7-8b3f-288c9db009a1` | Release `rel-729761e220cf-ebb86048962e`, source `729761e220cfbdf99dc0e033b9bcb63b4d537215` |
+| StudioFlow | `tpi-studioflow` | `b82eaccc-5bdd-4c60-bf63-3682bb255a05` | StudioFlow source `2d48f07c64723031a056eea37ed6d611a957d076` |
+| Nova | `tpi-nova` | `5cb81ae9-6c67-4d6c-b5c7-c3ba3166b38d` | Website source `96e30847479198b86ee9d4151d2e03c2d48ff09a` |
+| Website/member/Groups front door | `theparanormalinitiative` | `e8c839ec-89a1-4fdb-82dd-00257a148482` | Release `rel-96e308474791-60bb7a8c9a00`, source `96e30847479198b86ee9d4151d2e03c2d48ff09a` |
 
-Certification digest: `dcedb985ea670e11019179e4e7bdd2256e75ec5bdbd32d42e53f2b77af43f7b1`.
+Certification digest: `b6de17f18324b2710d2818278d8e753facdae267b1f9e8e81a6870c92fab6ba1`.
 
-Main Worker rollback target: `02c7bc27-d244-42c1-8583-e4ae694a5e33`.
+Main Worker rollback target: `7e4c5e05-196c-48d7-8b3f-288c9db009a1`.
+StudioFlow rollback target: `4f93b561-ea39-4f24-a95c-3eabbf80994c`.
+Nova rollback target: `43010245-dafb-4177-a1f3-214249ef888a`.
 
 ## What is now separated
 
@@ -29,8 +32,12 @@ Main Worker rollback target: `02c7bc27-d244-42c1-8583-e4ae694a5e33`.
   Notes, and room relay paths.
 - `worker-nova.js` owns `/nova/`, `/content-editor-nova/`, Paper Editor, and
   editorial/article APIs.
-- Production `wrangler.toml` delegates only when the explicit
-  `STUDIOFLOW_SERVICE` or `NOVA_SERVICE` binding exists.
+- Production `wrangler.toml` requires the explicit `STUDIOFLOW_SERVICE` and
+  `NOVA_SERVICE` bindings; the front door fails closed with `503` if either is
+  missing.
+- The production website candidate excludes the StudioFlow and Nova entry
+  documents, assets, and service Worker files. Local and development packages
+  remain integrated for the official port-8787 workflow.
 - The service Workers use the existing D1/R2/session contract; no data move was
   performed.
 - `/api/authz/context` is a versioned, server-derived, private/no-store
@@ -60,7 +67,7 @@ separation release.
 
 ## Verification evidence
 
-The guarded full preflight certified the exact candidate with 59 passing gates,
+The guarded full preflight certified the exact candidate with 60 passing gates,
 including:
 
 - permission matrix, Groups isolation, route inventory, theme invariants,
@@ -106,11 +113,19 @@ Live production verification then passed:
    ```
 
 6. Production deployment order is StudioFlow service, Nova service, then the
-   website front door, followed by anonymous smoke and isolated Firefox.
-7. Record the three Worker versions and the main rollback target in a new
+   website front door, followed by anonymous smoke and isolated Firefox. A
+   live failure rolls back the website and both services as one release.
+7. Record the three Worker versions and all rollback targets in a new
    completion record and update `TPI-CURRENT-DEVELOPMENT-STATUS.md`.
 
-The website candidate currently retains protected application bytes as an
-immutable fallback for local development and front-door rollback. A future
-removal of those duplicate bytes requires its own certification, explicit
-rollback design, and live verification; it is not a routine cleanup.
+The website candidate does not contain duplicate StudioFlow or Nova application
+bytes. The local integrated runtime is supplied by the local configuration and
+the complete repository checkout; production service packages are staged and
+deployed independently. This is now the maintained separation model.
+
+## Owner-controlled policy state
+
+Creator Incentive financial policy is **ON HOLD**. No payout amount,
+percentage, schedule, approval rule, accounting behavior, or payout method is
+implemented or exposed. Existing eligibility and capability foundations remain
+available, while payouts remain disabled until the owner approves the policy.
