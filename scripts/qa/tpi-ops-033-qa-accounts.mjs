@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// TPI-OPS-033: synthetic StudioFlow QA accounts.
+// TPI-OPS-033: synthetic StudioFlow/Nova QA accounts.
 // Independent of Founding 50: no membership, allocation or Founding 50 gate is
 // read or written. Disabled unless TPI_QA_PROVISIONING=approved is set by the
 // owner. Only accounts whose username starts with QA_PREFIX can be touched.
@@ -47,8 +47,14 @@ WHERE ${guard} IS NOT NULL
   AND NOT EXISTS (SELECT 1 FROM member_entitlements WHERE contributor_id = ${guard} AND capability = '${NOVA_CAPABILITY}' AND source_type = 'admin_grant' AND state = 'active');
 UPDATE member_entitlements SET state = 'active', revoked_at = NULL, notes = 'Synthetic Nova host acceptance capability'
 WHERE contributor_id = ${guard} AND capability = '${NOVA_CAPABILITY}' AND source_type = 'admin_grant';
+INSERT INTO creator_studio_entitlements (id, contributor_id, source_membership_id, entitlement_code, entitlement_state, granted_by)
+SELECT ${sqlString(id + "-creator")}, ${guard}, NULL, '${ENTITLEMENT}', 'active', NULL
+WHERE ${guard} IS NOT NULL
+  AND NOT EXISTS (SELECT 1 FROM creator_studio_entitlements WHERE contributor_id = ${guard} AND source_membership_id IS NULL);
+UPDATE creator_studio_entitlements SET entitlement_state = 'active', revoked_at = NULL, updated_at = CURRENT_TIMESTAMP
+WHERE contributor_id = ${guard} AND source_membership_id IS NULL;
 INSERT INTO admin_audit_logs (id, actor_id, actor_username, actor_role, action, target_type, target_id, metadata_json)
-VALUES (${sqlString(id + "-audit")}, NULL, 'owner-cli', 'owner', 'qa_account.granted', 'qa_account', ${u}, '{"capability":"contributor"}');`;
+VALUES (${sqlString(id + "-audit")}, NULL, 'owner-cli', 'owner', 'qa_account.granted', 'qa_account', ${u}, '{"capabilities":["contributor","creator_studio"]}');`;
     }
     return `INSERT INTO creator_studio_entitlements (id, contributor_id, source_membership_id, entitlement_code, entitlement_state, granted_by)
 SELECT ${sqlString(id)}, ${guard}, NULL, '${ENTITLEMENT}', 'active', NULL
@@ -63,6 +69,8 @@ VALUES (${sqlString(id + "-audit")}, NULL, 'owner-cli', 'owner', 'qa_account.gra
     const revoke = novaQa
       ? `UPDATE member_entitlements SET state = 'revoked', revoked_at = CURRENT_TIMESTAMP, notes = 'Synthetic Nova host acceptance capability revoked'
 WHERE contributor_id = ${guard} AND capability = '${NOVA_CAPABILITY}' AND source_type = 'admin_grant';`
+        + `\nUPDATE creator_studio_entitlements SET entitlement_state = 'revoked', revoked_at = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP
+WHERE contributor_id = ${guard} AND source_membership_id IS NULL;`
       : `UPDATE creator_studio_entitlements SET entitlement_state = 'revoked', revoked_at = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP
 WHERE contributor_id = ${guard} AND source_membership_id IS NULL;`;
     const change = action === "disable"

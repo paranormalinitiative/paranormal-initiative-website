@@ -24,9 +24,9 @@ async function serveAsset(request, env, routePath) {
   assetUrl.pathname = routePath;
   const response = await env.ASSETS.fetch(new Request(assetUrl, request));
   if (response.status !== 404) return response;
-  if (routePath === "/nova" || routePath === "/content-editor-nova") {
+  if (routePath === "/nova" || routePath === "/nova/" || routePath === "/content-editor-nova" || routePath === "/content-editor-nova/") {
     const fallback = new URL(request.url);
-    fallback.pathname = `${routePath}/index.html`;
+    fallback.pathname = `${routePath.replace(/\/$/, "")}/index.html`;
     return env.ASSETS.fetch(new Request(fallback, request));
   }
   return response;
