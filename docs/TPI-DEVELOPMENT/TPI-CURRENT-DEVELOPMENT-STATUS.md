@@ -1,5 +1,23 @@
 # TPI Current Development Status
 
+## 2026-11-29 — Nova paper image edit and republish verified
+
+Status: **DEPLOYED AND LIVE VERIFIED.**
+
+The orb research paper was reopened under Todd Wayne, saved, and republished
+through Nova's explicit `Publish Article` workflow after replacing its durable
+illustration with the corrected `Orb.png` artwork. The live article displays
+the replacement image at full responsive width and retains its author,
+structured formatting, Investigation Science destination, and canonical
+Education Center return link. See [Nova Paper Image Edit and Republish
+Verification](300-COMPLETED-WORK/2026-11-29-NOVA-PAPER-IMAGE-EDIT-VERIFICATION.md).
+
+Release `rel-13d3bd00981d-870621f17443` deployed Worker
+`2e6aac37-bc8c-4640-83e3-3c728cc5e784` from source commit
+`13d3bd00981d22d34ab988adf417caf3901d2ab5`. Website preflight passed 13/13
+gates and live anonymous smoke passed 10/10. No member permissions, Groups,
+StudioFlow, recordings, Nova ownership, or unrelated documents changed.
+
 ## 2026-11-29 — Nova paper image publication path repaired site-wide
 
 Status: **DEPLOYED AND LIVE VERIFIED.**
