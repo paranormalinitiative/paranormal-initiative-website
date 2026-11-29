@@ -1,5 +1,39 @@
 # TPI Current Development Status
 
+## 2026-11-29 — Nova canonical launch repair deployed
+
+Status: **DEPLOYED AND LIVE VERIFIED.**
+
+Production member-navigation links that previously opened the legacy
+`paper-editor.html` document now resolve to the standalone Nova root,
+`https://nova.paranormalinitiative.com/`. Local and development navigation
+still uses the maintained `paper-editor.html` compatibility route, and the
+legacy route remains protected and available for existing bookmarks and
+article workflows. The blank compatibility surface shown in the owner
+acceptance screenshot is therefore no longer the production launch target.
+
+The fix preserved shared authentication, permissions, Groups, Studios,
+recordings, Nova documents, and the separate StudioFlow launch behavior. The
+visual-family verifier was also stabilized to wait for the shared member shell
+before measuring pages; this changes test readiness only, not application
+behavior.
+
+Release `rel-72a6e2b3d19b-64a0b545559c` deployed source commit
+`72a6e2b3d19b2addfe5cc8cf3716b2b3ce7b1ab5` at 100% traffic. Final Worker
+versions and rollback targets are:
+
+| Worker | Deployed version | Rollback target |
+| --- | --- | --- |
+| Website/member/Groups (`theparanormalinitiative`) | `20140e34-3158-4c51-ae70-1885bc295287` | `437a149a-4c25-429a-a10a-e0f0da5796af` |
+| StudioFlow (`tpi-studioflow`) | `44e8c745-bf3e-4363-8665-d3c006fdda8f` | `890937a6-6841-47a2-a113-c5fcc1b88679` |
+| Nova (`tpi-nova`) | `513990e3-0b54-41a0-910e-27cf22a01583` | `8a653166-9635-4c18-8ee4-c03217889e7f` |
+
+Full certification passed 38 gates; the visual family passed 204/204; the
+site-wide responsive audit passed 1,340 checks; live anonymous smoke passed
+10/10; and the read-only canonical/legacy host monitor passed 14/14.
+Rollback and release metadata are recorded in
+[Nova Canonical Launch Repair](300-COMPLETED-WORK/2026-11-29-NOVA-CANONICAL-LAUNCH-REPAIR.md).
+
 ## 2026-11-29 — Nova editorial workflow controls deployed
 
 Status: **DEPLOYED AND LIVE VERIFIED.**
