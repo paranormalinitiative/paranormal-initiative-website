@@ -11,6 +11,7 @@ import {
   prepareCandidateDirectory,
   verifyCertification,
 } from "./release-certification.mjs";
+import { isProductionApplicationAsset } from "./production-asset-boundary.mjs";
 
 // TPI-OPS-005 — production promotion of one exact candidate.
 //
@@ -98,6 +99,7 @@ const unpublishedAssetPrefixes = [
 const filter = (source) => {
   const rel = relative(repoRoot, source);
   if (!rel) return true;
+  if (isProductionApplicationAsset(rel)) return false;
   const parts = rel.split(sep);
   if (excludedDirectories.has(parts[0])) return false;
   const base = parts.at(-1);

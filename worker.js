@@ -278,6 +278,17 @@ async function delegateApplicationRequest(request, env) {
   return env[bindingName].fetch(request);
 }
 
+function applicationServiceUnavailableResponse(boundary) {
+  return new Response(`${boundary === "studioflow" ? "StudioFlow" : "Nova"} is temporarily unavailable while its application service is restored.`, {
+    status: 503,
+    headers: {
+      "Content-Type": "text/plain; charset=utf-8",
+      "Cache-Control": "no-store",
+      "Retry-After": "30",
+    },
+  });
+}
+
 // The React Administration Center is the canonical implementation. Keep the
 // historical preview asset directory as its static package namespace, but
 // serve the same entry document and assets from the user-facing /admin-panel
@@ -440,6 +451,18 @@ export default {
     // use the existing in-process implementation.
     const delegated = await delegateApplicationRequest(request, env);
     if (delegated) return delegated;
+
+    // Production publishes no duplicate StudioFlow/Nova application bytes in
+    // the website asset package. If a service binding is missing, fail closed
+    // with an explicit transient response instead of silently serving an old
+    // in-process copy or an unauthorized website fallback. Local and
+    // development configs omit TPI_APPLICATION_SERVICES_REQUIRED and keep the
+    // official single-Worker runtime unchanged.
+    const applicationBoundary = boundaryForPath(url.pathname);
+    if (env?.TPI_APPLICATION_SERVICES_REQUIRED === "1" &&
+      (applicationBoundary === "studioflow" || applicationBoundary === "nova")) {
+      return applicationServiceUnavailableResponse(applicationBoundary);
+    }
 
     // Website-owned API routes, plus the local/dev fallback for application
     // paths when no service binding is configured.

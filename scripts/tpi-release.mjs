@@ -57,6 +57,7 @@ const timingsMode = mode === "deploy" && releaseDryRun ? "deploy-dry-run" : mode
 const releaseStatePath = resolve(repoRoot, ".local-dev/release-preflight.json");
 const releaseTimingsPath = resolve(repoRoot, `.local-dev/release-timings-${timingsMode}.json`);
 const deploymentRecordPath = resolve(repoRoot, ".local-dev/release-deployment.json");
+const applicationServiceDeploymentRecordPath = resolve(repoRoot, ".local-dev/application-service-deployments.json");
 // The immutable candidate: one staged, hashed, certified release artifact.
 const candidateRoot = resolveCandidateRoot(repoRoot);
 const gateRecords = [];
@@ -637,6 +638,7 @@ async function preflight() {
   prepareCandidateDirectory(candidateRoot);
   run("Stage immutable release candidate and Wrangler dry-run", process.execPath, ["scripts/deploy-production-guarded.mjs", "--stage-out", candidateRoot, "--dry-run"], { env: { TPI_WRANGLER_BIN: wrangler }, timing: { bucket: "staging" } });
   run("Stage certified application service packages", process.execPath, ["scripts/stage-application-services.mjs", "--out", join(candidateRoot, "application-services")], { env: { TPI_SOURCE_COMMIT: sourceCommit }, timing: { bucket: "staging" } });
+  run("Production application package boundary", process.execPath, ["scripts/verify/tpi-arch-005-production-package-boundary.mjs", "--candidate", candidateRoot], { timing: { bucket: "certification" } });
   mark("Release candidate staged", { bucket: "staging" });
   verifyInline("Protected application integrity guard", () => assertProtectedApplicationIntegrity(previousManifest, candidateRoot, impact.profile, impact.changedFiles), { timing: { bucket: "certification" } });
 
@@ -742,11 +744,27 @@ async function deploy() {
     return { sourceCommit: release.sourceCommit, rollbackVersion: release.rollbackVersion, manifest, dryRun: true };
   }
   let deployedVersion = "";
+  let applicationServiceDeployments = [];
+  function rollbackApplicationServices() {
+    if (!existsSync(applicationServiceDeploymentRecordPath)) {
+      console.error("No application service deployment record was available for coordinated rollback.");
+      return;
+    }
+    const record = JSON.parse(readFileSync(applicationServiceDeploymentRecordPath, "utf8"));
+    applicationServiceDeployments = record.applications || [];
+    for (const application of [...applicationServiceDeployments].reverse()) {
+      if (!application.previousVersion) continue;
+      run(`Rollback ${application.worker} application service`, wrangler, ["rollback", application.previousVersion, "--name", application.worker, "--yes", "--message", `Coordinated rollback after failed release ${manifest.releaseId}`], { timing: { bucket: "production" } });
+    }
+  }
   try {
     run("Deploy certified StudioFlow and Nova service Workers", process.execPath, ["scripts/deploy-application-services.mjs"], {
       env: { ...process.env, TPI_WRANGLER_BIN: wrangler, TPI_RELEASE_CANDIDATE: candidateRoot },
       timing: { bucket: "cloudflare" },
     });
+    if (existsSync(applicationServiceDeploymentRecordPath)) {
+      applicationServiceDeployments = JSON.parse(readFileSync(applicationServiceDeploymentRecordPath, "utf8")).applications || [];
+    }
     const result = spawnSync(process.execPath, ["scripts/deploy-production-guarded.mjs", "--candidate", candidateRoot], {
       cwd: repoRoot,
       env: { ...process.env, TPI_WRANGLER_BIN: wrangler },
@@ -780,9 +798,15 @@ async function deploy() {
     console.log(JSON.stringify({ status: "DEPLOYED_AND_VERIFIED", releaseId: manifest.releaseId, sourceCommit: release.sourceCommit, releaseProfile: manifest.tier.releaseProfile || "full", worker, deployedVersion, rollbackVersion: release.rollbackVersion, recertified: false }, null, 2));
   } catch (error) {
     console.error(`Production acceptance failed: ${error instanceof Error ? error.message : error}`);
-    console.error(`Rolling back ${worker} to ${release.rollbackVersion}.`);
-    run("Guarded Worker rollback", wrangler, ["rollback", release.rollbackVersion, "--name", worker, "--yes", "--message", `Automated rollback after failed acceptance of ${deployedVersion || release.sourceCommit}`], { timing: { bucket: "production" } });
-    await waitForProductionVersion(release.rollbackVersion, productionVersionConfirmationTimeoutMs());
+    try {
+      console.error(`Rolling back ${worker} to ${release.rollbackVersion}.`);
+      run("Guarded Worker rollback", wrangler, ["rollback", release.rollbackVersion, "--name", worker, "--yes", "--message", `Automated rollback after failed acceptance of ${deployedVersion || release.sourceCommit}`], { timing: { bucket: "production" } });
+      await waitForProductionVersion(release.rollbackVersion, productionVersionConfirmationTimeoutMs());
+    } finally {
+      // The website front door and both application services must return to
+      // the same release family after any failed live acceptance.
+      rollbackApplicationServices();
+    }
     throw error;
   }
 }

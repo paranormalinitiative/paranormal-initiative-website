@@ -18,15 +18,48 @@ const stagingRoot = join(candidateRoot, "application-services");
 if (!existsSync(stagingRoot)) throw new Error("application candidates are missing; run the application staging gate first");
 
 const wrangler = process.env.TPI_WRANGLER_BIN || "/opt/homebrew/bin/wrangler";
+const workerFor = application => application === "studioflow" ? "tpi-studioflow" : "tpi-nova";
+function activeVersion(worker) {
+  const deployments = execFileSync(wrangler, ["deployments", "list", "--name", worker], {
+    cwd: repoRoot,
+    encoding: "utf8",
+    stdio: ["ignore", "pipe", "pipe"],
+    maxBuffer: 8 * 1024 * 1024,
+  });
+  return deployments.match(/Version\(s\):\s+\(100%\)\s+([0-9a-f-]{36})/)?.[1] || null;
+}
+function rollback(application) {
+  if (!application.previousVersion) return;
+  execFileSync(wrangler, ["rollback", application.previousVersion, "--name", application.worker, "--yes", "--message", `Restore ${application.worker} after coordinated release failure`], { cwd: repoRoot, stdio: "inherit" });
+}
+
 const deployed = [];
-for (const application of ["studioflow", "nova"]) {
-  const directory = join(stagingRoot, application);
-  const config = join(directory, "wrangler.toml");
-  execFileSync(wrangler, ["deploy", "--config", config, "--message", `TPI application service ${application} ${sourceCommit}`], { cwd: repoRoot, stdio: "inherit" });
-  deployed.push({ application, worker: application === "studioflow" ? "tpi-studioflow" : "tpi-nova", config });
+try {
+  for (const application of ["studioflow", "nova"]) {
+    const directory = join(stagingRoot, application);
+    const config = join(directory, "wrangler.toml");
+    const worker = workerFor(application);
+    const previousVersion = activeVersion(worker);
+    if (!previousVersion) throw new Error(`could not capture the active ${worker} version before deployment`);
+    execFileSync(wrangler, ["deploy", "--config", config, "--message", `TPI application service ${application} ${sourceCommit}`], { cwd: repoRoot, stdio: "inherit" });
+    const deployedVersion = activeVersion(worker);
+    if (!deployedVersion) throw new Error(`could not confirm the active ${worker} version after deployment`);
+    deployed.push({ application, worker, config, previousVersion, deployedVersion });
+  }
+} catch (error) {
+  console.error(`Application service deployment failed: ${error instanceof Error ? error.message : error}`);
+  for (const application of deployed.reverse()) {
+    try {
+      console.error(`Rolling back ${application.worker} to ${application.previousVersion}.`);
+      rollback(application);
+    } catch (rollbackError) {
+      console.error(`Rollback failed for ${application.worker}: ${rollbackError instanceof Error ? rollbackError.message : rollbackError}`);
+    }
+  }
+  throw error;
 }
 mkdirSync(join(repoRoot, ".local-dev"), { recursive: true });
 const recordPath = join(repoRoot, ".local-dev", "application-service-deployments.json");
-const record = { schemaVersion: 1, sourceCommit, deployedAt: new Date().toISOString(), applications: deployed };
+const record = { schemaVersion: 2, sourceCommit, deployedAt: new Date().toISOString(), applications: deployed };
 writeFileSync(recordPath, `${JSON.stringify(record, null, 2)}\n`, { mode: 0o600 });
 console.log(JSON.stringify({ ok: true, recordPath, applications: deployed }, null, 2));

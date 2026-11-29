@@ -12,6 +12,12 @@ remote = true
 [observability]
 enabled = true
 
+[vars]
+# Production requires StudioFlow and Nova to be present as service bindings.
+# The official local Worker intentionally omits this flag and remains a
+# complete single-Worker owner-acceptance environment.
+TPI_APPLICATION_SERVICES_REQUIRED = "1"
+
 [assets]
 directory = "."
 binding = "ASSETS"
