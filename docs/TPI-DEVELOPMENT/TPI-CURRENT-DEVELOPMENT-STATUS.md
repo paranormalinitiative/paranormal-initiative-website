@@ -1,5 +1,27 @@
 # TPI Current Development Status
 
+## 2026-11-29 — Application service separation implementation
+
+Status: **IMPLEMENTED IN SOURCE; PRODUCTION CUTOVER RUNS THROUGH THE GUARDED RELEASE.**
+
+The repository now has one executable boundary map for Website, Member/Groups,
+StudioFlow, and Nova; independent `tpi-studioflow` and `tpi-nova` Worker
+entrypoints; production service bindings; a versioned server-derived
+`/api/authz/context` contract; application-only staging packages; and a release
+order that certifies and deploys the application Workers before the website
+front door. The official local StudioFlow runtime remains `127.0.0.1:8787`.
+
+The first cutover deliberately keeps the current D1 database, R2 bucket,
+session cookie, Studio ownership, recordings, Groups, permissions, and Nova
+documents unchanged. Groups remains owner-only, and no membership or permission
+mutation is part of this work. StudioFlow and Nova theme adapters are
+application-owned, while site theme selection remains supported.
+
+The implementation and future-agent map are documented in [Application Service
+Separation](100-DIRECTIVES/TPI-ARCH-006-APPLICATION-SERVICE-SEPARATION.md).
+Production status is not claimed until the guarded preflight, service deploy,
+website deploy, and live acceptance all pass.
+
 ## 2026-11-29 — Published article library button placement corrected site-wide
 
 Status: **DEPLOYED AND LIVE VERIFIED.**

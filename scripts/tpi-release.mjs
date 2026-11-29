@@ -374,6 +374,7 @@ async function preflight() {
     run("StudioFlow and Nova media authorization", process.execPath, ["scripts/verify/tpi-arch-001-media-authorization.mjs"], { timing: { bucket: "certification" } });
     run("Durable StudioFlow and Nova application boundaries", process.execPath, ["scripts/verify/tpi-arch-002-application-boundaries.mjs"], { timing: { bucket: "certification" } });
     run("Protected application build isolation", process.execPath, ["scripts/verify/tpi-arch-003-build-isolation.mjs"], { timing: { bucket: "certification" } });
+    run("Independent application service boundaries", process.execPath, ["scripts/verify/tpi-arch-004-application-separation.mjs"], { timing: { bucket: "certification" } });
     run("Groups owner-only policy boundary", process.execPath, ["scripts/verify/tpi-groups-owner-only-policy.mjs"], { timing: { bucket: "certification" } });
     run("Creator Incentive financial policy fail-closed boundary", process.execPath, ["scripts/verify/tpi-creator-incentive-policy-boundary.mjs"], { timing: { bucket: "certification" } });
     run("Administration Center Firefox complete surface acceptance", process.execPath, ["scripts/e2e/tpi-admin-center-firefox.mjs"], {
@@ -635,6 +636,7 @@ async function preflight() {
   const previousManifest = readPreviousCertificationManifest();
   prepareCandidateDirectory(candidateRoot);
   run("Stage immutable release candidate and Wrangler dry-run", process.execPath, ["scripts/deploy-production-guarded.mjs", "--stage-out", candidateRoot, "--dry-run"], { env: { TPI_WRANGLER_BIN: wrangler }, timing: { bucket: "staging" } });
+  run("Stage certified application service packages", process.execPath, ["scripts/stage-application-services.mjs", "--out", join(candidateRoot, "application-services")], { env: { TPI_SOURCE_COMMIT: sourceCommit }, timing: { bucket: "staging" } });
   mark("Release candidate staged", { bucket: "staging" });
   verifyInline("Protected application integrity guard", () => assertProtectedApplicationIntegrity(previousManifest, candidateRoot, impact.profile, impact.changedFiles), { timing: { bucket: "certification" } });
 
@@ -741,6 +743,10 @@ async function deploy() {
   }
   let deployedVersion = "";
   try {
+    run("Deploy certified StudioFlow and Nova service Workers", process.execPath, ["scripts/deploy-application-services.mjs"], {
+      env: { ...process.env, TPI_WRANGLER_BIN: wrangler, TPI_RELEASE_CANDIDATE: candidateRoot },
+      timing: { bucket: "cloudflare" },
+    });
     const result = spawnSync(process.execPath, ["scripts/deploy-production-guarded.mjs", "--candidate", candidateRoot], {
       cwd: repoRoot,
       env: { ...process.env, TPI_WRANGLER_BIN: wrangler },

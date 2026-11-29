@@ -14,6 +14,7 @@ const worker = readFileSync(new URL("../../worker.js", import.meta.url), "utf8")
 const novaIndex = readFileSync(new URL("../../nova-app/index.html", import.meta.url), "utf8");
 const contentEditorIndex = readFileSync(new URL("../../nova-app/content-editor.html", import.meta.url), "utf8");
 const studioIndex = readFileSync(new URL("../../studio/index.html", import.meta.url), "utf8");
+const studioThemeAdapter = readFileSync(new URL("../../studio/theme-adapter.js", import.meta.url), "utf8");
 const checks = [];
 
 function check(name, assertion) {
@@ -40,9 +41,9 @@ check("website theme bootstrap is limited to website-bound documents", () => {
 });
 
 check("StudioFlow retains its own theme adapter", () => {
-  assert.match(studioIndex, /var T = \{/);
-  assert.match(studioIndex, /localStorage\.getItem\("tpiSiteTheme"\)/);
-  assert.match(studioIndex, /setProperty\("--blue"/);
+  assert.match(studioIndex, /\/studio\/theme-adapter\.js/);
+  assert.match(studioThemeAdapter, /localStorage\.getItem\("tpiSiteTheme"\)/);
+  assert.match(studioThemeAdapter, /--tpi-signal-active/);
 });
 
 for (const [name, html] of [["Nova", novaIndex], ["Nova Content Editor", contentEditorIndex]]) {

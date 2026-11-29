@@ -40,3 +40,15 @@ namespace_id = "604218301"
 
 [triggers]
 crons = ["0 */6 * * *"]
+
+# Application services keep the public host and tpi_session cookie unchanged
+# while giving StudioFlow and Nova independent release artifacts. The local and
+# development configurations intentionally omit these bindings and continue to
+# use the official 127.0.0.1:8787 single-Worker runtime.
+[[services]]
+binding = "STUDIOFLOW_SERVICE"
+service = "tpi-studioflow"
+
+[[services]]
+binding = "NOVA_SERVICE"
+service = "tpi-nova"

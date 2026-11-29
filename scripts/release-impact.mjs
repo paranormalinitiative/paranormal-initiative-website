@@ -28,6 +28,7 @@ const PROTECTED_APPLICATION_SOURCE_PATTERNS = [
   /^nova\//,
   /^nova-app\//,
   /^content-editor-nova\//,
+  /^worker-(?:studioflow|nova)\.js$/,
 ];
 
 const PROTECTED_APPLICATION_RUNTIME_PATTERNS = [
@@ -35,13 +36,17 @@ const PROTECTED_APPLICATION_RUNTIME_PATTERNS = [
   /^lib\//,
   /^worker\.js$/,
   /^wrangler\.(?:toml|jsonc)$/,
+  /^wrangler\.(?:studioflow|nova)\.toml$/,
 ];
 
 const FULL_PATTERNS = [
   /^migrations\//,
   /^lib\/(?:auth|staff-roles)(?:\/|\.)/,
+  /^lib\/(?:application-boundaries|authz-contract)\.js$/,
   /^worker\.js$/,
   /^wrangler\.(?:toml|jsonc)$/,
+  /^wrangler\.(?:studioflow|nova)\.toml$/,
+  /^worker-(?:studioflow|nova)\.js$/,
   /^package(?:-lock)?\.json$/,
   /^\.assetsignore$/,
   /^nova\//,

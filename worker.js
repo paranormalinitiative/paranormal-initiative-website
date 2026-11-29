@@ -6,6 +6,7 @@ import { scrapeAndUpdateEvents } from "./lib/event-scraper.js";
 import { scrapeNews } from "./lib/news-scraper.js";
 import { scrapeVideos } from "./lib/video-scraper.js";
 import { pruneScraperRuns } from "./lib/scraper-log.js";
+import { applicationServiceBinding, boundaryForPath, isDelegatedApiPath } from "./lib/application-boundaries.js";
 
 // Reuse the saved site theme on server-generated access pages as well as static
 // HTML assets. This runs before the gate's inline styles for a consistent first
@@ -265,6 +266,18 @@ async function servePageAsset(request, env) {
   return serveAssets(new Request(fallbackUrl, request), env);
 }
 
+// Production can provide application service bindings while the official local
+// and development configs intentionally remain single-Worker. This preserves
+// the 8787 owner-acceptance environment during the staged cutover.
+async function delegateApplicationRequest(request, env) {
+  const url = new URL(request.url);
+  const boundary = boundaryForPath(url.pathname);
+  const bindingName = applicationServiceBinding(boundary);
+  if (!bindingName || !env?.[bindingName]) return null;
+  if (url.pathname.startsWith("/api/") && !isDelegatedApiPath(url.pathname, boundary)) return null;
+  return env[bindingName].fetch(request);
+}
+
 // The React Administration Center is the canonical implementation. Keep the
 // historical preview asset directory as its static package namespace, but
 // serve the same entry document and assets from the user-facing /admin-panel
@@ -421,7 +434,15 @@ export default {
       });
     }
 
-    // API routes (unchanged)
+    // The website Worker remains the stable front door. When a service binding
+    // exists, the original host path and session cookie are preserved while the
+    // application is executed by its own Worker. Without a binding, local/dev
+    // use the existing in-process implementation.
+    const delegated = await delegateApplicationRequest(request, env);
+    if (delegated) return delegated;
+
+    // Website-owned API routes, plus the local/dev fallback for application
+    // paths when no service binding is configured.
     if (url.pathname.startsWith("/api/") || url.pathname === "/api") {
       const apiPath = url.pathname.replace(/^\/api\/?/, "");
       return handleApiRequest({

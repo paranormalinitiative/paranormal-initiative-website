@@ -49,11 +49,13 @@ const RELEASE_TOOLING_FILES = [
   "scripts/release-certification.mjs",
   "scripts/release-tier.mjs",
   "scripts/release-impact.mjs",
+  "scripts/stage-application-services.mjs",
+  "scripts/deploy-application-services.mjs",
   "scripts/studioflow-release-baseline.json",
   "package.json",
   ".assetsignore",
 ];
-const RELEASE_CONFIGURATION_FILES = ["wrangler.toml"];
+const RELEASE_CONFIGURATION_FILES = ["wrangler.toml", "wrangler.studioflow.toml", "wrangler.nova.toml"];
 const DEPENDENCY_LOCK_FILES = ["package-lock.json"];
 
 export class CertificationError extends Error {
@@ -248,10 +250,13 @@ export function buildManifest({ candidateRoot, source, tier, gates, schema, buil
   const assets = hashTree(join(candidateRoot, CANDIDATE_ASSETS_DIRECTORY));
   const worker = hashTree(join(candidateRoot, CANDIDATE_WORKER_DIRECTORY));
   const configuration = hashTree(join(candidateRoot, CANDIDATE_CONFIGURATION_DIRECTORY));
+  const applicationServices = existsSync(join(candidateRoot, "application-services"))
+    ? hashTree(join(candidateRoot, "application-services"))
+    : [];
   if (!assets.length) refuse("EMPTY_CANDIDATE", "candidate contains no deployable assets");
   if (!worker.some((entry) => entry.path === "worker.js")) refuse("MISSING_WORKER_ENTRY", "candidate does not contain worker.js");
   if (!configuration.some((entry) => entry.path === "wrangler.toml")) refuse("MISSING_RELEASE_CONFIGURATION", "candidate does not contain the release configuration");
-  const deployable = { assets, worker, configuration };
+  const deployable = { assets, worker, configuration, applicationServices };
   const manifest = {
     schemaVersion: SCHEMA_VERSION,
     releaseId: computeReleaseId(source.websiteCommit, deployable),
@@ -337,6 +342,9 @@ export function verifyCertification({ repoRoot, candidateRoot, gitRunner = git, 
   const assetCount = compareTree(candidateRoot, CANDIDATE_ASSETS_DIRECTORY, manifest.deployable.assets, "ASSET");
   const workerCount = compareTree(candidateRoot, CANDIDATE_WORKER_DIRECTORY, manifest.deployable.worker, "WORKER_SOURCE");
   const configurationCount = compareTree(candidateRoot, CANDIDATE_CONFIGURATION_DIRECTORY, manifest.deployable.configuration, "CONFIGURATION");
+  const applicationServiceCount = Array.isArray(manifest.deployable.applicationServices)
+    ? compareTree(candidateRoot, "application-services", manifest.deployable.applicationServices, "APPLICATION_SERVICE")
+    : 0;
 
   // --- source identity ------------------------------------------------------
   // Read the real branch, never the certified one: forcing it would make the
@@ -377,7 +385,7 @@ export function verifyCertification({ repoRoot, candidateRoot, gitRunner = git, 
   return {
     manifest,
     path,
-    counts: { assets: assetCount, workerSource: workerCount, configuration: configurationCount },
+    counts: { assets: assetCount, workerSource: workerCount, configuration: configurationCount, applicationServices: applicationServiceCount },
     releaseId: manifest.releaseId,
     tier: manifest.tier,
   };

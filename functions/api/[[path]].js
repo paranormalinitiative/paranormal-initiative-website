@@ -10,6 +10,7 @@ import { buildPublicationSnapshot, novaDocumentFromContent, novaDocHasPublishabl
 import { validateThumbnailUrl, validateVideoSource } from "../../lib/video-providers.js";
 import { fetchExternalLinkPreview, isSafePreviewUrl } from "../../lib/link-preview.js";
 import { isLocalEnvironment, localFetch } from "../../lib/outbound-fetch.js";
+import { authzContextHeaders, buildAuthorizationContext } from "../../lib/authz-contract.js";
 import { passwordResetEmail, randomCode, sendEmail, verificationEmail } from "../../lib/email.js";
 import { hashPassword, hashRateLimitKey, isLegacyPasswordHash, verifyPassword } from "../../lib/passwords.js";
 import { normalizeCommunityText } from "../../lib/community-text.js";
@@ -61,6 +62,12 @@ import {
   supportedSocialProviders,
 } from "../../lib/social-destinations.js";
 
+async function handleAuthorizationContext(request, env) {
+  const user = await getSessionUser(request, env);
+  if (!user) return json({ error: "authentication_required" }, 401, authzContextHeaders());
+  return new Response(JSON.stringify(await buildAuthorizationContext(env, user)), { status: 200, headers: authzContextHeaders() });
+}
+
 export async function onRequest(context) {
   const { request, env, params } = context;
   const routePath = Array.isArray(params.path) ? params.path.join("/") : params.path || "";
@@ -83,6 +90,7 @@ export async function onRequest(context) {
 
   try {
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: corsHeaders() });
+    if (request.method === "GET" && path === "/authz/context") return handleAuthorizationContext(request, env);
     if (request.method === "GET" && path === "/auth/me") return handleMe(request, env);
     if (request.method === "GET" && path === "/social/destinations") return requireDestinationAccess(request, env, user => handleSocialDestinations(env, user));
     if (request.method === "GET" && path === "/social/destinations/capabilities") return requireDestinationAccess(request, env, user => handleSocialDestinationCapabilities(env, user));

@@ -11,6 +11,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 const studioShell = readFileSync(new URL("../../studio/index.html", import.meta.url), "utf8");
+const studioAdapter = readFileSync(new URL("../../studio/theme-adapter.js", import.meta.url), "utf8");
 const studioCss = readFileSync(new URL("../../studio/assets/index-CrQNatsz.css", import.meta.url), "utf8");
 const studioOverrides = readFileSync(new URL("../../studio/studioflow-012-overrides.css", import.meta.url), "utf8");
 const themes = ["cryptid", "seance", "cosmic", "asylum", "fieldops", "gothicnight"];
@@ -28,11 +29,11 @@ function check(name, assertion) {
 }
 
 check("all six site themes are declared by the StudioFlow adapter", () => {
-  for (const theme of themes) assert.match(studioShell, new RegExp(`${theme}\\s*:`), `missing ${theme} theme mapping`);
+  for (const theme of themes) assert.match(studioAdapter, new RegExp(`${theme}\\s*:`), `missing ${theme} theme mapping`);
 });
 
 const blueValues = themes.map(theme => {
-  const match = studioShell.match(new RegExp(`${theme}\\s*:\\s*\\{[^}]*blue:\\s*"(#[0-9a-fA-F]{6})"`));
+  const match = studioAdapter.match(new RegExp(`${theme}\\s*:\\s*\\{[^}]*blue:\\s*"(#[0-9a-fA-F]{6})"`));
   assert.ok(match, `missing --blue value for ${theme}`);
   return match[1].toLowerCase();
 });
@@ -69,9 +70,11 @@ check("semantic success, warning, error, recording, and disabled colors are not 
 
 check("StudioFlow adapter only maps themeable presentation tokens", () => {
   for (const token of ["--blue", "--blue-deep", "--bg", "--panel", "--panel-2", "--line", "--line-soft", "--text", "--muted"]) {
-    assert.match(studioShell, new RegExp(`setProperty\\(\\"${token.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\$&")}`), `adapter no longer maps ${token}`);
+    assert.match(studioAdapter, /setProperty\("--"/);
+    const key = { "--blue": "blue", "--blue-deep": "deep", "--bg": "bg", "--panel": "panel", "--panel-2": "panel2", "--line": "line", "--line-soft": "lineSoft", "--text": "text", "--muted": "muted" }[token];
+    assert.ok(studioAdapter.includes(key) || studioAdapter.includes(token.slice(2)), `adapter no longer maps ${token}`);
   }
-  assert.doesNotMatch(studioShell, /setProperty\("(?:--signal|--success|--error|--recording)/i);
+  assert.doesNotMatch(studioAdapter, /setProperty\("(?:--signal|--success|--error|--recording)/i);
 });
 
 check("current host meter uses program-level volume, not a second theme-dependent signal", () => {

@@ -1147,6 +1147,27 @@ The current approved StudioFlow playback and scene-media behavior is recorded
 in `TPI-STUDIOFLOW-PLAYBACK-CONTRACT.md`. Keep that contract current when
 approved behavior deliberately changes.
 
+## Application Worker boundary
+
+StudioFlow is served by the independently deployable `tpi-studioflow` Worker in
+production. Its public path remains `/studio/`, and its Studio API/media paths
+remain same-origin. The Worker uses the existing D1/R2 bindings and session
+cookie during the separation phase, so Studio ownership, recordings, snapshots,
+and media keys do not move.
+
+Build and release flow:
+
+1. Build or stage the authoritative StudioFlow source into `studio/` through
+   the existing source-to-live process.
+2. Run the StudioFlow provenance, lifecycle, browser, media, and boundary gates.
+3. `release:preflight` hashes the website and the application-only package.
+4. `release:production` deploys the certified `tpi-studioflow` package before
+   the website front door and records the service release.
+
+Website-only changes do not rebuild StudioFlow. The application Worker owns its
+theme adapter and semantic signal colors; the website Worker must not inject
+website HTML or CSS into the Studio document.
+
 ## Historical-document rule
 
 Files under `100-DIRECTIVES`, `200-AUDITS`, `300-COMPLETED-WORK`, and

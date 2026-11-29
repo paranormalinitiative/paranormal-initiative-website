@@ -580,6 +580,25 @@ stay until they are proven free of production and rollback references.
 Full design, measurements and the safety matrix are in
 `300-COMPLETED-WORK/TPI-OPS-005-CERTIFIED-IMMUTABLE-RELEASE-CANDIDATE.md`.
 
+## 11. Application service separation
+
+The website Worker remains the public front door. Production service bindings
+delegate StudioFlow and Nova paths to `tpi-studioflow` and `tpi-nova`, while the
+official local and development configurations remain single-Worker so owner
+acceptance continues to use port 8787.
+
+The certified candidate includes the website package plus the independently
+hashed `application-services/studioflow` and `application-services/nova`
+packages. `release:production` deploys the two application Workers first, then
+the website Worker, using the same certified source commit and the same D1/R2
+bindings. No migration or data copy is part of this process.
+
+For application changes, run the full preflight. Do not deploy a service with a
+direct Wrangler command. If application deployment or live acceptance fails,
+stop and use the recorded service and website versions to restore the last
+known-good release. The detailed ownership map and authorization contract are
+in `100-DIRECTIVES/TPI-ARCH-006-APPLICATION-SERVICE-SEPARATION.md`.
+
 ## Never substitute these shortcuts
 
 - Never deploy directly with an improvised `wrangler deploy` command.
