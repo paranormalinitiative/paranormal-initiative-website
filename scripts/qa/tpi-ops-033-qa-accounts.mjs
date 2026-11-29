@@ -12,26 +12,44 @@ import { spawnSync } from "node:child_process";
 import { hashPassword, sqlString } from "../local-credential-reset.mjs";
 
 export const QA_PREFIX = "qa-studioflow-";
+export const NOVA_QA_PREFIX = "qa-nova-";
 const ENTITLEMENT = "creator_studio_lifetime";
+const NOVA_CAPABILITY = "contributor";
 const DATABASE = "tpi_contributor_portal";
 
 export function validQaUsername(username) {
   return typeof username === "string"
-    && username.startsWith(QA_PREFIX)
-    && /^[a-z0-9-]{14,40}$/.test(username);
+    && (username.startsWith(QA_PREFIX) || username.startsWith(NOVA_QA_PREFIX))
+    && /^[a-z0-9-]{12,40}$/.test(username);
+}
+
+function isNovaQa(username) {
+  return username.startsWith(NOVA_QA_PREFIX);
 }
 
 export function buildSql(action, username, passwordHash, id) {
   const u = sqlString(username);
   const guard = `(SELECT id FROM contributors WHERE username = ${u} AND role = 'member')`;
+  const novaQa = isNovaQa(username);
   if (action === "create") {
+    const displayName = novaQa ? "Synthetic Nova QA" : "Synthetic StudioFlow QA";
     return `INSERT INTO contributors (id, username, password_hash, display_name, title, role, correspondence, affiliation, organization, website, comment_signature_enabled, active)
-SELECT ${sqlString(id)}, ${u}, ${sqlString(passwordHash)}, 'Synthetic StudioFlow QA', 'QA', 'member', '', 'TPI QA', 'TPI QA', '', 0, 1
+SELECT ${sqlString(id)}, ${u}, ${sqlString(passwordHash)}, ${sqlString(displayName)}, 'QA', 'member', '', 'TPI QA', 'TPI QA', '', 0, 1
 WHERE NOT EXISTS (SELECT 1 FROM contributors WHERE username = ${u});
 INSERT INTO admin_audit_logs (id, actor_id, actor_username, actor_role, action, target_type, target_id, metadata_json)
 VALUES (${sqlString(id + "-audit")}, NULL, 'owner-cli', 'owner', 'qa_account.created', 'qa_account', ${u}, '{}');`;
   }
   if (action === "grant") {
+    if (novaQa) {
+      return `INSERT INTO member_entitlements (id, contributor_id, capability, source_type, source_id, state, granted_by, notes)
+SELECT ${sqlString(id)}, ${guard}, '${NOVA_CAPABILITY}', 'admin_grant', ${sqlString(id)}, 'active', NULL, 'Synthetic Nova host acceptance capability'
+WHERE ${guard} IS NOT NULL
+  AND NOT EXISTS (SELECT 1 FROM member_entitlements WHERE contributor_id = ${guard} AND capability = '${NOVA_CAPABILITY}' AND source_type = 'admin_grant' AND state = 'active');
+UPDATE member_entitlements SET state = 'active', revoked_at = NULL, notes = 'Synthetic Nova host acceptance capability'
+WHERE contributor_id = ${guard} AND capability = '${NOVA_CAPABILITY}' AND source_type = 'admin_grant';
+INSERT INTO admin_audit_logs (id, actor_id, actor_username, actor_role, action, target_type, target_id, metadata_json)
+VALUES (${sqlString(id + "-audit")}, NULL, 'owner-cli', 'owner', 'qa_account.granted', 'qa_account', ${u}, '{"capability":"contributor"}');`;
+    }
     return `INSERT INTO creator_studio_entitlements (id, contributor_id, source_membership_id, entitlement_code, entitlement_state, granted_by)
 SELECT ${sqlString(id)}, ${guard}, NULL, '${ENTITLEMENT}', 'active', NULL
 WHERE ${guard} IS NOT NULL
@@ -42,11 +60,15 @@ INSERT INTO admin_audit_logs (id, actor_id, actor_username, actor_role, action, 
 VALUES (${sqlString(id + "-audit")}, NULL, 'owner-cli', 'owner', 'qa_account.granted', 'qa_account', ${u}, '{}');`;
   }
   if (action === "revoke" || action === "disable") {
+    const revoke = novaQa
+      ? `UPDATE member_entitlements SET state = 'revoked', revoked_at = CURRENT_TIMESTAMP, notes = 'Synthetic Nova host acceptance capability revoked'
+WHERE contributor_id = ${guard} AND capability = '${NOVA_CAPABILITY}' AND source_type = 'admin_grant';`
+      : `UPDATE creator_studio_entitlements SET entitlement_state = 'revoked', revoked_at = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP
+WHERE contributor_id = ${guard} AND source_membership_id IS NULL;`;
     const change = action === "disable"
       ? `UPDATE contributors SET active = 0 WHERE username = ${u} AND role = 'member';`
       : "";
-    return `UPDATE creator_studio_entitlements SET entitlement_state = 'revoked', revoked_at = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP
-WHERE contributor_id = ${guard} AND source_membership_id IS NULL;
+    return `${revoke}
 ${change}
 DELETE FROM sessions WHERE contributor_id = ${guard};
 INSERT INTO admin_audit_logs (id, actor_id, actor_username, actor_role, action, target_type, target_id, metadata_json)
@@ -90,7 +112,7 @@ function main() {
   }
   const [action, username] = process.argv.slice(2);
   if (!["create", "grant", "revoke", "disable"].includes(action) || !validQaUsername(username)) {
-    console.error(`Usage: create|grant|revoke|disable ${QA_PREFIX}<name>`);
+    console.error(`Usage: create|grant|revoke|disable ${QA_PREFIX}<name> or ${NOVA_QA_PREFIX}<name>`);
     process.exit(2);
   }
   const id = `qa-${Date.now()}-${randomBytes(4).toString("hex")}`;
@@ -116,7 +138,8 @@ function main() {
     return;
   }
   runD1(buildSql(action, username, "", id));
-  console.log(JSON.stringify({ status: `${action}d`, username }));
+  const status = action === "grant" ? "granted" : `${action}d`;
+  console.log(JSON.stringify({ status, username }));
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) main();

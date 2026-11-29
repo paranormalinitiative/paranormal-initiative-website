@@ -70,6 +70,50 @@
   // Guarded deployments stage this same markup as a text asset because
   // Cloudflare clean-URL handling can 500 on this standalone HTML include.
   var SIDEBAR_URL = "member-sidebar.txt";
+  var APPLICATION_ORIGINS = {
+    studioflow: "https://studio.paranormalinitiative.com",
+    nova: "https://nova.paranormalinitiative.com"
+  };
+  var PRODUCTION_WEBSITE_HOSTS = ["paranormalinitiative.com", "www.paranormalinitiative.com"];
+
+  // Keep local/development navigation on the maintained 127.0.0.1:8787
+  // Worker and leave the legacy paths intact as compatibility aliases. Only
+  // member-facing launch links on the production website switch to the
+  // independent application origins.
+  function isProductionWebsiteOrigin() {
+    return window.location.protocol === "https:" && PRODUCTION_WEBSITE_HOSTS.indexOf(window.location.hostname.toLowerCase()) !== -1;
+  }
+
+  function canonicalApplicationHref(application, href) {
+    if (!href || !isProductionWebsiteOrigin()) return href;
+    var parsed;
+    try { parsed = new URL(href, window.location.href); } catch (e) { return href; }
+    if (parsed.origin !== window.location.origin) return href;
+
+    var path = parsed.pathname;
+    if (application === "studioflow" && (path === "/studio" || path.indexOf("/studio/") === 0)) {
+      parsed.pathname = path.slice("/studio".length) || "/";
+    } else if (application === "nova" && (path === "/nova" || path.indexOf("/nova/") === 0)) {
+      parsed.pathname = path.slice("/nova".length) || "/";
+    } else if (application !== "nova" || (path !== "/paper-editor" && path !== "/paper-editor/" && path !== "/paper-editor.html")) {
+      return href;
+    }
+    parsed.protocol = "https:";
+    parsed.host = APPLICATION_ORIGINS[application].replace(/^https:\/\//, "");
+    return parsed.href;
+  }
+
+  function rewriteApplicationLinks() {
+    document.querySelectorAll("a[href]").forEach(function (element) {
+      var href = element.getAttribute("href");
+      if (element.matches("[data-studio-only], [data-nav=studio], [data-studio-launch], a[href='/studio'], a[href='/studio/'], a[href^='/studio/?']")) {
+        element.setAttribute("href", canonicalApplicationHref("studioflow", href));
+      }
+      if (element.matches("[data-nova-editor-only], [data-nav=paper-editor], [data-nova-launch], a[href='paper-editor.html'], a[href='/paper-editor.html']")) {
+        element.setAttribute("href", canonicalApplicationHref("nova", href));
+      }
+    });
+  }
 
   // Pages that are ALWAYS member-only when authenticated.
   // These do NOT require ?member=1 — they check for a valid session directly.
@@ -644,6 +688,7 @@
       }
       element.hidden = true;
     });
+    rewriteApplicationLinks();
     document.body.classList.toggle("member-guest-mode", Boolean(user && user.guest));
     if (user && user.guest) {
       // Reuse the member sidebar visual system for public visitors while

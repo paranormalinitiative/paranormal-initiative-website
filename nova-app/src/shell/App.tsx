@@ -41,6 +41,24 @@ function useDocumentRoute(): [string | null, (id: string | null) => void] {
   return [documentId, navigate];
 }
 
+function isTpiProductionHost(hostname: string): boolean {
+  return new Set([
+    "paranormalinitiative.com",
+    "www.paranormalinitiative.com",
+    "studio.paranormalinitiative.com",
+    "nova.paranormalinitiative.com",
+  ]).has(hostname.toLowerCase());
+}
+
+function applicationReturnHref(application: "website" | "studioflow"): string {
+  if (!isTpiProductionHost(window.location.hostname) || window.location.protocol !== "https:") {
+    return application === "studioflow" ? "/studio/" : "/";
+  }
+  return application === "studioflow"
+    ? "https://studio.paranormalinitiative.com/"
+    : "https://paranormalinitiative.com/";
+}
+
 export function App() {
   const studioflowMode = new URLSearchParams(window.location.search).get("mode") === "studioflow";
   const embeddedMode = studioflowMode && new URLSearchParams(window.location.search).get("embedded") === "1";
@@ -75,7 +93,7 @@ export function App() {
           <a className={`nova-topnav-link${!slidesActive ? " is-active" : ""}`} href="#/documents" aria-current={!slidesActive ? "page" : undefined}>Documents</a>
           <a className={`nova-topnav-link${slidesActive ? " is-active" : ""}`} href="#/slides" aria-current={slidesActive ? "page" : undefined}>Slides</a>
         </nav>
-        {!embeddedMode ? <a className="nova-return" href={studioflowMode ? "/studio/" : "/"}>{studioflowMode ? "Back to StudioFlow" : "The Paranormal Initiative"}</a> : null}
+        {!embeddedMode ? <a className="nova-return" href={applicationReturnHref(studioflowMode ? "studioflow" : "website")}>{studioflowMode ? "Back to StudioFlow" : "The Paranormal Initiative"}</a> : null}
       </header>
 
       <Suspense fallback={<div className="nova-booting" role="status">Opening Nova…</div>}>
