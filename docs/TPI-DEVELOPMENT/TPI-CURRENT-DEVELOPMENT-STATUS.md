@@ -1,5 +1,30 @@
 # TPI Current Development Status
 
+## 2026-11-29 — Nova publication formatting and research paper route repaired
+
+Status: **DEPLOYED AND LIVE VERIFIED.**
+
+Nova tables now publish at the readable article width. The shared public article
+stylesheet repairs existing narrow table snapshots, while the server and browser
+Nova converters prevent the editor's 40-pixel cell-minimum sentinel from being
+published as a literal table width. New papers use the canonical Investigation
+Science destination; the former research-paper route redirects safely to the
+Education Center, and existing records using it remain visible in the
+Investigation Science shelf.
+
+The affected orb paper remains attributed to Todd Wayne and was verified live
+with full structured tables, a canonical subject return link, and Education
+Center discovery. No member permissions, Groups, StudioFlow, recordings, Nova
+ownership, or article content was changed. See [Nova Publication Formatting and
+Research Paper Route Repair](300-COMPLETED-WORK/2026-11-29-NOVA-PUBLICATION-FORMATTING-REPAIR.md).
+
+Release `rel-7fef7ed3bc52-5f7fb205fb54` deployed Worker
+`e37448c3-80ee-4a17-b903-153d333ac1e8` from source commit
+`7fef7ed3bc5217132570266978271d2216c3bd1d`. Preflight passed 57 gates, live
+anonymous smoke passed 10/10, and isolated production Firefox acceptance
+passed 65/65. Rollback is
+`4ae3b0f0-b802-4e8c-b94c-80efc3efe70a`.
+
 ## 2026-11-29 — Durability priorities implemented and browser-audited
 
 Status: **DEPLOYED AND LIVE VERIFIED — 1,340/1,340 site-wide checks.**
