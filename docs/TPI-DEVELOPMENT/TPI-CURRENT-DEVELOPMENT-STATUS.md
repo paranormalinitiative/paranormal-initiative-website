@@ -24,15 +24,7 @@ Separation](100-DIRECTIVES/TPI-ARCH-006-APPLICATION-SERVICE-SEPARATION.md) and
 the [Application Service Separation Release](300-COMPLETED-WORK/2026-11-29-APPLICATION-SERVICE-SEPARATION-RELEASE.md).
 
 Release `rel-a114921716ba-5b703392959a` passed 61 certification gates. The
-StudioFlow Worker `tpi-studioflow` is version
-`6aaa813d-2dac-4c4e-b749-bba0260f9bf7`; the Nova Worker `tpi-nova` is version
-`e6778b77-e1fd-4fb0-a966-c36e46972ece`; and the website/member/Groups Worker is
-version `228680df-e3cf-48d1-8350-a30980056c5a` at 100% traffic. Live anonymous
-smoke passed 10/10 and isolated production Firefox acceptance passed 65/65.
-Rollback targets are StudioFlow
-`24e26b76-849e-4565-99cc-137b1625b356`, Nova
-`cfc4bdb0-c618-44e9-81ec-23a408992f57`, and website
-`f5fa09a6-eceb-47e2-91a3-0dd766b444ea`.
+current release is recorded below.
 
 Post-cutover hardening passed canonical and legacy host acceptance 21/21 with
 the synthetic `qa-nova-prod` identity and the anonymous boundary monitor
@@ -47,7 +39,7 @@ owner acceptance still uses the complete application at port 8787.
 
 ## 2026-11-29 — Nova search and StudioFlow destination readiness
 
-Status: **IMPLEMENTED / RELEASE CANDIDATE READY.**
+Status: **DEPLOYED AND LIVE VERIFIED.**
 
 Nova Documents now has server-backed title search with folder, Archive, and
 Trash scoping. StudioFlow Destinations now checks the configured RTMP relay and
@@ -55,6 +47,17 @@ FFmpeg before showing delivery as ready; hosted environments explicitly report
 that the approved relay still needs configuration. Existing documents,
 permissions, Studios, recordings, and provider credentials are unchanged. See
 [Nova Editorial Search and StudioFlow Destination Readiness](300-COMPLETED-WORK/2026-11-29-NOVA-STUDIOFLOW-EDITORIAL-DESTINATION-IMPROVEMENTS.md).
+
+Release `rel-550ee0ba7f7a-e63709fe294f` deployed website/member/Groups Worker
+`57e22606-7110-4fe9-a50f-28a9c0054007`, StudioFlow Worker
+`296fb35e-d783-49fa-b76b-2cb1cabbf615`, and Nova Worker
+`0e40fe0b-1fb1-48cb-9b00-3d0f5397f7cb` at 100% traffic. Rollback targets are
+website `228680df-e3cf-48d1-8350-a30980056c5a`, StudioFlow
+`6aaa813d-2dac-4c4e-b749-bba0260f9bf7`, and Nova
+`e6778b77-e1fd-4fb0-a966-c36e46972ece`. Full certification passed 61 gates;
+live anonymous smoke passed 10/10; and isolated production Firefox acceptance
+passed 65/65. Hosted external livestream delivery remains configuration-required
+until an approved relay/provider stream is verified end to end.
 
 Creator Incentive financial policy is **ON HOLD**. Payouts remain disabled;
 qualification, amounts, percentages, schedules, approvals, accounting, and

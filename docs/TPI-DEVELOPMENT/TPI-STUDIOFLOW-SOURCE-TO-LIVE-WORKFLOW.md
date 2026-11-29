@@ -11,20 +11,22 @@ from source code to the live website. It supplements the mandatory
 ## Current development status (2026-11-29)
 
 **STUDIOFLOW CORE — STABLE / INDEPENDENT SERVICE DEPLOYED.** The current
-production application source remains the last deployed baseline while the
-destination-readiness candidate is certified. The candidate source is
-authoritative StudioFlow commit
-`9c43543776331bf59db7a5188731c2c200176e28`. The independent `tpi-studioflow`
-Worker is version `b82eaccc-5bdd-4c60-bf63-3682bb255a05`. The website/member
-front door is version `e8c839ec-89a1-4fdb-82dd-00257a148482` at 100% traffic
-through release `rel-96e308474791-60bb7a8c9a00`; its rollback target is
-`7e4c5e05-196c-48d7-8b3f-288c9db009a1`. Nova is independently deployed as
-`tpi-nova` version `5cb81ae9-6c67-4d6c-b5c7-c3ba3166b38d`.
+production application source is authoritative StudioFlow commit
+`9c43543776331bf59db7a5188731c2c200176e28`. Release
+`rel-550ee0ba7f7a-e63709fe294f` deployed the independent `tpi-studioflow`
+Worker as version `296fb35e-d783-49fa-b76b-2cb1cabbf615`; its rollback target is
+`6aaa813d-2dac-4c4e-b749-bba0260f9bf7`. The website/member front door is
+version `57e22606-7110-4fe9-a50f-28a9c0054007` at 100% traffic; its rollback
+target is `228680df-e3cf-48d1-8350-a30980056c5a`. Nova is independently
+deployed as `tpi-nova` version `0e40fe0b-1fb1-48cb-9b00-3d0f5397f7cb`; its
+rollback target is `e6778b77-e1fd-4fb0-a966-c36e46972ece`.
 
 The production host delegates `/studio/` and its protected APIs through
 `STUDIOFLOW_SERVICE`, while local owner acceptance remains the single-Worker
 `http://127.0.0.1:8787/studio/`. Live anonymous smoke passed 10/10 and isolated
-Firefox Developer Edition acceptance passed 65/65 after the cutover.
+Firefox Developer Edition acceptance passed 65/65 for this release. Hosted
+external livestream delivery remains configuration-required until an approved
+relay/provider stream is verified end to end.
 
 The process described here is unchanged and remains fully valid for any future
 StudioFlow change, including maintenance repairs and the deferred phases below.
@@ -39,7 +41,7 @@ What changed is the *order of work*, not the workflow.
   delivery until an approved production relay/provider adapter is configured.
   Local RTMP delivery is maintained as an engineering companion on port 8789;
   it must never compete with the authoritative Worker on port 8787.
-- **Candidate improvements:** Nova Documents now searches server-backed titles;
+- **Released improvements:** Nova Documents now searches server-backed titles;
   StudioFlow Destinations checks RTMP relay health and FFmpeg availability and
   reports hosted relay configuration honestly. See
   `300-COMPLETED-WORK/2026-11-29-NOVA-STUDIOFLOW-EDITORIAL-DESTINATION-IMPROVEMENTS.md`.
