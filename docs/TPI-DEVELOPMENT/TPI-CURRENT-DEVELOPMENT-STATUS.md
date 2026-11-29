@@ -13,6 +13,19 @@ Groups, member permissions, Studios, recordings, and Nova documents were
 untouched. See
 [TPI-ARCH-009](100-DIRECTIVES/TPI-ARCH-009-INACTIVE-QA-SNAPSHOT-BACKFILL.md).
 
+## 2026-11-28 — Strict recovery-snapshot authorization implemented
+
+Status: **IMPLEMENTED — CERTIFICATION AND LIVE RELEASE IN PROGRESS.**
+
+The recovery-snapshot media route now requires authenticated access and both
+server-written `ownerId` and `workspaceId` metadata. Missing or incomplete
+metadata returns `404` to authenticated callers and never falls through to
+public delivery; anonymous callers receive `401`. Metadata is checked before
+the object body is read, and the key remains only a locator. Snapshot creation,
+listing, restore, retention, Groups, member permissions, Studios, recordings,
+and Nova documents are unchanged. See
+[TPI-ARCH-010](100-DIRECTIVES/TPI-ARCH-010-STRICT-RECOVERY-SNAPSHOT-AUTHORIZATION.md).
+
 ## 2026-11-28 — Inactive owner snapshot metadata backfill
 
 Status: **COMPLETED — INACTIVE OWNER GROUP ONLY.**

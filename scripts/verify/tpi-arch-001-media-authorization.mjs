@@ -52,11 +52,10 @@ const ASSETS = new Map([
   ["profiles/owner-1/photo.png", { contributorId: "owner-1", bytes: "public-profile-bytes", row: null }],
   ["studio-media-extra/owner-1/loose.txt", { ownerId: "owner-1", bytes: "lookalike-prefix-bytes", row: null }],
   ["messenger/conversation-1/attachment-1.txt", { contributorId: "owner-1", bytes: "messenger-bytes", row: null }],
-  // Studio recovery snapshots: new objects are owner-stamped, older objects
-  // carry no owner metadata at all.
-  ["studioflow-project-snapshots/owner-1/ws-1/new-1.json", { ownerId: "owner-1", bytes: "{\"applicationId\":\"tpi-studioflow\"}", row: null }],
-  ["studioflow-project-snapshots/owner-1/ws-1/legacy-1.json", { ownerId: "", bytes: "{\"applicationId\":\"tpi-studioflow\",\"legacy\":true}", row: null }],
-  ["studioflow-project-snapshots/member-2/ws-1/mislabelled.json", { ownerId: "owner-1", bytes: "{\"mislabelled\":true}", row: null }]
+  // Studio recovery snapshots require both server-written ownership fields.
+  ["studioflow-project-snapshots/owner-1/ws-1/new-1.json", { ownerId: "owner-1", workspaceId: "ws-1", bytes: "{\"applicationId\":\"tpi-studioflow\"}", row: null }],
+  ["studioflow-project-snapshots/owner-1/ws-1/unstamped-1.json", { ownerId: "", workspaceId: "", bytes: "{\"applicationId\":\"tpi-studioflow\"}", row: null }],
+  ["studioflow-project-snapshots/member-2/ws-1/mislabelled.json", { ownerId: "owner-1", workspaceId: "ws-1", bytes: "{\"mislabelled\":true}", row: null }]
 ]);
 
 // Records every object-body read the media route performs. A refused request
@@ -104,6 +103,7 @@ function dbEnv(actorName) {
         if (!entry) return null;
         const customMetadata = {};
         if (entry.ownerId) customMetadata.ownerId = entry.ownerId;
+        if (entry.workspaceId) customMetadata.workspaceId = entry.workspaceId;
         if (entry.contributorId) customMetadata.contributorId = entry.contributorId;
         return { key, customMetadata };
       },
@@ -254,13 +254,12 @@ check("a refused snapshot request never reads the object body", () => {
   assert.deepEqual(mediaReads, []);
 });
 
-const legacySnapshotAnonymous = await media(null, "studioflow-project-snapshots/owner-1/ws-1/legacy-1.json");
-check("unstamped snapshots without owner metadata keep their previous behavior", () => {
-  // Deliberate, documented exception: these objects are unchanged until the
-  // owner approves a future policy. Nothing about this branch may be read as
-  // authorization evidence for new snapshots.
-  assert.equal(legacySnapshotAnonymous.status, 200);
-  console.log("KNOWN RISK: unstamped recovery snapshots remain URL-secret; owner decision required.");
+const unstampedSnapshotAnonymous = await media(null, "studioflow-project-snapshots/owner-1/ws-1/unstamped-1.json");
+const unstampedSnapshotOwner = await media("owner", "studioflow-project-snapshots/owner-1/ws-1/unstamped-1.json");
+check("unstamped recovery snapshots are refused instead of falling back to public delivery", () => {
+  assert.equal(unstampedSnapshotAnonymous.status, 401);
+  assert.equal(unstampedSnapshotOwner.status, 404);
+  assert.equal(unstampedSnapshotOwner.body, '{"error":"Media file not found."}');
 });
 
 const publicProfile = await media(null, "profiles/owner-1/photo.png");
@@ -521,6 +520,8 @@ check("snapshot authorization is decided from metadata before the body is read",
   // Identity comes from head() metadata only: the branch must not derive an
   // owner from key segments.
   assert.match(branch, /metadata\?\.customMetadata\?\.ownerId/);
+  assert.match(branch, /metadata\?\.customMetadata\?\.workspaceId/);
+  assert.match(branch, /!snapshotOwnerId \|\| !snapshotWorkspaceId/);
   assert.doesNotMatch(branch, /key\.split|key\.match|segments/);
 });
 

@@ -1,14 +1,15 @@
 # TPI-ARCH-002 — Recovery Snapshot Ownership and Pending Groups Decisions
 
-Status: IMPLEMENTED (new snapshots) / DECISION REQUIRED (legacy snapshots, Groups roles)
+Status: COMPLETED (all snapshots) / DECISION REQUIRED (Groups roles)
 
 Scope: `functions/api/[[path]].js`, `scripts/verify/tpi-arch-001-media-authorization.mjs`,
 `scripts/verify/tpi-studioflow-091-video-setup.mjs`
 
 This memo closes the recovery-snapshot exposure recorded by
-`TPI-ARCH-001-APPLICATION-BOUNDARY-SEPARATION.md` for **newly created** snapshots and
-records two decisions that only the owner can make. It does not change Groups/Paranormal
-Teams, does not change any member permission, and does not run a migration or backfill.
+`TPI-ARCH-001-APPLICATION-BOUNDARY-SEPARATION.md` for all snapshots and records the
+remaining Groups decision that only the owner can make. It does not change
+Groups/Paranormal Teams or any member permission, and it does not use a database
+migration.
 
 ## 1. What changed for new snapshots
 
@@ -26,7 +27,7 @@ metadata alone:
 | Anonymous, key known | 200 | **401** |
 | Owner | 200, public long-lived cache | 200, **`private, no-store`** |
 | Unrelated member | 200 if key known | **404** |
-| Object with no `ownerId` (legacy) | 200 if key known | 200 (unchanged — see §2) |
+| Object with incomplete ownership metadata | 200 if key known | **404** |
 
 The object key is never parsed for identity. A snapshot stored under
 `.../member-2/...` whose metadata says `ownerId: owner-1` is served to `owner-1` and
@@ -73,64 +74,24 @@ ARCH-004 records that measurement, the dry-run classification and the
 byte-identical backfill/rollback procedure that a later approved directive would
 use.
 
-**Current behavior of legacy objects is deliberately unchanged.** Denying them at
-`/api/media/` would remove owner recovery before a replacement exists, which this
-directive forbids. They remain URL-secret, which is the exposure being tracked here.
+The complete production snapshot population has since been backfilled with
+server-derived `ownerId` and `workspaceId`. The media route now refuses any
+snapshot that lacks either field, so no snapshot falls through to public
+delivery. See `TPI-ARCH-009` for the storage verification and `TPI-ARCH-010`
+for the strict route contract.
 
-## 3. Decision required — legacy snapshot policy
+## 3. Resolved snapshot policy
 
-### Option 1 (recommended) — Owner-approved metadata backfill
+The owner-approved metadata backfill is complete. All 282 production snapshot
+objects were re-put with identical bodies, keys, sizes, and ETags, adding only
+server-derived `ownerId` and `workspaceId`. The final inventory found zero
+missing fields and zero ownership mismatches.
 
-List the prefix, and for each object whose `customMetadata.ownerId` is absent:
-
-1. Read the workspace segment from the key.
-2. Look up `studio_workspaces` and require `owner_id` to equal the key's user segment.
-   If the workspace row is missing, deleted, or the owner does not match, **skip the
-   object** and report it — it stays on legacy behavior.
-3. Rewrite the object with the same bytes and the same `title`/`version`/`createdAt`
-   metadata plus `ownerId` and `workspaceId` (R2 metadata updates require a re-put of
-   the same body; content is byte-identical).
-4. Verify with `head()` that `ownerId` is present and the body hash is unchanged.
-
-- **Preserves owner recovery:** yes, and removes anonymous access for every backfilled object.
-- **Requires:** explicit owner approval, a production R2 write window, and a dry-run
-  report first.
-- **Migration:** none. **D1 writes:** none.
-- **Rollback:** re-put the original metadata set (ownerId removed) per object from the
-  recorded before-state; bodies are never modified, so rollback is metadata-only and
-  idempotent.
-- **Residual:** objects skipped for missing/mismatched workspace rows remain URL-secret
-  and are listed for a follow-up decision.
-
-### Option 2 — Authenticated recovery through an audited migration map
-
-Write the approved key → owner mapping to a checked-in, reviewable artifact and read it
-from the Worker to authorize legacy objects. No R2 writes.
-
-- **Preserves owner recovery:** yes, if the map is complete.
-- **Requires:** a durable code path for a finite legacy set, plus a rule for objects
-  absent from the map (deny → owner loss).
-- **Cost:** permanent authorization surface; not recommended unless Option 1 is refused.
-
-### Option 3 — Quarantine legacy snapshots until ownership is proven
-
-Deny `/api/media/` for unstamped snapshots today.
-
-- **Removes anonymous access:** immediately.
-- **Loses owner recovery:** yes, unless every object is proven first. This conflicts with
-  the directive's stop condition and must not be executed as-is.
-
-### Option 4 — Retain URL-secret behavior under an explicit security exception
-
-No change. Document the accepted exposure with an expiry and a compensating control
-(e.g., snapshots are bounded to 20 per workspace and ids are UUID-based).
-
-- **Preserves owner recovery:** yes. **Removes anonymous access:** no.
-- Only acceptable as a time-boxed exception with the owner's explicit sign-off.
-
-**Recommendation:** Option 1, sequenced as: inventory → dry-run report → owner approval →
-backfill → verification → re-run this suite with the legacy branch removed. Until that
-approval exists, no legacy object is touched.
+The Worker now refuses a snapshot when either ownership field is absent and
+never uses the object key as authorization. Anonymous callers receive `401`,
+unrelated authenticated callers receive `404`, and the owner receives a
+private, no-store response. See `TPI-ARCH-009` for the storage evidence and
+`TPI-ARCH-010` for the route implementation and regression contract.
 
 ## 4. Decision required separately — Groups / Paranormal Teams roles
 

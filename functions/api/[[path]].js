@@ -5288,22 +5288,24 @@ async function handleMediaRequest(path, env, request) {
       return json({ error: "Media file not found." }, 404, { "Cache-Control": "private, no-store" });
     }
   }
-  // Studio recovery snapshots created since this directive carry a
-  // server-written ownerId. Those objects are owner-only. Older snapshots have
-  // no ownerId at all and are deliberately left on their previous behavior
-  // until the owner chooses a legacy policy; denying them here would remove
-  // owner recovery without an approved replacement.
+  // Every Studio recovery snapshot is now server-stamped with both ownership
+  // fields. Do not fall back to public delivery when either field is absent:
+  // the key is a locator, never an authorization credential.
   let ownerStampedSnapshot = false;
-  if (key.startsWith(`${STUDIO_RECOVERY_SNAPSHOT_PREFIX}/`) && env.TPI_MEDIA && typeof env.TPI_MEDIA.head === "function") {
+  if (key.startsWith(`${STUDIO_RECOVERY_SNAPSHOT_PREFIX}/`)) {
+    if (typeof env.TPI_MEDIA.head !== "function") {
+      return json({ error: "Recovery snapshot metadata is unavailable." }, 501, { "Cache-Control": "private, no-store" });
+    }
     let metadata = null;
     try { metadata = await env.TPI_MEDIA.head(key); } catch (error) { metadata = null; }
     const snapshotOwnerId = metadata?.customMetadata?.ownerId || "";
-    if (snapshotOwnerId) {
-      const user = await getSessionUser(request, env);
-      if (!user) return json({ error: "Member login required." }, 401, { "Cache-Control": "private, no-store" });
-      if (snapshotOwnerId !== user.id) return json({ error: "Media file not found." }, 404, { "Cache-Control": "private, no-store" });
-      ownerStampedSnapshot = true;
+    const snapshotWorkspaceId = metadata?.customMetadata?.workspaceId || "";
+    const user = await getSessionUser(request, env);
+    if (!user) return json({ error: "Member login required." }, 401, { "Cache-Control": "private, no-store" });
+    if (!snapshotOwnerId || !snapshotWorkspaceId || snapshotOwnerId !== user.id) {
+      return json({ error: "Media file not found." }, 404, { "Cache-Control": "private, no-store" });
     }
+    ownerStampedSnapshot = true;
   }
   const object = await env.TPI_MEDIA.get(key);
   if (!object) return json({ error: "Media file not found." }, 404);

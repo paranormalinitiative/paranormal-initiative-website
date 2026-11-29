@@ -3,6 +3,10 @@
 Date: 2026-11-28
 Status: **VERIFIED IN PRODUCTION — NO CODE CHANGE REQUIRED**
 
+Superseded for current storage state by `TPI-ARCH-009` and for current media
+authorization by `TPI-ARCH-010`. This record remains the historical proof that
+the server-side stamping release was present before the metadata backfill.
+
 Scope: deployed Worker `theparanormalinitiative`, `functions/api/[[path]].js`,
 the synthetic production QA account, and one disposable QA Studio.
 
@@ -139,9 +143,10 @@ created here.
   Nova document was read, modified, or deleted.
 - No snapshot storage redesign and no key-derived authorization map.
 - No application or release file changed, so no deployment was performed.
-- The 282 legacy objects remain unstamped and remain on their documented
-  legacy behavior. Any backfill still requires the owner approvals recorded in
-  ARCH-004 §3 and §4.
+- At the time of this verification, the 282 previously unstamped objects had
+  not yet been backfilled. `TPI-ARCH-009` records the later completion of that
+  work, and `TPI-ARCH-010` records the strict metadata-only media boundary now
+  used for every snapshot.
 
 ## 6. Reproduction notes
 

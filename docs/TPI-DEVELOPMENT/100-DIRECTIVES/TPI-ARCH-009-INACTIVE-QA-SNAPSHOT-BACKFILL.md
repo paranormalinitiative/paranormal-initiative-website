@@ -44,5 +44,6 @@ deleted after verification.
 
 Groups, member permissions, entitlements, Studios, recordings, Nova
 documents, D1 rows, and application source were unchanged. The storage
-backfill is complete; removing the now-unneeded unstamped-object fallback is a
-separate code change requiring its own certification and deployment.
+backfill is complete. Strict metadata-only media authorization is recorded in
+[TPI-ARCH-010](TPI-ARCH-010-STRICT-RECOVERY-SNAPSHOT-AUTHORIZATION.md) and
+requires its own certification and deployment.
