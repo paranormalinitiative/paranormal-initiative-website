@@ -623,6 +623,8 @@
           <span>Continue exploring this author's work.</span>
           <a href="${profile.href}">${profile.label}</a>
         `;
+        const navigation = article.querySelector(".article-navigation");
+        if (navigation) article.appendChild(navigation);
       }
 
       async function loadEngagement() {

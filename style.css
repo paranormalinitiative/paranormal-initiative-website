@@ -3314,6 +3314,13 @@ footer {
     padding-top: 32px;
 }
 
+.paper-single-textbox > .article-navigation {
+    max-width: none;
+    margin-top: 24px;
+    padding: 24px 0 0;
+    border-top: 1px solid var(--border-subtle);
+}
+
 .paper-author-note {
     max-width: 980px;
     margin: 22px auto 0;
