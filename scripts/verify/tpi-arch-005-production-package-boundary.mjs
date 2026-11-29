@@ -62,7 +62,11 @@ check("asset boundary rejects protected paths by contract", () => {
 
 check("StudioFlow service package remains complete", () => {
   assert.equal(existsSync(join(services, "studioflow", "worker-studioflow.js")), true);
-  assert.equal(existsSync(join(services, "studioflow", "studio", "index.html")), true);
+  // The service Worker strips /studio before asking its own asset binding for
+  // the document, so the staged application package intentionally has the
+  // StudioFlow entry at its package root.
+  assert.equal(existsSync(join(services, "studioflow", "index.html")), true);
+  assert.equal(existsSync(join(services, "studioflow", "assets", "index-m1zxhdyf.js")), true);
   assert.equal(existsSync(join(services, "studioflow", "wrangler.toml")), true);
 });
 
