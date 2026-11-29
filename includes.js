@@ -190,7 +190,7 @@
 
     await new Promise((resolve, reject) => {
       const script = document.createElement("script");
-      script.src = "/member-shell.js?v=66";
+      script.src = "/member-shell.js?v=67";
       script.dataset.tpiMemberShellAuto = "1";
       script.onload = resolve;
       script.onerror = reject;

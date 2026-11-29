@@ -15,7 +15,7 @@ const files = execFileSync('git', ['ls-files', '*.html'], { cwd: root, encoding:
   .filter((file) => !excluded.has(file) && !file.startsWith('haunted-location-directory/'));
 const expected = new Map([
   ['member-shell.css', '65'],
-  ['member-shell.js', '66'],
+  ['member-shell.js', '67'],
   ['member-login.js', '53'],
   ['profile-style.js', '2'],
   ['includes.js', '20'],
@@ -36,7 +36,7 @@ for (const file of files) {
 const includes = readFileSync(resolve(root, 'includes.js'), 'utf8');
 for (const [assignment, asset, version] of [
   ['stylesheet.href', 'member-shell.css', '65'],
-  ['script.src', 'member-shell.js', '66'],
+  ['script.src', 'member-shell.js', '67'],
 ]) {
   const match = includes.match(new RegExp(`${assignment} = "/${asset.replaceAll('.', '\\.')}(?:\\?v=([0-9]+))?"`));
   if (!match || match[1] !== version) failures.push(`includes.js: injected ${asset} has ${match?.[1] ?? 'no version'}; expected ${version}`);
