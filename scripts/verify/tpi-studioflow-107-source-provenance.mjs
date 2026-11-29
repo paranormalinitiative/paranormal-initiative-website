@@ -41,6 +41,7 @@ const releaseBaseline = JSON.parse(fs.readFileSync(maintainedBaseline, "utf8"));
 const knownGoodJavaScript = releaseBaseline.expectedAssets.javaScript.sha256;
 const knownGoodCss = releaseBaseline.expectedAssets.css.sha256;
 const approvedSourceCommit = releaseBaseline.source.approvedCommit;
+const previouslyApprovedSourceCommit = releaseBaseline.source.previousApprovedCommit;
 
 const FIXTURE_JS = "console.log(\"tpi-107 fixture application\");\n";
 const FIXTURE_CSS = "body { font-family: sans-serif; }\n";
@@ -117,9 +118,9 @@ function makeFixtureStageTarget(name) {
   const stageTarget = path.join(fixtureRoot, `${name}-stage`);
   fs.mkdirSync(stageTarget, { recursive: true });
   fs.writeFileSync(path.join(stageTarget, "index.html"),
-    "<!doctype html>\n<html><head><script>/* TPI site-theme bridge: fixture */</script></head><body></body></html>\n");
+    "<!doctype html>\n<html><head><script src=\"/studio/theme-adapter.js\" defer></script></head><body></body></html>\n");
   for (const bridge of [
-    "workspace-asset-state-bridge.js", "brand-heading-bridge.js", "production-lock-bridge.js",
+    "theme-adapter.js", "workspace-asset-state-bridge.js", "brand-heading-bridge.js", "production-lock-bridge.js",
     "workspace-bridge.js", "video-playback-reset-bridge.js", "video-clip-management-bridge.js",
     "audio-soundboard-bridge.js", "backup-bridge.js", "backup-core.mjs", "navigation-bridge.js",
     "studioflow-012-overrides.css"
@@ -314,10 +315,14 @@ check("unauthorized staging surfaces are rejected", () => {
 fs.rmSync(outsideSurface, { recursive: true, force: true });
 
 const mixedTreeHead = git(mixedDevelopmentTree, "rev-parse", "HEAD");
-const mixedWrongCommitRun = runStaging(["--verify-only", "--source-worktree", mixedDevelopmentTree]);
-check("the mixed development tree cannot be a source worktree (wrong commit)", () => {
+const mixedWrongCommitRun = runStaging([
+  "--verify-only",
+  "--source-worktree", mixedDevelopmentTree,
+  "--source-commit", previouslyApprovedSourceCommit
+]);
+check("an explicitly stated non-approved source commit is rejected", () => {
   assert.notEqual(mixedWrongCommitRun.status, 0);
-  assert.match(`${mixedWrongCommitRun.stderr}${mixedWrongCommitRun.stdout}`, /source worktree is not at the approved source commit/);
+  assert.match(`${mixedWrongCommitRun.stderr}${mixedWrongCommitRun.stdout}`, /unexpected source commit/);
 });
 
 const mixedDirtyState = git(mixedDevelopmentTree, "status", "--porcelain");

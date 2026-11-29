@@ -45,6 +45,7 @@ const defaultStageTarget = path.join(repoRoot, "studio");
 const buildExcludedPaths = new Set(["node_modules", "dist", ".git"]);
 
 const maintainedBridgeFiles = [
+  "theme-adapter.js",
   "workspace-asset-state-bridge.js",
   "brand-heading-bridge.js",
   "production-lock-bridge.js",
@@ -395,11 +396,17 @@ function runBuild(buildRoot) {
 /* ------------------------------------------------------------------ */
 
 function extractThemeBridge(currentIndexHtml) {
-  const match = currentIndexHtml.match(/<script>\s*\/\* TPI site-theme bridge:[\s\S]*?<\/script>/);
-  if (!match) {
-    throw new Error("The maintained TPI site-theme bridge was not found in the staged studio/index.html");
-  }
-  return match[0];
+  const inlineMatch = currentIndexHtml.match(/<script>\s*\/\* TPI site-theme bridge:[\s\S]*?<\/script>/);
+  if (inlineMatch) return inlineMatch[0];
+
+  // The current integration keeps the theme adapter as a Studio-owned file so
+  // the application boundary owns its tokens and semantic state colors. Keep
+  // accepting the older inline form for disposable provenance fixtures and
+  // previously approved source snapshots.
+  const externalMatch = currentIndexHtml.match(/<script\s+src="\/studio\/theme-adapter\.js"[^>]*><\/script>/);
+  if (externalMatch) return externalMatch[0];
+
+  throw new Error("The maintained TPI site-theme bridge was not found in the staged studio/index.html");
 }
 
 function extractMaintainedExternalScripts(currentIndexHtml) {
