@@ -1,5 +1,18 @@
 # TPI Current Development Status
 
+## 2026-11-28 — Final snapshot metadata backfill completed
+
+Status: **COMPLETED — ALL 282 SNAPSHOTS STAMPED.**
+
+The final 134 inactive synthetic-QA snapshots were re-put with identical
+bodies and ETags, adding only server-derived `ownerId` and `workspaceId`
+metadata. A final read-only inventory confirms 282/282 objects carry both
+metadata fields, with zero owner or workspace mismatches. The total remains
+282, and anonymous live media access returns 401 with `private, no-store`.
+Groups, member permissions, Studios, recordings, and Nova documents were
+untouched. See
+[TPI-ARCH-009](100-DIRECTIVES/TPI-ARCH-009-INACTIVE-QA-SNAPSHOT-BACKFILL.md).
+
 ## 2026-11-28 — Inactive owner snapshot metadata backfill
 
 Status: **COMPLETED — INACTIVE OWNER GROUP ONLY.**
