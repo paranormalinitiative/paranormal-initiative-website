@@ -1,5 +1,33 @@
 # TPI Current Development Status
 
+## 2026-11-29 — Nova editorial workflow controls deployed
+
+Status: **DEPLOYED AND LIVE VERIFIED.**
+
+Standalone Nova now shows the linked Education Center article's contributor-safe
+editorial state and exposes Submit for review, Withdraw submission, Resubmit for
+review, and Start new revision when the server-authoritative workflow allows
+them. Submitted, in-review, and approved content is locked in the editor;
+reviewer feedback is visible only when marked for the contributor. Reviewer and
+Publisher authority remains in the protected Administration Center. Nova Edit
+inside StudioFlow does not render this panel.
+
+Existing Nova documents, revisions, folders, permissions, Groups, Studios,
+recordings, and public article snapshots were preserved. No production
+migration or data mutation was performed. See [Nova Editorial Workspace
+Workflow Controls](300-COMPLETED-WORK/2026-11-29-NOVA-EDITORIAL-WORKSPACE-WORKFLOW-CONTROLS.md).
+
+Release `rel-569f6deba9e6-6ba921d6ed78` deployed website/member/Groups Worker
+`437a149a-4c25-429a-a10a-e0f0da5796af`, StudioFlow Worker
+`890937a6-6841-47a2-a113-c5fcc1b88679`, and Nova Worker
+`8a653166-9635-4c18-8ee4-c03217889e7f` at 100% traffic. Rollback targets are
+website `57e22606-7110-4fe9-a50f-28a9c0054007`, StudioFlow
+`296fb35e-d783-49fa-b76b-2cb1cabbf615`, and Nova
+`0e40fe0b-1fb1-48cb-9b00-3d0f5397f7cb`. Full certification passed 61 gates;
+Nova browser acceptance passed 144/144; live anonymous smoke passed 10/10;
+live isolated Firefox passed 65/65; and the canonical/legacy host monitor
+passed 14/14.
+
 ## 2026-11-29 — Production application packages fully separated and audited
 
 Status: **DEPLOYED AND LIVE VERIFIED.**
