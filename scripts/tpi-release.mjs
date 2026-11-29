@@ -44,8 +44,9 @@ import {
   verifyCertification,
   writeCertification,
 } from "./release-certification.mjs";
-import { classifyReleaseImpact, PROTECTED_APPLICATION_PREFIXES, protectedApplicationDifferences, protectedApplicationScope } from "./release-impact.mjs";
+import { classifyReleaseImpact, protectedApplicationDifferences, protectedApplicationScope } from "./release-impact.mjs";
 import { classifyReleaseTier, previousCertifiedCommit } from "./release-tier.mjs";
+import { isProductionApplicationAsset } from "./production-asset-boundary.mjs";
 
 const repoRoot = resolve(new URL("..", import.meta.url).pathname);
 const studioFlowRoot = process.env.STUDIOFLOW_ROOT || "/Users/toddknipple/Documents/StudioFlow/web";
@@ -189,7 +190,7 @@ function assertProtectedApplicationIntegrity(previousManifest, stagedCandidateRo
   // move even though the application bytes remain certified in their packages.
   if (independentApplicationServices) {
     const duplicated = stagedAssets
-      .filter(entry => PROTECTED_APPLICATION_PREFIXES.some(prefix => entry.path.startsWith(prefix)))
+      .filter(entry => isProductionApplicationAsset(entry.path))
       .map(entry => entry.path);
     if (duplicated.length) fail(`independent application services require protected application assets to be absent from the website candidate: ${duplicated.slice(0, 12).join(", ")}${duplicated.length > 12 ? `, +${duplicated.length - 12} more` : ""}`);
     return;
