@@ -34,6 +34,14 @@ executing the application in its own Worker. `wrangler.local.toml` and
 `wrangler.dev.toml` intentionally omit the bindings; the official local
 acceptance environment remains `http://127.0.0.1:8787/studio/`.
 
+The independent Workers now also declare production Custom Domains:
+`studio.paranormalinitiative.com` for StudioFlow and
+`nova.paranormalinitiative.com` for Nova. Production sets the shared cookie
+domain only for controlled TPI hosts. The main host remains the member login
+front door, and the migration preserves the existing host-only session while
+the browser receives the shared cookie. Local and development configurations
+remain host-only and do not declare these Custom Domains.
+
 The certified release candidate contains three independently hashed packages:
 
 - the website candidate;
@@ -42,6 +50,7 @@ The certified release candidate contains three independently hashed packages:
 
 The complete production package split completed on 2026-11-29. The exact
 deployment record is [Application Service Separation Release](../300-COMPLETED-WORK/2026-11-29-APPLICATION-SERVICE-SEPARATION-RELEASE.md).
+The subsequent Custom Domain cutover is recorded in [Application Subdomain Cutover](../300-COMPLETED-WORK/2026-11-29-APPLICATION-SUBDOMAIN-CUTOVER.md).
 
 Production deployment order is:
 
