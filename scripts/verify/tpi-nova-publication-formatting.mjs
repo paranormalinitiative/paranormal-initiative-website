@@ -17,7 +17,7 @@ const checks = [
   ["research paper creation uses a catalog destination", editor.includes('destination: "education-area-investigation-science.html"')],
   ["the former research-paper destination has a compatibility page", existsSync(alias) && read("research-papers.html").includes("education-center.html")],
   ["older research papers remain in the Investigation Science shelf", educationCenter.includes('"research-papers.html": "education-area-investigation-science.html"')],
-  ["published article back links use the canonical subject route", published.includes('getDestinationHref') && published.includes('education-area-investigation-science.html')],
+  ["published article back links keep destination labels and routes aligned", published.includes("getDestinationMeta") && published.includes('"Research Papers"') && published.includes('label: "Investigation Science"') && published.includes('education-area-investigation-science.html')],
   ["published articles style tables at the reading width", style.includes(".lesson-reading-copy table") && style.includes("width: 100%")],
   ["published tables style headers and cells", style.includes(".lesson-reading-copy th") && style.includes(".lesson-reading-copy td")],
   ["the narrow table sentinel is repaired site wide", style.includes('table[style*="width:40px"]') && style.includes('width: 100% !important')],

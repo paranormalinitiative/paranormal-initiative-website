@@ -59,11 +59,39 @@
     return parts.join(" · ");
   }
 
-  function getDestinationHref(destination) {
-    const normalized = String(destination || "");
-    return normalized === "research-papers.html"
-      ? "education-area-investigation-science.html"
-      : normalized || "education-center.html";
+  function getDestinationMeta(destination, destinationLabel) {
+    const normalized = String(destination || "").trim();
+    const knownDestinations = {
+      "research-papers.html": {
+        href: "education-area-investigation-science.html",
+        label: "Investigation Science"
+      },
+      "Research Papers": {
+        href: "education-area-investigation-science.html",
+        label: "Investigation Science"
+      },
+      "education-area-investigation-science.html": {
+        href: "education-area-investigation-science.html",
+        label: "Investigation Science"
+      },
+      "Investigation Science": {
+        href: "education-area-investigation-science.html",
+        label: "Investigation Science"
+      },
+      "education-center.html": {
+        href: "education-center.html",
+        label: "Research Library"
+      },
+      education: {
+        href: "education-center.html",
+        label: "Research Library"
+      }
+    };
+    if (knownDestinations[normalized]) return knownDestinations[normalized];
+    return {
+      href: normalized || "education-center.html",
+      label: String(destinationLabel || "Research Library").trim() || "Research Library"
+    };
   }
 
   function getArticleMediaLabel(article) {
@@ -101,6 +129,7 @@
   }
 
   const contributionType = getArticleDisplayType(article);
+  const destinationMeta = getDestinationMeta(article.destination, article.destinationLabel);
   document.body.dataset.articleAuthorUsername = article.authorUsername || "";
   document.body.dataset.articleAuthorName = article.author || article.authorDisplayName || "";
   document.title = `${article.title} | The Paranormal Initiative`;
@@ -113,7 +142,7 @@
       <div class="lesson-reading-copy">${formatPublishedBody(article.bodyHtml || article.articleHtml || "")}</div>
     </article>
     <section class="lesson-navigation-band">
-      <a class="portal-button" href="${escapeHtml(getDestinationHref(article.destination))}">Back to ${escapeHtml(article.destinationLabel || "Research Library")}</a>
+      <a class="portal-button" href="${escapeHtml(destinationMeta.href)}">Back to ${escapeHtml(destinationMeta.label)}</a>
     </section>
   `;
   window.dispatchEvent(new CustomEvent("tpi:article-ready", { detail: { article } }));
