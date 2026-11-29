@@ -7803,3 +7803,23 @@ is not currently displayed. Details are in
   republishing refusal. Administration Center TypeScript/Vite build passed.
 - Production release and authenticated browser acceptance: pending the guarded
   release workflow.
+
+## Administration Center owner acceptance (2026-11-29)
+
+The canonical protected `/admin-panel` was reviewed in Todd Wayne's
+authenticated Firefox session. Owner-only governance, creator, membership,
+community, content, system, security, audit, and Help Desk surfaces rendered
+with server-derived data. The Education Center queue showed the orb research
+paper published under Todd Wayne.
+
+The dashboard and staff/source labels were corrected so the current center no
+longer presents itself as a separate preview. The shared member shell now
+ignores only expected navigation-abort errors during page replacement and still
+reports real sidebar failures. No permission, Group, StudioFlow, Nova,
+recording, media, or member data changed.
+
+Local verification passed: Administration Center contract 95/95, admin
+functional contract 16/16, navigation 13/13, source contract 9/9, analytics
+11/11, and isolated Firefox acceptance 32/32. Mutation controls were inspected
+but not submitted against the owner's live account. The guarded production
+release and post-deployment owner acceptance remain the next release step.

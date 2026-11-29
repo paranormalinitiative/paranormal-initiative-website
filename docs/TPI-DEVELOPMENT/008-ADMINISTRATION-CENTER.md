@@ -1,5 +1,21 @@
 # Administration Center
 
+## Current canonical state (2026-11-29)
+
+The protected Administration Center is now served at `/admin-panel` from the
+canonical Administration Center package. The owner acceptance review covered
+the owner-only navigation, governance, creator access, membership inspection,
+community moderation, content publishing, system settings, security, audit,
+and Help Desk surfaces. The package uses the existing server-side authorization
+and audit contracts; it does not change Groups, member permissions, StudioFlow,
+Nova, recordings, or private media.
+
+The owner-facing dashboard now describes the canonical center directly. The
+shared member shell also treats expected navigation cancellation during page
+replacement as normal browser lifecycle behavior while retaining visible
+errors for genuine sidebar failures. The detailed owner acceptance record is
+[`2026-11-29-ADMINISTRATION-CENTER-OWNER-ACCEPTANCE.md`](300-COMPLETED-WORK/2026-11-29-ADMINISTRATION-CENTER-OWNER-ACCEPTANCE.md).
+
 ## 2026-11-15 command-center audit
 
 The preview now has a streamlined Command Center layer on top of the existing

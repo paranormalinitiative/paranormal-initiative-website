@@ -503,7 +503,9 @@
         sidebar.innerHTML = html;
       }
     } catch (e) {
-      console.error("Failed to load member sidebar:", e);
+      var sidebarError = e && typeof e === "object" ? (e.name || "Error") + (e.message ? ": " + e.message : "") : String(e);
+      if (/AbortError|aborted|navigation/i.test(sidebarError)) return;
+      console.error("Failed to load member sidebar:", sidebarError);
       return;
     }
 
