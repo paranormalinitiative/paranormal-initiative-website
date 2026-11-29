@@ -88,6 +88,14 @@ check("application theme ownership is an app asset, not website injection", () =
   assert.match(website, /!isProtectedApplicationDocument/);
 });
 
+check("future application hosts normalize only their own root paths", () => {
+  assert.match(boundaries, /studio\.paranormalinitiative\.com/);
+  assert.match(boundaries, /nova\.paranormalinitiative\.com/);
+  assert.match(boundaries, /applicationPathForRequest/);
+  assert.match(studio, /applicationPathForRequest\(request, "studioflow"\)/);
+  assert.match(nova, /applicationPathForRequest\(request, "nova"\)/);
+});
+
 const failed = checks.filter(row => !row.pass);
 console.log(`\nTPI-ARCH-004 application separation: ${checks.length - failed.length}/${checks.length} passed`);
 if (failed.length) process.exitCode = 1;
