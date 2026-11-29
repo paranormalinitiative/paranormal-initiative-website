@@ -1,7 +1,7 @@
 # TPI-ARCH-010 — Strict Recovery Snapshot Authorization
 
 Date: 2026-11-28  
-Status: **IMPLEMENTED — RELEASE CERTIFICATION REQUIRED**
+Status: **DEPLOYED AND LIVE VERIFIED**
 
 ## Objective
 
@@ -55,6 +55,22 @@ No Groups or member-permission behavior changed. No Studio, recording, Nova
 document, D1 row, or R2 object was deleted. The storage metadata backfill that
 preceded this repair preserved all 282 snapshot bodies, keys, sizes, and ETags.
 
-Production completion requires the normal clean-tree preflight, guarded
-deployment, and isolated Firefox live acceptance. The release record and
-current status must be updated with the resulting release and Worker version.
+Production completion required the normal clean-tree preflight, guarded
+deployment, and isolated Firefox live acceptance.
+
+## Production completion
+
+| Field | Result |
+| --- | --- |
+| Source commit | `7d8e2abf3cd7694a94d8ba5d4e0088fdb75c6b66` |
+| Release | `rel-7d8e2abf3cd7-054c68ae233a` |
+| Worker version | `04f201cd-855f-46a2-b4ca-a82611d2c9c7` |
+| Rollback version | `9586294b-d626-44e4-b6b8-1129a4b8494c` |
+| Preflight | Tier 1 shared-API profile, 30 gates passed |
+| Anonymous production smoke | 10/10 |
+| Isolated Firefox production acceptance | 65/65 |
+| Traffic confirmation | 100% on the new Worker |
+
+The deployable candidate preserved the approved StudioFlow and Nova bytes.
+No D1 migration ran, and no production Studio, recording, Group, member
+permission, or Nova document was changed.

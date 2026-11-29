@@ -67,22 +67,20 @@ finish with `READY`. `release:production` must finish with
 ## Latest verified release record
 
 The latest successful application deployment used website source commit
-`866d7dceb6aa59cb7e419bb33a64cfb483a2e5f8` and authoritative StudioFlow
+`7d8e2abf3cd7694a94d8ba5d4e0088fdb75c6b66` and authoritative StudioFlow
 source commit `2d48f07c64723031a056eea37ed6d611a957d076`. Release
-`rel-866d7dceb6aa-baa4d7bef88a` deployed Worker version
-`0994ee34-a351-4736-b0c5-e4db53ec4803` on 2026-11-28. The immediate rollback
-reference is `1d3b2dd6-02f6-4732-8fc0-d9abdf534df7`. The detailed record is
-`300-COMPLETED-WORK/2026-11-28-STUDIOFLOW-COMPLETE-AUDIT-AND-MIC-VOLUME-REPAIR.md`.
+`rel-7d8e2abf3cd7-054c68ae233a` deployed Worker version
+`04f201cd-855f-46a2-b4ca-a82611d2c9c7` on 2026-11-29. The immediate rollback
+reference is `9586294b-d626-44e4-b6b8-1129a4b8494c`. The detailed record is
+`100-DIRECTIVES/TPI-ARCH-010-STRICT-RECOVERY-SNAPSHOT-AUTHORIZATION.md`.
 
-That Tier-1 StudioFlow release passed 31 certified preflight gates, including
-the normal-input 21/21 and RØDE-first quiet-input 21/21 microphone regressions,
-the zero-volume setup and Settings meter regressions,
-Studio lifecycle, ownership, deletion, Notes, mobile, protected-application,
-Cloudflare, rollback, and guarded Wrangler checks. Production then passed
-anonymous smoke 10/10 and isolated Firefox Developer Edition acceptance 65/65;
-the new Worker was confirmed at 100% traffic. It made no production schema
-migration, R2 deletion, Crossroads mutation, or owner-browser storage change.
-Every future release must execute the commands above again.
+That Tier-1 shared-API release passed 30 certified preflight gates, including
+the complete protected-application, StudioFlow, Notes, mobile, Cloudflare,
+rollback, and guarded Wrangler checks. Production then passed anonymous smoke
+10/10 and isolated Firefox Developer Edition acceptance 65/65; the new Worker
+was confirmed at 100% traffic. It made no production schema migration, R2
+deletion, Crossroads mutation, or owner-browser storage change. Every future
+release must execute the commands above again.
 
 The production command opens a new isolated Firefox Developer Edition profile
 and authenticates with the dedicated synthetic `qa-studioflow-*` member account

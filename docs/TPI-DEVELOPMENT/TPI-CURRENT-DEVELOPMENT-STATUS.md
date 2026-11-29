@@ -15,7 +15,7 @@ untouched. See
 
 ## 2026-11-28 — Strict recovery-snapshot authorization implemented
 
-Status: **IMPLEMENTED — CERTIFICATION AND LIVE RELEASE IN PROGRESS.**
+Status: **DEPLOYED AND LIVE VERIFIED.**
 
 The recovery-snapshot media route now requires authenticated access and both
 server-written `ownerId` and `workspaceId` metadata. Missing or incomplete
@@ -25,6 +25,13 @@ the object body is read, and the key remains only a locator. Snapshot creation,
 listing, restore, retention, Groups, member permissions, Studios, recordings,
 and Nova documents are unchanged. See
 [TPI-ARCH-010](100-DIRECTIVES/TPI-ARCH-010-STRICT-RECOVERY-SNAPSHOT-AUTHORIZATION.md).
+
+Release `rel-7d8e2abf3cd7-054c68ae233a` deployed Worker
+`04f201cd-855f-46a2-b4ca-a82611d2c9c7` at 100% traffic from source commit
+`7d8e2abf3cd7694a94d8ba5d4e0088fdb75c6b66`. Preflight passed 30 gates;
+anonymous production smoke passed 10/10; isolated Firefox production
+acceptance passed 65/65. Rollback is
+`9586294b-d626-44e4-b6b8-1129a4b8494c`.
 
 ## 2026-11-28 — Inactive owner snapshot metadata backfill
 
