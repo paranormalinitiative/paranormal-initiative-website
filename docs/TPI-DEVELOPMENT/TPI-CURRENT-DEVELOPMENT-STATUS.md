@@ -2,7 +2,7 @@
 
 ## 2026-11-29 — Durability priorities implemented and browser-audited
 
-Status: **IMPLEMENTED LOCALLY — 1,340/1,340 site-wide checks; guarded release pending.**
+Status: **DEPLOYED AND LIVE VERIFIED — 1,340/1,340 site-wide checks.**
 
 The release workflow now verifies the live production migration ledger without
 applying SQL, protects StudioFlow/Nova build boundaries with source and byte
@@ -19,6 +19,13 @@ R2 objects, Studios, recordings, permissions, Groups, or Nova documents were
 changed by this implementation. See
 [Durability priorities implementation](300-COMPLETED-WORK/2026-11-29-DURABILITY-PRIORITIES-IMPLEMENTATION.md)
 and [Site-wide visual and responsive audit](200-AUDITS/2026-11-29-SITE-WIDE-VISUAL-RESPONSIVE-AUDIT.md).
+
+Production release `rel-610acce1532b-6b8d1b7471fb` is serving Worker
+`4ae3b0f0-b802-4e8c-b94c-80efc3efe70a` at 100% traffic from source commit
+`610acce1532bb6156e9b8bfb466e20d163b3f29e`. Anonymous production smoke
+passed 10/10 and isolated Firefox Developer Edition production acceptance
+passed 65/65. Rollback is
+`04f201cd-855f-46a2-b4ca-a82611d2c9c7`.
 
 ## 2026-11-29 — Production D1 ledger and Administration Center audit complete
 
