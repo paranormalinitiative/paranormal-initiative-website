@@ -252,11 +252,11 @@ export function buildManifest({ candidateRoot, source, tier, gates, schema, buil
   const configuration = hashTree(join(candidateRoot, CANDIDATE_CONFIGURATION_DIRECTORY));
   const applicationServices = existsSync(join(candidateRoot, "application-services"))
     ? hashTree(join(candidateRoot, "application-services"))
-    : [];
+    : null;
   if (!assets.length) refuse("EMPTY_CANDIDATE", "candidate contains no deployable assets");
   if (!worker.some((entry) => entry.path === "worker.js")) refuse("MISSING_WORKER_ENTRY", "candidate does not contain worker.js");
   if (!configuration.some((entry) => entry.path === "wrangler.toml")) refuse("MISSING_RELEASE_CONFIGURATION", "candidate does not contain the release configuration");
-  const deployable = { assets, worker, configuration, applicationServices };
+  const deployable = { assets, worker, configuration, ...(applicationServices ? { applicationServices } : {}) };
   const manifest = {
     schemaVersion: SCHEMA_VERSION,
     releaseId: computeReleaseId(source.websiteCommit, deployable),
