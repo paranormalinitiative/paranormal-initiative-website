@@ -1,5 +1,27 @@
 # TPI Current Development Status
 
+## 2026-11-29 — Nova paper image publication path repaired site-wide
+
+Status: **DEPLOYED AND LIVE VERIFIED.**
+
+Linked Nova papers now use the server-side publication renderer and the
+explicit Paper Editor workflow action. The client no longer supplies published
+HTML for this path, and the old static download action is not used for linked
+Nova documents. Durable image assets can be included without exceeding the
+Nova document storage limit.
+
+The orb research paper is published under Todd Wayne in Research Papers →
+Investigation Science. The attached illustration renders on the public article,
+the tables and headings remain structured, and the Education Center return link
+is canonical. See [Nova Paper Image and Publication Path Repair](300-COMPLETED-WORK/2026-11-29-NOVA-PAPER-IMAGE-PUBLICATION-REPAIR.md).
+
+Release `rel-4b77653ec74d-2093a8036153` deployed Worker
+`97e439f9-3574-4a18-bc6c-295e5e2c6060` from source commit
+`4b77653ec74df5b51dfde48ab890a7ba66eb4a01`. Full preflight passed 57 gates,
+live anonymous smoke passed 10/10, and isolated production Firefox acceptance
+passed 65/65. No member permissions, Groups, StudioFlow, recordings, or
+unrelated Nova documents were changed.
+
 ## 2026-11-29 — Nova publication formatting and research paper route repaired
 
 Status: **DEPLOYED AND LIVE VERIFIED.**
