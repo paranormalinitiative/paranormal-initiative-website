@@ -1,16 +1,16 @@
 {
   "schemaVersion": 1,
-  "recordedDirective": "2026-11-29-STUDIOFLOW-DESTINATION-DELIVERY-READINESS",
-    "description": "Release baseline for the StudioFlow operating-system-default microphone selection, explicit device persistence, stale-device fallback, RØDE virtual-route guidance, quiet external microphone meter repairs, post-volume host meter behavior and theme-independent green signal fill; permanent-deletion acknowledgement repair; Voice FX worklet path repair; Nova Edit entrypoint; protected destination workflow; connected YouTube/Facebook Live destination creation; and canonical TPI website navigation from independent-host exits. Device diagnostics remain silent; host program meters and program mix follow Mic volume; deletion safety gates remain enforced; provider credentials remain server-side.",
+  "recordedDirective": "2026-11-30-STUDIOFLOW-MICROPHONE-METER-RECOVERY",
+  "description": "Release baseline for the StudioFlow operating-system-default microphone selection, explicit device persistence, stale-device fallback, RØDE virtual-route guidance, quiet external microphone meter repairs, suspended Firefox microphone-meter recovery, post-volume host meter behavior and theme-independent green signal fill; permanent-deletion acknowledgement repair; Voice FX worklet path repair; Nova Edit entrypoint; protected destination workflow; connected YouTube/Facebook Live destination creation; and canonical TPI website navigation from independent-host exits. Device diagnostics remain silent; host program meters and program mix follow Mic volume; deletion safety gates remain enforced; provider credentials remain server-side.",
   "source": {
     "repository": "/Users/toddknipple/Documents/StudioFlow/web",
-      "approvedCommit": "7f7d922c40b3ebcac99a1f0a056afbd07a9359f8",
-      "previousApprovedCommit": "9c43543776331bf59db7a5188731c2c200176e28"
+    "approvedCommit": "e06de70fc092e21434b3141f871d147f7fc47f9d",
+    "previousApprovedCommit": "7f7d922c40b3ebcac99a1f0a056afbd07a9359f8"
   },
   "expectedAssets": {
     "javaScript": {
-      "name": "index-CMzGtycc.js",
-      "sha256": "9f49269014b79cbcbf578fe6f172bd32650e8bff81fbef989d8b89cf384540dd"
+      "name": "index-DtSyLzF2.js",
+      "sha256": "88f83e6210df3cd4bb543d385918d4f9fc579da59feba2b5e56088e7bd9cc630"
     },
     "css": {
       "name": "index-BY1LV2YL.css",
