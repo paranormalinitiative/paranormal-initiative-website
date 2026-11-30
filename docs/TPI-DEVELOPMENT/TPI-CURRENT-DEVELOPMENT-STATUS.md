@@ -7959,3 +7959,30 @@ library without changing Steve's or Bill's records. The repair was deployed in
 `9bc5e019-701a-4a5b-bd73-d606572e877c`, and Nova
 `bb65963a-692b-4fd9-b09a-b1e888b2b864`. See
 `300-COMPLETED-WORK/2026-11-30-NOVA-GHOSTOLOGY-OWNER-LIBRARY-REPAIR.md`.
+
+# Age-independent member content controls — 2026-11-30
+
+The age-based restriction on member-owned content is removed. Members can edit
+and delete their own articles, Community Feed posts, and Community Feed
+comments regardless of when those records were created, including older
+Ghostology and other previously labeled legacy content. Hidden content remains
+available to its owner for management. Nova now exposes an explicit `Remove
+article` action that removes public publication while preserving the structured
+document, revisions, Trash state, and audit history.
+
+The owner and authorized editorial administrators can moderate another
+member's articles, posts, and comments through the protected moderation
+controls. Ordinary members remain ownership-scoped. Steve's and Bill's records
+were not reassigned or changed by this repair.
+
+The guarded production release `rel-7c187fe6bf03-dec1c7a8de6d` deployed source
+commit `7c187fe6bf03ec435befe554a6012c913e6df6e0`. The website Worker is
+`9e52726a-b10e-4fc5-9ea0-cc6f10627690` with rollback
+`79f9c610-8002-435c-98fa-5d069a386af3`; StudioFlow is
+`6ca551db-4a04-4232-b5e9-37fb4fd6b9c1` with rollback
+`c3880bb3-0a0f-403b-aabc-4b5cfdb0bb52`; Nova is
+`dd0c973f-2a42-4dc2-9dfb-96a78976e004` with rollback
+`44797033-9348-4749-8d75-e62757169f62`. Full certification passed 61/61,
+live anonymous smoke passed 10/10, and live isolated Firefox acceptance passed
+65/65. See
+`300-COMPLETED-WORK/2026-11-30-AGE-INDEPENDENT-CONTENT-CONTROLS.md`.
