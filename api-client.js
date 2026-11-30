@@ -132,6 +132,7 @@
     updateCommunityPost: (id, payload) => request(`/community/posts/${encodeURIComponent(id)}`, { method: "PUT", body: payload }),
     deleteOwnCommunityPost: id => request(`/community/posts/${encodeURIComponent(id)}`, { method: "DELETE" }),
     createCommunityComment: (postId, payload) => request(`/community/posts/${encodeURIComponent(postId)}/comments`, { method: "POST", body: payload }),
+    updateCommunityComment: (id, payload) => request(`/community/comments/${encodeURIComponent(id)}`, { method: "PUT", body: payload }),
     deleteCommunityComment: id => request(`/community/comments/${encodeURIComponent(id)}`, { method: "DELETE" }),
     setCommunityReaction: (targetType, targetId, reaction) => request(`/community/${targetType === "comment" ? "comments" : "posts"}/${encodeURIComponent(targetId)}/reactions`, { method: "POST", body: { reaction } }),
     linkPreview: url => request(`/link-preview?url=${encodeURIComponent(url)}`),

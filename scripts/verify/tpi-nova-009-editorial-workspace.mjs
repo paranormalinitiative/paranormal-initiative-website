@@ -32,6 +32,8 @@ const checks = [
   ["legacy article rows open as editable Nova documents", documentList.includes("onOpenLegacy") && documentList.includes("Open in Nova")],
   ["existing articles count as documents instead of disappearing below an empty state", documentList.includes("totalVisibleDocuments") && documentList.includes("!hasVisibleDocuments")],
   ["existing article wording makes editability explicit", documentList.includes("Your papers and articles") && documentList.includes("public version remains unchanged until you publish an edit")],
+  ["owned articles can be removed from the Education Center at any age", api.includes("deleteArticle(articleId: string)") && worker.includes("path.match(/^\\/articles\\/[^/]+\\/publication$/)") && worker.includes("article.author_removed") && worker.includes("publication-age- or")],
+  ["Nova exposes an explicit article removal action", surface.includes("remove-article") && surface.includes("onDeleted") && types.includes("canDeleteArticle")],
   ["Todd Ghostology pages are included in the owner import", ghostologyImport.match(/ON CONFLICT\(id\) DO NOTHING;/g)?.length === 22 && ghostologyImport.includes("legacy-ghostology-101") && ghostologyImport.includes("legacy-ghostology-101-lesson-20") && ghostologyImport.includes("Todd_Wayne")]
 ];
 

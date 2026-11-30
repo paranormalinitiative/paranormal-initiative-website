@@ -715,7 +715,7 @@ function DocumentWorkspace({ item, collections, editorialMode, onBack, onChanged
           ) : null}
         </div>
 
-        {editorialMode ? <EditorialWorkflowPanel itemId={item.id} onStateChange={setEditorialStatus} /> : null}
+        {editorialMode ? <EditorialWorkflowPanel itemId={item.id} onStateChange={setEditorialStatus} onDeleted={() => { onChangedRef.current(); onBackRef.current(); }} /> : null}
 
         <EditorToolbar
           editor={editor}

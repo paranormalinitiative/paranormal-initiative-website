@@ -115,6 +115,7 @@ export interface NovaEditorialWorkflow {
   canWithdraw: boolean;
   canResubmit: boolean;
   canStartRevision: boolean;
+  canDeleteArticle: boolean;
   submittedAt: string | null;
   submittedNovaVersion: number | null;
   publishedAt: string | null;

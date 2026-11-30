@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { CheckCircle2, Clock3, RotateCcw, Send, Undo2 } from "lucide-react";
+import { CheckCircle2, Clock3, RotateCcw, Send, Trash2, Undo2 } from "lucide-react";
 import { describeNovaError, novaApi } from "../lib/api";
 import { formatTimestamp } from "../lib/format";
 import type { NovaEditorialStatusResponse } from "../lib/types";
@@ -7,9 +7,10 @@ import type { NovaEditorialStatusResponse } from "../lib/types";
 interface Props {
   itemId: string;
   onStateChange: (status: NovaEditorialStatusResponse | null) => void;
+  onDeleted: () => void;
 }
 
-type Action = "submit" | "withdraw" | "resubmit" | "revision";
+type Action = "submit" | "withdraw" | "resubmit" | "revision" | "delete";
 
 const statusLabels: Record<string, string> = {
   legacy: "Not enrolled",
@@ -24,7 +25,7 @@ function statusLabel(value?: string) {
   return statusLabels[value || ""] || value || "Unknown";
 }
 
-export function EditorialWorkflowPanel({ itemId, onStateChange }: Props) {
+export function EditorialWorkflowPanel({ itemId, onStateChange, onDeleted }: Props) {
   const [status, setStatus] = useState<NovaEditorialStatusResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState<Action | null>(null);
@@ -58,6 +59,11 @@ export function EditorialWorkflowPanel({ itemId, onStateChange }: Props) {
       if (action === "withdraw") await novaApi.withdrawArticleSubmission(articleId);
       if (action === "resubmit") await novaApi.resubmitArticle(articleId);
       if (action === "revision") await novaApi.startArticleRevision(articleId);
+      if (action === "delete") {
+        await novaApi.deleteArticle(articleId);
+        onDeleted();
+        return;
+      }
       await load();
     } catch (actionError) {
       setError(describeNovaError(actionError));
@@ -108,6 +114,7 @@ export function EditorialWorkflowPanel({ itemId, onStateChange }: Props) {
         {workflow.canWithdraw ? <button type="button" className="nova-button" data-testid="withdraw-submission" disabled={busy !== null} onClick={() => void run("withdraw")}><Undo2 size={14} aria-hidden="true" />{busy === "withdraw" ? "Withdrawing…" : "Withdraw submission"}</button> : null}
         {workflow.canResubmit ? <button type="button" className="nova-button nova-button-primary" data-testid="resubmit-for-review" disabled={busy !== null} onClick={() => void run("resubmit")}><RotateCcw size={14} aria-hidden="true" />{busy === "resubmit" ? "Resubmitting…" : "Resubmit for review"}</button> : null}
         {workflow.canStartRevision ? <button type="button" className="nova-button nova-button-primary" data-testid="start-new-revision" disabled={busy !== null} onClick={() => void run("revision")}><RotateCcw size={14} aria-hidden="true" />{busy === "revision" ? "Opening revision…" : "Start new revision"}</button> : null}
+        {workflow.canDeleteArticle ? <button type="button" className="nova-button nova-button-danger-quiet" data-testid="remove-article" disabled={busy !== null} onClick={() => { if (window.confirm("Remove this article from the Education Center? Your Nova document history will be preserved.")) void run("delete"); }}><Trash2 size={14} aria-hidden="true" />{busy === "delete" ? "Removing…" : "Remove article"}</button> : null}
       </div>
 
       <p className="nova-editorial-footnote">

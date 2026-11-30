@@ -140,10 +140,10 @@ export function DocumentList({ items, collections, view, filterLabel, search, lo
                 >
                   <span className="nova-doc-main">
                     <span className="nova-doc-title">{article.title || "Untitled article"}</span>
-                    <span className="nova-doc-folder">Legacy article · {article.contributionType || "Article"}</span>
+                    <span className="nova-doc-folder">Article · {article.contributionType || "Article"}</span>
                   </span>
                   <span className="nova-doc-meta">
-                    <span className="nova-status nova-status-legacy">Legacy</span>
+                    <span className="nova-status nova-status-active">{article.status === "published" ? "Published" : "Draft"}</span>
                     <span className="nova-doc-updated">{legacyImportingId === article.id ? "Preparing…" : "Open in Nova"}</span>
                   </span>
                 </button>

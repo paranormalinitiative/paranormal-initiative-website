@@ -356,6 +356,10 @@ export async function onRequest(context) {
     if (request.method === "GET" && path === "/editorial/publications") return requirePublisher(request, env, () => handleEditorialPublications(env));
     if (request.method === "GET" && path.match(/^\/editorial\/articles\/[^/]+\/publication$/)) return requirePublisher(request, env, user => handleEditorialPublication(path, env, user));
     if (request.method === "POST" && path.match(/^\/editorial\/articles\/[^/]+\/publish$/)) return requirePublisher(request, env, (user, capabilities) => handleEditorialPublish(path, request, env, user, capabilities));
+    // An article/publication removal is distinct from moving the Nova working
+    // document to Archive or Trash. Owners may remove their own publications
+    // at any age, and editorial managers may remove another member's content.
+    if (request.method === "DELETE" && path.match(/^\/articles\/[^/]+\/publication$/)) return requireContributorArticleAccess(request, env, path, user => handleRemoveArticle(path, env, user));
     if (request.method === "DELETE" && path.startsWith("/articles/")) return requireContributorArticleAccess(request, env, path, user => handleDeleteArticle(path, env, user));
     if (request.method === "GET" && path === "/link-preview") return handleLinkPreview(request, env);
     if (request.method === "GET" && path === "/feed") return handleCommunityFeed(request, env);
@@ -372,6 +376,7 @@ export async function onRequest(context) {
     if (request.method === "DELETE" && path.match(/^\/community\/posts\/[^/]+$/)) return requireMember(request, env, user => handleDeleteCommunityPost(path, env, user));
     if (request.method === "GET" && path.match(/^\/community\/posts\/[^/]+\/comments$/)) return handleListCommunityComments(path, request, env);
     if (request.method === "POST" && path.match(/^\/community\/posts\/[^/]+\/comments$/)) return requireMember(request, env, user => handleCreateCommunityComment(path, request, env, user));
+    if (request.method === "PUT" && path.match(/^\/community\/comments\/[^/]+$/)) return requireMember(request, env, user => handleUpdateCommunityComment(path, request, env, user));
     if (request.method === "DELETE" && path.match(/^\/community\/comments\/[^/]+$/)) return requireMember(request, env, user => handleDeleteCommunityComment(path, env, user));
     if (request.method === "POST" && path.match(/^\/community\/posts\/[^/]+\/reactions$/)) return requireMember(request, env, user => handleSetCommunityReaction(path, request, env, user, "post"));
     if (request.method === "POST" && path.match(/^\/community\/comments\/[^/]+\/reactions$/)) return requireMember(request, env, user => handleSetCommunityReaction(path, request, env, user, "comment"));
@@ -5938,14 +5943,10 @@ async function requireContributorArticleAccess(request, env, path, handler) {
   if (!editorialManager && !(await memberHasCapability(env, user, CAPABILITY.CONTRIBUTOR))) {
     return json({ error: "Contributor or authorized editorial manager access is required." }, 403);
   }
-  const articleId = clean(decodeURIComponent(path.replace(/^\/articles\//, "").split("/")[0] || ""));
-  if (articleId) {
-    const article = await env.TPI_DB.prepare("SELECT destination, article_type AS articleType FROM articles WHERE id = ?").bind(articleId).first();
-    if (article && (isLeadershipOnlyEducationDestination(article.destination) || String(article.articleType || "").toLowerCase() === "tpi video")
-        && !await hasEducationLeadershipAccess(env, user)) {
-      return json({ error: "Only designated TPI leadership can create or edit Ghostology and TPI Videos content.", code: "education_leadership_required" }, 403);
-    }
-  }
+  // Existing-content rights are ownership-scoped, not publication-age- or
+  // source-label-scoped. Destination/type restrictions remain in creation and
+  // metadata-change handlers, while a contributor keeps control of their own
+  // previously created document indefinitely.
   return handler(user);
 }
 
@@ -6125,6 +6126,62 @@ async function handleDeleteArticle(path, env, user) {
   return json({ deleted: true, changed: true, id, documentRemoved: true, removedFromPublic: true, publicEducationCenterPreserved: false, editorialHistoryPreserved: true });
 }
 
+// Removes the article/publication itself while preserving the Nova item and
+// audit history for recovery and accountability. This explicit route keeps the
+// older document-only DELETE behavior available to existing clients, but gives
+// the standalone Nova editor a clear, age-independent publication removal.
+async function handleRemoveArticle(path, env, user) {
+  const id = clean(decodeURIComponent(path.replace(/^\/articles\//, "").replace(/\/publication$/, "")));
+  if (!id) return json({ error: "Article id is required." }, 400);
+  const article = await env.TPI_DB.prepare("SELECT id, title, status, destination, article_type AS contributionType, created_by, nova_item_id AS novaItemId FROM articles WHERE id = ?").bind(id).first();
+  if (!article) return json({ deleted: false, changed: false, id });
+  const editorialManager = await hasEditorialContentManagementAccess(env, user);
+  if (article.created_by !== user.id && !editorialManager) {
+    return json({ error: "You can only remove your own articles." }, 403);
+  }
+  if (article.status === "deleted") {
+    return json({ deleted: true, changed: false, id, removedFromPublic: true, editorialHistoryPreserved: true });
+  }
+
+  const update = await env.TPI_DB.prepare("UPDATE articles SET status = 'deleted', updated_at = CURRENT_TIMESTAMP WHERE id = ? AND status != 'deleted'").bind(id).run();
+  if (!Number(update.meta?.changes || 0)) {
+    return json({ error: "This article changed before removal completed. Refresh before trying again.", code: "ARTICLE_DELETE_CONFLICT" }, 409);
+  }
+
+  // Keep the structured document recoverable, but remove it from active Nova
+  // lists when the associated public article is removed.
+  if (article.novaItemId) {
+    await env.TPI_DB.prepare(`
+      UPDATE nova_items
+      SET status = 'trash',
+          deleted_at = COALESCE(deleted_at, CURRENT_TIMESTAMP),
+          trash_collection_id = COALESCE(trash_collection_id, collection_id),
+          version = version + 1,
+          updated_at = CURRENT_TIMESTAMP
+      WHERE id = ? AND owner_id = ? AND status != 'deleted'
+    `).bind(article.novaItemId, article.created_by).run();
+  }
+
+  await writeAdminAuditLog(env, user, editorialManager && article.created_by !== user.id ? "article.moderation_removed" : "article.author_removed", "article", id, {
+    title: article.title,
+    previousStatus: article.status,
+    destination: article.destination,
+    contributionType: article.contributionType,
+    novaItemId: article.novaItemId,
+    removedFromPublic: true,
+    editorialHistoryPreserved: true
+  });
+  return json({
+    deleted: true,
+    changed: true,
+    id,
+    documentRemoved: Boolean(article.novaItemId),
+    removedFromPublic: true,
+    publicEducationCenterPreserved: false,
+    editorialHistoryPreserved: true
+  });
+}
+
 // TPI-NOVA-004R6C: Contributor submission workflow. Transition rules live in
 // lib/editorial-workflow.js; these handlers load rows, call that module and persist
 // its result in one D1 batch. The Nova version is read from the owned linked item,
@@ -6237,7 +6294,8 @@ async function handleNovaEditorialStatus(path, env, user) {
       publishedAt: latestSubmission?.published_at || null,
       publishedNovaVersion: latestSubmission?.approved_nova_version == null ? null : Number(latestSubmission.approved_nova_version),
       reviewFeedback: status === "changes_requested" ? feedback?.note || null : null,
-      reviewFeedbackAt: status === "changes_requested" ? feedback?.created_at || null : null
+      reviewFeedbackAt: status === "changes_requested" ? feedback?.created_at || null : null,
+      canDeleteArticle: true
     }
   }, 200);
 }
@@ -7520,11 +7578,13 @@ async function handleUpdateCommunityPost(path, request, env, user) {
   const body = normalizeCommunityText(data.body).slice(0, 6000).trim();
   if (!title && !body) return json({ error: "Nothing to update." }, 400);
 
-  // Owner or admin only.
+  // Owner or admin only. The author's ownership remains valid regardless of
+  // when the post was created; a hidden post can still be edited by its author
+  // without becoming visible again.
   const post = await env.TPI_DB.prepare(`
     SELECT id, author_id AS authorId, title, status
     FROM community_posts
-    WHERE id = ? AND status NOT IN ('deleted', 'hidden')
+    WHERE id = ? AND status != 'deleted'
   `).bind(postId).first();
   if (!post) return json({ error: "Post was not found." }, 404);
   if (post.authorId !== user.id && !["owner", "admin"].includes(user.role)) {
@@ -7552,7 +7612,7 @@ async function handleDeleteCommunityPost(path, env, user) {
   const postId = clean(decodeURIComponent(path.match(/^\/community\/posts\/([^/]+)$/)?.[1] || ""));
   if (!postId) return json({ error: "Post id is required." }, 400);
 
-  const post = await env.TPI_DB.prepare("SELECT id, author_id AS authorId FROM community_posts WHERE id = ? AND status NOT IN ('deleted', 'hidden')").bind(postId).first();
+  const post = await env.TPI_DB.prepare("SELECT id, author_id AS authorId FROM community_posts WHERE id = ? AND status != 'deleted'").bind(postId).first();
   if (!post) return json({ deleted: false });
   if (post.authorId !== user.id && !["owner", "admin"].includes(user.role)) {
     return json({ error: "You can only delete your own posts." }, 403);
@@ -7647,13 +7707,30 @@ async function handleCreateCommunityComment(path, request, env, user) {
 async function handleDeleteCommunityComment(path, env, user) {
   const commentId = clean(decodeURIComponent(path.match(/^\/community\/comments\/([^/]+)$/)?.[1] || ""));
   if (!commentId) return json({ error: "Comment id is required." }, 400);
-  const comment = await env.TPI_DB.prepare("SELECT id, author_id AS authorId FROM community_comments WHERE id = ? AND status = 'visible'").bind(commentId).first();
+  // A member may remove their own comment at any age, including one already
+  // hidden by moderation. Owner/admin moderation can remove any comment.
+  const comment = await env.TPI_DB.prepare("SELECT id, author_id AS authorId FROM community_comments WHERE id = ? AND status != 'deleted'").bind(commentId).first();
   if (!comment) return json({ deleted: false });
   if (comment.authorId !== user.id && !["owner", "admin"].includes(user.role)) {
     return json({ error: "You can only delete your own comments." }, 403);
   }
   await env.TPI_DB.prepare("UPDATE community_comments SET status = 'deleted', updated_at = CURRENT_TIMESTAMP WHERE id = ?").bind(commentId).run();
   return json({ deleted: true, id: commentId });
+}
+
+async function handleUpdateCommunityComment(path, request, env, user) {
+  const commentId = clean(decodeURIComponent(path.match(/^\/community\/comments\/([^/]+)$/)?.[1] || ""));
+  if (!commentId) return json({ error: "Comment id is required." }, 400);
+  const data = await readJson(request);
+  const body = normalizeCommunityText(data.body).slice(0, 6000).trim();
+  if (!body) return json({ error: "Comment text is required." }, 400);
+  const comment = await env.TPI_DB.prepare("SELECT id, author_id AS authorId, status FROM community_comments WHERE id = ? AND status != 'deleted'").bind(commentId).first();
+  if (!comment) return json({ error: "Comment was not found." }, 404);
+  if (comment.authorId !== user.id && !["owner", "admin"].includes(user.role)) {
+    return json({ error: "You can only edit your own comments." }, 403);
+  }
+  await env.TPI_DB.prepare("UPDATE community_comments SET body = ?, edited_at = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP WHERE id = ?").bind(body, commentId).run();
+  return json({ ok: true, id: commentId, body, status: comment.status });
 }
 
 async function handleSetCommunityReaction(path, request, env, user, targetType) {

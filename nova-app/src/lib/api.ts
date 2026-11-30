@@ -125,6 +125,10 @@ export const novaApi = {
     return request<{ editorialStatus: string; publicationStatus: string }>(`/../articles/${encodeURIComponent(articleId)}/revision/start`, { method: "POST" });
   },
 
+  deleteArticle(articleId: string) {
+    return request<{ deleted: boolean; changed: boolean; removedFromPublic: boolean }>(`/../articles/${encodeURIComponent(articleId)}/publication`, { method: "DELETE" });
+  },
+
   createItem(body: { title: string; content: NovaContentEnvelope; collectionId?: string | null; templateKey?: string; sourceKind?: string; sourceRef?: string }) {
     return request<{ item: NovaItem }>("/items", { method: "POST", body: JSON.stringify(body) });
   },

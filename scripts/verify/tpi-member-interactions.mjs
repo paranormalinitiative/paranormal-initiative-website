@@ -20,6 +20,7 @@ const shell = read("member-shell.js");
 const login = read("member-login.js");
 const home = read("member-home.html");
 const api = read("functions/api/[[path]].js");
+const client = read("api-client.js");
 const sharedIncludes = read("includes.js");
 const profile = read("member-profile.html");
 const productionConfig = read("wrangler.toml");
@@ -59,6 +60,7 @@ check("Messenger and community text controls support plain-text paste", shell.in
 check("Community file selection classifies MP4 by extension when browsers omit its MIME", home.includes("/\\.(mp4|m4v|mov|webm)$/i.test(file.name || \"\")") && home.includes(".zip,application/zip,application/x-zip-compressed"));
 check("Member Home Friends shortcut opens the existing Friends workspace", home.includes('<a href="friends.html" data-member-discovery-close>Friends</a>') && read("friends.html").includes("data-friends-search"));
 check("Community file uploads are recorded in Files and attached to the feed post", home.includes("window.TPIApi.uploadCommunityMedia") && home.includes("window.TPIApi.createCommunityPost") && api.includes("handleCommunityMediaUpload") && api.includes("const libraryId = await recordMemberUpload(env, user, key, upload)") && api.includes('await insertCommunityAttachments(env, postId, "post", attachments)') && read("lib/member-library.js").includes("WHERE owner_id=? AND kind=?"));
+check("Members can edit or delete their own community content without an age cutoff", client.includes("updateCommunityComment") && api.includes("handleUpdateCommunityComment") && api.includes("status != 'deleted'") && home.includes("data-comment-edit") && home.includes("updateCommunityComment") && api.includes("authorId !== user.id && ![\"owner\", \"admin\"].includes(user.role)"));
 check("Published Nova Education articles are part of the shared member-home discovery feed", api.includes("const socialOnly = url.searchParams.get(\"scope\") === \"community\";") && api.includes("'article' AS type") && home.includes("window.TPIApi.communityFeed(FEED_LIMIT, feedOffset);" ) && home.includes("window.TPIApi.userFeed(profileUser.username, FEED_LIMIT, feedOffset)"));
 check("The member-home refresh notice detects a newly published article as well as a new community post", home.includes("var latest = (latestData.items || [])[0];") && home.includes("getAttribute(\"data-article-id\")") && home.includes("var latestKey = latest ? String(latest.type || \"\")"));
 check("Published article reactions remain member-authenticated and migration-aware", api.includes("handleArticleReactions") && api.includes("requireMember(request, env, user => handleSetArticleReaction") && api.includes("migrationRequired: true") && sharedIncludes.includes("/articles/reactions?pageId="));

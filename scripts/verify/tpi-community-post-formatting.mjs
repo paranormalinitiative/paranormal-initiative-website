@@ -15,6 +15,6 @@ assert.match(home, /return text\.split\(\/\\n\{2,\}\/\)/);
 assert.match(home, /feed-card-body p:last-child/);
 assert.ok(home.includes("'<div class=\"feed-comment-body\">' + renderFeedBody"));
 assert.match(api, /import \{ normalizeCommunityText \} from "\.\.\/\.\.\/lib\/community-text\.js"/);
-assert.equal((api.match(/normalizeCommunityText\(data\.body\)/g) || []).length, 3);
+assert.equal((api.match(/normalizeCommunityText\(data\.body\)/g) || []).length, 4);
 
 console.log("Community post formatting checks passed.");

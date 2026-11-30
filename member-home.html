@@ -5380,6 +5380,24 @@
                 if (delPostId && delCommentId) deleteComment(delCard, delPostId, delCommentId);
                 return;
             }
+            var commentEditBtn = e.target.closest("[data-comment-edit]");
+            if (commentEditBtn) {
+                e.preventDefault();
+                openCommentEditor(commentEditBtn.closest("[data-comment-id]"));
+                return;
+            }
+            var commentEditSaveBtn = e.target.closest("[data-comment-edit-save]");
+            if (commentEditSaveBtn) {
+                e.preventDefault();
+                saveCommentEdit(commentEditSaveBtn.closest("[data-comment-id]"));
+                return;
+            }
+            var commentEditCancelBtn = e.target.closest("[data-comment-edit-cancel]");
+            if (commentEditCancelBtn) {
+                e.preventDefault();
+                restoreCommentEdit(commentEditCancelBtn.closest("[data-comment-id]"));
+                return;
+            }
             if (e.target.closest("[data-edit-save]")) {
                 savePostEdit(e.target.closest(".feed-card"));
                 return;
@@ -5553,7 +5571,7 @@
                 '<div class="feed-comment-main">' +
                     '<div class="feed-comment-head"><strong>' + escapeHtml(c.authorName || "Member") + '</strong>' +
                         '<span class="feed-comment-date">' + escapeHtml(formatDate(c.createdAt)) + (c.editedAt ? ' &middot; Edited' : '') + '</span>' +
-                        (isOwn ? '<button type="button" class="feed-comment-delete" data-comment-delete="' + escapeAttr(c.id) + '" title="Delete comment" aria-label="Delete comment">&times;</button>' : "") +
+                        (isOwn ? '<button type="button" class="feed-comment-edit" data-comment-edit="' + escapeAttr(c.id) + '" title="Edit comment" aria-label="Edit comment">Edit</button><button type="button" class="feed-comment-delete" data-comment-delete="' + escapeAttr(c.id) + '" title="Delete comment" aria-label="Delete comment">&times;</button>' : "") +
                     '</div>' +
                     '<div class="feed-comment-body">' + renderFeedBody(c.body || "", 0) + '</div>' +
                     '<div class="feed-comment-actions">' +
@@ -5567,6 +5585,44 @@
                 '<textarea class="feed-comment-input" data-comment-input rows="2" maxlength="6000" placeholder="Write a comment..." spellcheck="true"></textarea>' +
                 '<button type="submit" class="feed-comment-submit">Reply</button>' +
             '</form>';
+    }
+
+    function openCommentEditor(comment) {
+        if (!comment || comment.dataset.editing) return;
+        var body = comment.querySelector(".feed-comment-body");
+        if (!body) return;
+        comment.dataset.editing = "1";
+        comment.dataset.originalBody = body.innerHTML;
+        var text = body.textContent || "";
+        body.innerHTML = '<textarea class="feed-comment-edit-textarea" data-comment-edit-textarea maxlength="6000" spellcheck="true">' + escapeHtml(text) + '</textarea>' +
+            '<div class="feed-edit-actions"><button type="button" class="feed-edit-cancel" data-comment-edit-cancel>Cancel</button><button type="button" class="feed-edit-save" data-comment-edit-save>Save Changes</button></div>';
+        var textarea = body.querySelector("[data-comment-edit-textarea]");
+        if (textarea) { textarea.focus(); textarea.setSelectionRange(textarea.value.length, textarea.value.length); }
+    }
+
+    function restoreCommentEdit(comment) {
+        if (!comment || !comment.dataset.editing) return;
+        var body = comment.querySelector(".feed-comment-body");
+        if (body) body.innerHTML = comment.dataset.originalBody || "";
+        delete comment.dataset.editing;
+        delete comment.dataset.originalBody;
+    }
+
+    async function saveCommentEdit(comment) {
+        if (!comment) return;
+        var commentId = comment.getAttribute("data-comment-id");
+        var textarea = comment.querySelector("[data-comment-edit-textarea]");
+        var button = comment.querySelector("[data-comment-edit-save]");
+        if (!commentId || !textarea || !textarea.value.trim()) return;
+        if (button) { button.disabled = true; button.textContent = "Saving..."; }
+        try {
+            await window.TPIApi.updateCommunityComment(commentId, { body: normalizeCommunityText(textarea.value) });
+            var card = comment.closest(".feed-card");
+            if (card) await loadComments(card);
+        } catch (e) {
+            if (button) { button.disabled = false; button.textContent = "Save Changes"; }
+            composerStatus.textContent = e.message || "Comment could not be updated.";
+        }
     }
 
     async function loadComments(card) {
