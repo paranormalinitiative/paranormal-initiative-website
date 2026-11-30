@@ -7945,3 +7945,17 @@ but not submitted against the owner's live account. The guarded release
 `af3c782d-c759-4eba-8a0e-9238b26f3f46`; anonymous smoke passed 10/10 and the
 post-deployment owner review passed for the dashboard, Creator Studio Access,
 and Education Center.
+
+# Current owner-library repair — 2026-11-30
+
+Nova now includes the 22 static Ghostology 101 pages that were previously
+outside the article database. They are editable under Todd Wayne's owner
+library without changing Steve's or Bill's records. The repair was deployed in
+`rel-595f910247ff-2f697554c840`; website Worker
+`79f9c610-8002-435c-98fa-5d069a386af3`, StudioFlow Worker
+`c3880bb3-0a0f-403b-aabc-4b5cfdb0bb52`, and Nova Worker
+`44797033-9348-4749-8d75-e62757169f62` are live. Rollback targets are website
+`6c038941-e8d4-47e3-b821-e59352ff043e`, StudioFlow
+`9bc5e019-701a-4a5b-bd73-d606572e877c`, and Nova
+`bb65963a-692b-4fd9-b09a-b1e888b2b864`. See
+`300-COMPLETED-WORK/2026-11-30-NOVA-GHOSTOLOGY-OWNER-LIBRARY-REPAIR.md`.
