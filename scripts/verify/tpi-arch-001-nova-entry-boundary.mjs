@@ -104,8 +104,10 @@ async function status(actorName, path) {
 }
 
 const ENTRY = "/content-editor-nova/content-editor.html";
-const ASSET_JS = "/content-editor-nova/assets/content-editor-CVSqAB-X.js";
-const ASSET_CSS = "/content-editor-nova/assets/content-editor-DvJlMLMD.css";
+const ASSET_JS = contentEditorHtml.match(/<script type="module"[^>]+src="([^"]+content-editor-[\w-]+\.js)"/)?.[1];
+const ASSET_CSS = contentEditorHtml.match(/<link rel="stylesheet"[^>]+href="([^"]+content-editor-[\w-]+\.css)"/)?.[1];
+assert.ok(ASSET_JS, "Nova content editor JavaScript asset reference is missing");
+assert.ok(ASSET_CSS, "Nova content editor stylesheet asset reference is missing");
 
 check("the second Nova entry really is executable application resources", () => {
   assert.match(contentEditorHtml, /<script type="module"[^>]+src="\/content-editor-nova\/assets\/content-editor-[\w-]+\.js"/);
@@ -117,7 +119,7 @@ const anonymousEntry = await status(null, ENTRY);
 check("anonymous direct access to the Nova entry document is refused", () => {
   assert.equal(anonymousEntry.status, 403);
   assert.match(anonymousEntry.contentType, /text\/html/);
-  assert.doesNotMatch(anonymousEntry.body, /content-editor-CVSqAB-X\.js/);
+  assert.ok(!anonymousEntry.body.includes(ASSET_JS));
 });
 
 const anonymousJs = await status(null, ASSET_JS);
@@ -148,7 +150,7 @@ const contributorEntry = await status("contributor", ENTRY);
 const contributorJs = await status("contributor", ASSET_JS);
 check("an authorized contributor receives the Nova entry document and assets", () => {
   assert.equal(contributorEntry.status, 200);
-  assert.match(contributorEntry.body, /content-editor-CVSqAB-X\.js/);
+  assert.ok(contributorEntry.body.includes(ASSET_JS));
   assert.equal(contributorJs.status, 200);
   assert.match(contributorJs.body, /studioflow-asset-fixture/);
 });
