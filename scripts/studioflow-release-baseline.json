@@ -1,16 +1,16 @@
 {
   "schemaVersion": 1,
   "recordedDirective": "2026-11-30-STUDIOFLOW-MICROPHONE-METER-RECOVERY",
-  "description": "Release baseline for the StudioFlow operating-system-default microphone selection, explicit device persistence, stale-device fallback, RØDE virtual-route guidance, quiet external microphone meter repairs, suspended Firefox microphone-meter recovery, post-volume host meter behavior and theme-independent green signal fill; permanent-deletion acknowledgement repair; Voice FX worklet path repair; Nova Edit entrypoint; protected destination workflow; connected YouTube/Facebook Live destination creation; and canonical TPI website navigation from independent-host exits. Device diagnostics remain silent; host program meters and program mix follow Mic volume; deletion safety gates remain enforced; provider credentials remain server-side.",
+  "description": "Release baseline for the StudioFlow operating-system-default microphone selection, explicit device persistence, stale-device fallback, RØDE virtual-route guidance, quiet external microphone meter repairs, suspended Firefox microphone-meter recovery on the existing analyser context, post-volume host meter behavior and theme-independent green signal fill; permanent-deletion acknowledgement repair; Voice FX worklet path repair; Nova Edit entrypoint; protected destination workflow; connected YouTube/Facebook Live destination creation; and canonical TPI website navigation from independent-host exits. Device diagnostics remain silent; host program meters and program mix follow Mic volume; deletion safety gates remain enforced; provider credentials remain server-side.",
   "source": {
     "repository": "/Users/toddknipple/Documents/StudioFlow/web",
-    "approvedCommit": "e06de70fc092e21434b3141f871d147f7fc47f9d",
-    "previousApprovedCommit": "7f7d922c40b3ebcac99a1f0a056afbd07a9359f8"
+    "approvedCommit": "d20263f66fab0521f81acc81af511d675572feba",
+    "previousApprovedCommit": "e06de70fc092e21434b3141f871d147f7fc47f9d"
   },
   "expectedAssets": {
     "javaScript": {
-      "name": "index-DtSyLzF2.js",
-      "sha256": "88f83e6210df3cd4bb543d385918d4f9fc579da59feba2b5e56088e7bd9cc630"
+      "name": "index-CMzGtycc.js",
+      "sha256": "9f49269014b79cbcbf578fe6f172bd32650e8bff81fbef989d8b89cf384540dd"
     },
     "css": {
       "name": "index-BY1LV2YL.css",
