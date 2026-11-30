@@ -28,7 +28,9 @@ const checks = [
   ["workflow panel keeps the approved green Nova visual language", styles.includes(".nova-editorial-panel") && styles.includes(".nova-editorial-status-approved")],
   ["standalone Nova lists unlinked legacy articles without changing the source article", documentsSurface.includes("listOwnedArticles") && documentsSurface.includes("linkArticleToNova") && documentList.includes("legacy-content-section")],
   ["legacy article conversion reuses the approved browser converter", legacyConverter.includes("/content-editor-nova-convert.js") && legacyConverter.includes("htmlToNovaDoc")],
-  ["legacy article rows open as editable Nova documents", documentList.includes("onOpenLegacy") && documentList.includes("Open in Nova")]
+  ["legacy article rows open as editable Nova documents", documentList.includes("onOpenLegacy") && documentList.includes("Open in Nova")],
+  ["existing articles count as documents instead of disappearing below an empty state", documentList.includes("totalVisibleDocuments") && documentList.includes("!hasVisibleDocuments")],
+  ["existing article wording makes editability explicit", documentList.includes("Your papers and articles") && documentList.includes("public version remains unchanged until you publish an edit")]
 ];
 
 let failed = 0;

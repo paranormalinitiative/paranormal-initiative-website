@@ -23,6 +23,8 @@ export function DocumentList({ items, collections, view, filterLabel, search, lo
     const needle = search.trim().toLowerCase();
     return !needle || `${article.title} ${article.subtitle || ""}`.toLowerCase().includes(needle);
   });
+  const totalVisibleDocuments = items.length + visibleLegacyArticles.length;
+  const hasVisibleDocuments = totalVisibleDocuments > 0;
   return (
     <section className="nova-list-panel" aria-label="Documents" data-testid="document-list-panel">
       <div className="nova-list-head">
@@ -30,7 +32,7 @@ export function DocumentList({ items, collections, view, filterLabel, search, lo
           <p className="nova-kicker">{view === "active" ? "Documents" : view === "archived" ? "Archive" : "Trash"}</p>
           <h1 className="nova-list-title">{filterLabel}</h1>
           <p className="nova-list-count" data-testid="document-count">
-            {loading ? "Loading…" : `${items.length} document${items.length === 1 ? "" : "s"}`}
+            {loading ? "Loading…" : `${totalVisibleDocuments} document${totalVisibleDocuments === 1 ? "" : "s"}`}
           </p>
         </div>
         {view === "active" ? (
@@ -65,7 +67,7 @@ export function DocumentList({ items, collections, view, filterLabel, search, lo
 
       {loading ? (
         <p className="nova-muted" role="status">Loading documents…</p>
-      ) : items.length === 0 ? (
+      ) : !hasVisibleDocuments ? (
         <div className="nova-empty" data-testid="document-empty">
           <h2>{view === "active" ? "No documents here yet" : view === "archived" ? "Nothing archived" : "Trash is empty"}</h2>
           <p>
@@ -82,42 +84,46 @@ export function DocumentList({ items, collections, view, filterLabel, search, lo
           ) : null}
         </div>
       ) : (
-        <ul className="nova-doc-rows">
-          {items.map(item => (
-            <li key={item.id}>
-              <button
-                type="button"
-                className="nova-doc-row"
-                data-testid="document-row"
-                data-document-id={item.id}
-                onClick={() => onOpen(item.id)}
-              >
-                <span className="nova-doc-main">
-                  <span className="nova-doc-title">{item.title || "Untitled Document"}</span>
-                  <span className="nova-doc-folder">{collectionPath(collections, item.collectionId)}</span>
-                </span>
-                <span className="nova-doc-meta">
-                  {item.status !== "active" ? (
-                    <span className={`nova-status nova-status-${item.status}`}>{statusLabel(item.status)}</span>
-                  ) : (
-                    <span className="nova-status nova-status-active">Active</span>
-                  )}
-                  <span className="nova-doc-updated" data-testid="document-updated">{formatShortTimestamp(item.updatedAt)}</span>
-                  <span className="nova-doc-version">v{item.version}</span>
-                </span>
-              </button>
-            </li>
-          ))}
-        </ul>
+        <>
+          {items.length > 0 ? (
+            <ul className="nova-doc-rows">
+              {items.map(item => (
+                <li key={item.id}>
+                  <button
+                    type="button"
+                    className="nova-doc-row"
+                    data-testid="document-row"
+                    data-document-id={item.id}
+                    onClick={() => onOpen(item.id)}
+                  >
+                    <span className="nova-doc-main">
+                      <span className="nova-doc-title">{item.title || "Untitled Document"}</span>
+                      <span className="nova-doc-folder">{collectionPath(collections, item.collectionId)}</span>
+                    </span>
+                    <span className="nova-doc-meta">
+                      {item.status !== "active" ? (
+                        <span className={`nova-status nova-status-${item.status}`}>{statusLabel(item.status)}</span>
+                      ) : (
+                        <span className="nova-status nova-status-active">Active</span>
+                      )}
+                      <span className="nova-doc-updated" data-testid="document-updated">{formatShortTimestamp(item.updatedAt)}</span>
+                      <span className="nova-doc-version">v{item.version}</span>
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </>
       )}
 
       {view === "active" && visibleLegacyArticles.length > 0 ? (
         <section className="nova-legacy-section" aria-labelledby="legacy-content-title" data-testid="legacy-content-section">
           <div className="nova-legacy-heading">
             <div>
-              <p className="nova-kicker">Preserved content</p>
-              <h2 id="legacy-content-title">Legacy papers and articles</h2>
-              <p>Older content stays intact. Open an item to create its editable Nova working document; the original remains unchanged.</p>
+              <p className="nova-kicker">Existing content</p>
+              <h2 id="legacy-content-title">Your papers and articles</h2>
+              <p>Your previously published content is editable here. Open an item to create its Nova working document; the public version remains unchanged until you publish an edit.</p>
             </div>
             <span className="nova-list-count">{visibleLegacyArticles.length} available</span>
           </div>

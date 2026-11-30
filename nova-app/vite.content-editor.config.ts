@@ -8,7 +8,10 @@ export default defineConfig({
   plugins: [react()],
   build: {
     outDir: "../content-editor-nova",
-    emptyOutDir: true,
+    // The output directory also contains the Nova-owned compatibility assets
+    // served beside the generated bundle (for example paper-editor.css).
+    // Keep those committed assets intact when rebuilding the React bundle.
+    emptyOutDir: false,
     sourcemap: false,
     rollupOptions: {
       input: "content-editor.html",
