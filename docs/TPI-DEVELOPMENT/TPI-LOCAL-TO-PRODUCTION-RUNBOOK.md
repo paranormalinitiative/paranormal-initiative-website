@@ -67,21 +67,21 @@ finish with `READY`. `release:production` must finish with
 ## Latest verified release record
 
 The latest successful application-service deployment used website source commit
-`96e30847479198b86ee9d4151d2e03c2d48ff09a` and authoritative StudioFlow
-source commit `2d48f07c64723031a056eea37ed6d611a957d076`. Release
-`rel-96e308474791-60bb7a8c9a00` deployed the independent application packages
+`ea9f5d2dc29ac5d5366e115e133a68db76f977e1` and authoritative StudioFlow source
+commit `9c43543776331bf59db7a5188731c2c200176e28`. Release
+`rel-ea9f5d2dc29a-21d148364dad` deployed the independent application packages
 and website front door on 2026-11-29. The detailed record is
-`300-COMPLETED-WORK/2026-11-29-APPLICATION-SERVICE-SEPARATION-RELEASE.md`.
+`300-COMPLETED-WORK/2026-11-29-NOVA-CANONICAL-EDITORIAL-WORKSPACE-RESTORATION.md`.
 
 Live versions are: `tpi-studioflow`
-`b82eaccc-5bdd-4c60-bf63-3682bb255a05`, `tpi-nova`
-`5cb81ae9-6c67-4d6c-b5c7-c3ba3166b38d`, and website Worker
-`e8c839ec-89a1-4fdb-82dd-00257a148482`. Rollback targets are StudioFlow
-`4f93b561-ea39-4f24-a95c-3eabbf80994c`, Nova
-`43010245-dafb-4177-a1f3-214249ef888a`, and website
-`7e4c5e05-196c-48d7-8b3f-288c9db009a1`.
+`59661ea4-2e59-421e-bf87-5bfdefb159aa`, `tpi-nova`
+`aaccdbe3-8f45-4aa2-934e-a7c578d3cc67`, and website Worker
+`1316cafc-cf66-43b1-8a3a-da10cf32fab6`. Rollback targets are StudioFlow
+`44e8c745-bf3e-4363-8665-d3c006fdda8f`, Nova
+`513990e3-0b54-41a0-910e-27cf22a01583`, and website
+`20140e34-3158-4c51-ae70-1885bc295287`.
 
-That Tier-1 full-platform release passed 60 certified preflight gates,
+That Tier-1 full-platform release passed 61 certified preflight gates,
 including the complete protected-application, StudioFlow, Nova, permissions,
 package-boundary, rollback, and guarded Wrangler checks. Production then passed
 anonymous smoke 10/10 and isolated Firefox Developer Edition acceptance 65/65;

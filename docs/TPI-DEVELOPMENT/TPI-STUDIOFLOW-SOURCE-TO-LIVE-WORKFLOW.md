@@ -13,13 +13,13 @@ from source code to the live website. It supplements the mandatory
 **STUDIOFLOW CORE — STABLE / INDEPENDENT SERVICE DEPLOYED.** The current
 production application source is authoritative StudioFlow commit
 `9c43543776331bf59db7a5188731c2c200176e28`. Release
-`rel-550ee0ba7f7a-e63709fe294f` deployed the independent `tpi-studioflow`
-Worker as version `296fb35e-d783-49fa-b76b-2cb1cabbf615`; its rollback target is
-`6aaa813d-2dac-4c4e-b749-bba0260f9bf7`. The website/member front door is
-version `57e22606-7110-4fe9-a50f-28a9c0054007` at 100% traffic; its rollback
-target is `228680df-e3cf-48d1-8350-a30980056c5a`. Nova is independently
-deployed as `tpi-nova` version `0e40fe0b-1fb1-48cb-9b00-3d0f5397f7cb`; its
-rollback target is `e6778b77-e1fd-4fb0-a966-c36e46972ece`.
+`rel-ea9f5d2dc29a-21d148364dad` deployed the independent `tpi-studioflow`
+Worker as version `59661ea4-2e59-421e-bf87-5bfdefb159aa`; its rollback target is
+`44e8c745-bf3e-4363-8665-d3c006fdda8f`. The website/member front door is
+version `1316cafc-cf66-43b1-8a3a-da10cf32fab6` at 100% traffic; its rollback
+target is `20140e34-3158-4c51-ae70-1885bc295287`. Nova is independently
+deployed as `tpi-nova` version `aaccdbe3-8f45-4aa2-934e-a7c578d3cc67`; its
+rollback target is `513990e3-0b54-41a0-910e-27cf22a01583`.
 
 The production host delegates `/studio/` and its protected APIs through
 `STUDIOFLOW_SERVICE`, while local owner acceptance remains the single-Worker

@@ -1,5 +1,41 @@
 # TPI Current Development Status
 
+## 2026-11-29 — Nova editorial workspace restored on canonical host
+
+Status: **DEPLOYED; BOUNDARY AND PACKAGE VERIFIED LIVE.**
+
+The canonical Nova root now opens the full editorial workspace shown by the
+maintained development editor: New document, Documents and editorial state
+navigation, the ribbon and editable document canvas, Education Center settings,
+and the existing server-backed documents and permissions. The standalone
+Documents/Slides shell remains available at `/nova/` as a compatibility alias;
+`paper-editor.html` remains available as the protected editor route.
+
+Nova now ships its own application stylesheet and the API/metadata scripts
+required by the editor. It no longer depends on the website stylesheet or
+website HTML bootstrap, preserving the protected application boundary. Shared
+authentication, Groups, permissions, Studios, recordings, Nova documents, and
+production data were not migrated or mutated.
+
+Release `rel-ea9f5d2dc29a-21d148364dad` deployed source commit
+`ea9f5d2dc29ac5d5366e115e133a68db76f977e1` at 100% traffic. Final Worker
+versions and rollback targets are:
+
+| Worker | Deployed version | Rollback target |
+| --- | --- | --- |
+| Website/member/Groups (`theparanormalinitiative`) | `1316cafc-cf66-43b1-8a3a-da10cf32fab6` | `20140e34-3158-4c51-ae70-1885bc295287` |
+| StudioFlow (`tpi-studioflow`) | `59661ea4-2e59-421e-bf87-5bfdefb159aa` | `44e8c745-bf3e-4363-8665-d3c006fdda8f` |
+| Nova (`tpi-nova`) | `aaccdbe3-8f45-4aa2-934e-a7c578d3cc67` | `513990e3-0b54-41a0-910e-27cf22a01583` |
+
+Full certification passed 61 gates; local owner Firefox acceptance opened the
+complete Nova editor and New document flow; live anonymous smoke passed 10/10;
+live isolated Firefox acceptance passed 65/65; and the canonical/legacy host
+monitor passed 14/14. The production synthetic QA account remains a regular
+member without Nova editorial capability, so authenticated live Nova visual
+acceptance requires an already-authorized editorial identity; no account was
+elevated for this release. See [Nova Canonical Editorial Workspace
+Restoration](300-COMPLETED-WORK/2026-11-29-NOVA-CANONICAL-EDITORIAL-WORKSPACE-RESTORATION.md).
+
 ## 2026-11-29 — Nova canonical launch repair deployed
 
 Status: **DEPLOYED AND LIVE VERIFIED.**
