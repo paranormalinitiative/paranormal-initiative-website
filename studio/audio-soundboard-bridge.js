@@ -27,6 +27,7 @@
   var soundGain = null;
   var soundSlot = null;
   var soundGeneration = 0;
+  var soundEndTimer = null;
   var musicAudio = null;
   var musicUrl = "";
   var musicSlot = null;
@@ -205,6 +206,7 @@
   }
   function stopSound() {
     soundGeneration += 1;
+    if (soundEndTimer) { window.clearTimeout(soundEndTimer); soundEndTimer = null; }
     if (soundSource && soundSource.external) audioCommand("sound", "stop");
     if (soundSource) { var context = soundSource.context; try { soundSource.stop(); } catch (error) {} try { soundSource.disconnect(); } catch (error) {} if (context) context.close().catch(function () {}); }
     soundSource = null;
@@ -230,8 +232,22 @@
       if (generation !== soundGeneration) { decoded.context.close().catch(function () {}); return; }
       var source = decoded.context.createBufferSource(), gain = decoded.context.createGain();
       gain.gain.value = Math.max(0, Math.min(1, Number(read(SOUND_VOLUME_KEY, 0.72))));
-      source.buffer = decoded.buffer; source.connect(gain); gain.connect(decoded.context.destination); source.onended = function () { if (soundSource === source) { soundSource = null; soundGain = null; soundSlot = null; renderState(); } decoded.context.close().catch(function () {}); };
-      soundSource = source; soundGain = gain; soundSlot = slot; source.start(0); renderState();
+      source.buffer = decoded.buffer; source.connect(gain); gain.connect(decoded.context.destination);
+      soundSource = source; soundGain = gain; soundSlot = slot;
+      source.onended = function () {
+        if (soundEndTimer) { window.clearTimeout(soundEndTimer); soundEndTimer = null; }
+        if (soundSource === source) { soundSource = null; soundGain = null; soundSlot = null; renderState(); }
+        decoded.context.close().catch(function () {});
+      };
+      source.start(0);
+      // Firefox can occasionally omit AudioBufferSourceNode.onended when a
+      // very short buffer's context is closed during the same event turn. The
+      // watchdog only clears the UI state after the decoded buffer's own
+      // duration has elapsed; normal playback still uses onended immediately.
+      soundEndTimer = window.setTimeout(function () {
+        if (soundSource === source) source.onended();
+      }, Math.max(250, Math.ceil(decoded.buffer.duration * 1000) + 250));
+      renderState();
     }).catch(function (error) { if (playbackContext && playbackContext.state !== "closed") playbackContext.close().catch(function () {}); setStatus(error.message || "Sound playback failed."); });
   }
   function stopMusic() {
