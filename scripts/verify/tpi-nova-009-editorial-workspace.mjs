@@ -10,6 +10,9 @@ const api = read("nova-app/src/lib/api.ts");
 const types = read("nova-app/src/lib/types.ts");
 const worker = read("functions/api/[[path]].js");
 const styles = read("nova-app/src/styles.css");
+const documentsSurface = read("nova-app/src/documents/DocumentsSurface.tsx");
+const documentList = read("nova-app/src/documents/DocumentList.tsx");
+const legacyConverter = read("nova-app/src/lib/legacyConversion.ts");
 
 const checks = [
   ["standalone Nova reads linked article workflow status", api.includes("getEditorialStatus") && surface.includes("getEditorialStatus") && worker.includes("handleNovaEditorialStatus")],
@@ -22,7 +25,10 @@ const checks = [
   ["StudioFlow Nova Edit does not receive editorial workflow controls", read("nova-app/src/shell/App.tsx").includes("editorialMode={!studioflowMode}")],
   ["workflow payload has server-derived action flags", types.includes("NovaEditorialWorkflow") && worker.includes("canSubmit") && worker.includes("canStartRevision")],
   ["workflow panel has accessible status and feedback surfaces", surface.includes('aria-label="Editorial workflow"') && surface.includes('data-testid="editorial-status"') && surface.includes('data-testid="editorial-feedback"')],
-  ["workflow panel keeps the approved green Nova visual language", styles.includes(".nova-editorial-panel") && styles.includes(".nova-editorial-status-approved")]
+  ["workflow panel keeps the approved green Nova visual language", styles.includes(".nova-editorial-panel") && styles.includes(".nova-editorial-status-approved")],
+  ["standalone Nova lists unlinked legacy articles without changing the source article", documentsSurface.includes("listOwnedArticles") && documentsSurface.includes("linkArticleToNova") && documentList.includes("legacy-content-section")],
+  ["legacy article conversion reuses the approved browser converter", legacyConverter.includes("/content-editor-nova-convert.js") && legacyConverter.includes("htmlToNovaDoc")],
+  ["legacy article rows open as editable Nova documents", documentList.includes("onOpenLegacy") && documentList.includes("Open in Nova")]
 ];
 
 let failed = 0;

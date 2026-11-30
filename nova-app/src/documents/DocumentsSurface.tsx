@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { FolderPlus, Layers } from "lucide-react";
 import { NovaApiError, describeNovaError, novaApi } from "../lib/api";
-import type { NovaCollection, NovaItemSummary } from "../lib/types";
+import { convertLegacyHtmlToNova } from "../lib/legacyConversion";
+import type { NovaCollection, NovaItemSummary, NovaLegacyArticle } from "../lib/types";
 import { AccessNotice } from "./AccessNotice";
 import { CollectionTree } from "./CollectionTree";
 import { DocumentEditor } from "./DocumentEditor";
@@ -29,6 +30,7 @@ export default function DocumentsSurface({ documentId, onNavigateDocument, edito
   const [search, setSearch] = useState("");
   const [collections, setCollections] = useState<NovaCollection[]>([]);
   const [items, setItems] = useState<NovaItemSummary[]>([]);
+  const [legacyArticles, setLegacyArticles] = useState<NovaLegacyArticle[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<{ status: number | null; message: string } | null>(null);
   const [refreshToken, setRefreshToken] = useState(0);
@@ -37,25 +39,33 @@ export default function DocumentsSurface({ documentId, onNavigateDocument, edito
   const [folderName, setFolderName] = useState("");
   const [folderError, setFolderError] = useState("");
   const [folderBusy, setFolderBusy] = useState(false);
+  const [legacyImportingId, setLegacyImportingId] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const [collectionsResponse, itemsResponse] = await Promise.all([
+      const [collectionsResponse, itemsResponse, articlesResponse] = await Promise.all([
         novaApi.listCollections(),
         novaApi.listItems({
           status: view,
           collectionId: filter === "all" ? undefined : filter,
           search: search.trim() || undefined
-        })
+        }),
+        editorialMode ? novaApi.listOwnedArticles() : Promise.resolve({ articles: [] as NovaLegacyArticle[] })
       ]);
       setCollections(collectionsResponse.collections);
       setItems(itemsResponse.items);
+      setLegacyArticles(articlesResponse.articles.filter(article =>
+        !article.novaItemId
+        && article.status !== "deleted"
+        && article.contributionType !== "TPI Video"
+      ));
       setError(null);
     } catch (loadError) {
       const status = loadError instanceof NovaApiError ? loadError.status : null;
       setError({ status, message: describeNovaError(loadError) });
       setItems([]);
+      setLegacyArticles([]);
     } finally {
       setLoading(false);
     }
@@ -94,6 +104,28 @@ export default function DocumentsSurface({ documentId, onNavigateDocument, edito
       setError({ status, message: describeNovaError(createError) });
     } finally {
       setCreating(false);
+    }
+  };
+
+  const openLegacyArticle = async (article: NovaLegacyArticle) => {
+    if (legacyImportingId) return;
+    setLegacyImportingId(article.id);
+    setError(null);
+    try {
+      const sourceHtml = article.bodyHtml?.trim() ? article.bodyHtml : article.articleHtml || "";
+      const converted = await convertLegacyHtmlToNova(sourceHtml);
+      const response = await novaApi.linkArticleToNova(article.id, {
+        format: "nova-document",
+        version: 1,
+        doc: converted.doc
+      });
+      refresh();
+      onNavigateDocument(response.novaItemId);
+    } catch (importError) {
+      const status = importError instanceof NovaApiError ? importError.status : null;
+      setError({ status, message: describeNovaError(importError) });
+    } finally {
+      setLegacyImportingId(null);
     }
   };
 
@@ -225,7 +257,10 @@ export default function DocumentsSurface({ documentId, onNavigateDocument, edito
             search={search}
             loading={loading}
             creating={creating}
+            legacyArticles={legacyArticles}
+            legacyImportingId={legacyImportingId}
             onOpen={id => onNavigateDocument(id)}
+            onOpenLegacy={article => void openLegacyArticle(article)}
             onCreate={() => void createDocument()}
             onSearch={setSearch}
           />

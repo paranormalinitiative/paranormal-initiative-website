@@ -198,6 +198,12 @@ async function exercise(server) {
   check("synthetic article A seeded", insertArticle(articleA, USERS.a.id, "<h2>Heading</h2><p>Hello <strong>bold</strong> <em>italic</em></p>").status === 0);
   check("synthetic article B seeded", insertArticle(articleB, USERS.b.id, "<p>B body</p>").status === 0);
 
+  const ownedArticles = await api("/contributors/me/articles?scope=owned", { token: USERS.a.token });
+  check("owned legacy list is available to contributors", ownedArticles.status === 200, `status ${ownedArticles.status}`);
+  check("owned legacy list includes only the caller's unlinked article", ownedArticles.status === 200
+    && ownedArticles.data.articles.some(article => article.id === articleA)
+    && !ownedArticles.data.articles.some(article => article.id === articleB));
+
   const anonymous = await api(`/articles/${articleA}/nova`, { method: "POST", body: {} });
   check("anonymous convert is rejected with 401", anonymous.status === 401, `status ${anonymous.status}`);
   const memberConvert = await api(`/articles/${articleA}/nova`, { method: "POST", token: USERS.member.token, body: {} });

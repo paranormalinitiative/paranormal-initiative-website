@@ -6,6 +6,7 @@ import type {
   NovaItem,
   NovaItemListResponse,
   NovaItemStatus,
+  NovaLegacyArticle,
   NovaRevisionListResponse
 } from "./types";
 
@@ -87,6 +88,17 @@ export const novaApi = {
       search: options.search,
       limit: options.limit
     })}`);
+  },
+
+  listOwnedArticles() {
+    return request<{ articles: NovaLegacyArticle[] }>("/../contributors/me/articles?scope=owned");
+  },
+
+  linkArticleToNova(articleId: string, content: NovaContentEnvelope) {
+    return request<{ novaItemId: string; linked: boolean }>(`/../articles/${encodeURIComponent(articleId)}/nova`, {
+      method: "POST",
+      body: JSON.stringify({ content })
+    });
   },
 
   getItem(id: string) {

@@ -207,7 +207,7 @@ export async function onRequest(context) {
     if (request.method === "POST" && path === "/contributors/me/profile") return requireMember(request, env, user => handleUpdateProfile(request, env, user));
     if (request.method === "POST" && path === "/contributors/me/username") return requireMember(request, env, user => handleUpdateUsername(request, env, user));
     if (request.method === "POST" && path === "/contributors/me/password") return requireMember(request, env, user => handleChangePassword(request, env, user));
-    if (request.method === "GET" && path === "/contributors/me/articles") return requireEditorialWorkspaceAccess(request, env, user => handleContributorArticles(env, user));
+    if (request.method === "GET" && path === "/contributors/me/articles") return requireEditorialWorkspaceAccess(request, env, user => handleContributorArticles(request, env, user));
     if (request.method === "GET" && path === "/notifications") return requireMember(request, env, user => handleListNotifications(env, user));
     if (request.method === "GET" && path === "/notifications/unread-count") return requireMember(request, env, user => handleNotificationUnreadCount(env, user));
     if (request.method === "POST" && path === "/notifications/read-all") return requireMember(request, env, user => handleMarkAllNotificationsRead(request, env, user));
@@ -5664,8 +5664,9 @@ async function handleListArticles(request, env) {
   return json({ articles: results, pagination: { page, pageSize, total, totalPages: Math.ceil(total / pageSize) } });
 }
 
-async function handleContributorArticles(env, user) {
-  const editorialManager = await hasEditorialContentManagementAccess(env, user);
+async function handleContributorArticles(request, env, user) {
+  const ownedOnly = new URL(request.url).searchParams.get("scope") === "owned";
+  const editorialManager = !ownedOnly && await hasEditorialContentManagementAccess(env, user);
   const ownershipFilter = editorialManager ? "" : "WHERE a.created_by = ?";
   const ownershipBinds = editorialManager ? [] : [user.id];
   const { results } = await env.TPI_DB.prepare(`

@@ -1,4 +1,4 @@
-import type { NovaCollection, NovaItemStatus, NovaItemSummary } from "../lib/types";
+import type { NovaCollection, NovaItemStatus, NovaItemSummary, NovaLegacyArticle } from "../lib/types";
 import { collectionPath } from "../lib/tree";
 import { formatShortTimestamp, statusLabel } from "../lib/format";
 
@@ -9,13 +9,20 @@ interface Props {
   filterLabel: string;
   search: string;
   loading: boolean;
+  legacyArticles: NovaLegacyArticle[];
+  legacyImportingId: string | null;
   onOpen: (id: string) => void;
+  onOpenLegacy: (article: NovaLegacyArticle) => void;
   onCreate: () => void;
   creating: boolean;
   onSearch: (value: string) => void;
 }
 
-export function DocumentList({ items, collections, view, filterLabel, search, loading, onOpen, onCreate, creating, onSearch }: Props) {
+export function DocumentList({ items, collections, view, filterLabel, search, loading, legacyArticles, legacyImportingId, onOpen, onOpenLegacy, onCreate, creating, onSearch }: Props) {
+  const visibleLegacyArticles = legacyArticles.filter(article => {
+    const needle = search.trim().toLowerCase();
+    return !needle || `${article.title} ${article.subtitle || ""}`.toLowerCase().includes(needle);
+  });
   return (
     <section className="nova-list-panel" aria-label="Documents" data-testid="document-list-panel">
       <div className="nova-list-head">
@@ -103,6 +110,42 @@ export function DocumentList({ items, collections, view, filterLabel, search, lo
           ))}
         </ul>
       )}
+
+      {view === "active" && visibleLegacyArticles.length > 0 ? (
+        <section className="nova-legacy-section" aria-labelledby="legacy-content-title" data-testid="legacy-content-section">
+          <div className="nova-legacy-heading">
+            <div>
+              <p className="nova-kicker">Preserved content</p>
+              <h2 id="legacy-content-title">Legacy papers and articles</h2>
+              <p>Older content stays intact. Open an item to create its editable Nova working document; the original remains unchanged.</p>
+            </div>
+            <span className="nova-list-count">{visibleLegacyArticles.length} available</span>
+          </div>
+          <ul className="nova-doc-rows">
+            {visibleLegacyArticles.map(article => (
+              <li key={article.id}>
+                <button
+                  type="button"
+                  className="nova-doc-row nova-legacy-row"
+                  data-testid="legacy-article-row"
+                  data-article-id={article.id}
+                  disabled={legacyImportingId !== null}
+                  onClick={() => onOpenLegacy(article)}
+                >
+                  <span className="nova-doc-main">
+                    <span className="nova-doc-title">{article.title || "Untitled article"}</span>
+                    <span className="nova-doc-folder">Legacy article · {article.contributionType || "Article"}</span>
+                  </span>
+                  <span className="nova-doc-meta">
+                    <span className="nova-status nova-status-legacy">Legacy</span>
+                    <span className="nova-doc-updated">{legacyImportingId === article.id ? "Preparing…" : "Open in Nova"}</span>
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
     </section>
   );
 }

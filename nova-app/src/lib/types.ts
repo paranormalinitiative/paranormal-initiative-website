@@ -65,6 +65,20 @@ export interface NovaItem extends NovaItemSummary {
   content: NovaContentEnvelope;
 }
 
+export interface NovaLegacyArticle {
+  id: string;
+  title: string;
+  subtitle?: string;
+  contributionType?: string;
+  status: string;
+  bodyHtml?: string;
+  articleHtml?: string;
+  novaItemId?: string | null;
+  createdAt: string;
+  updatedAt: string;
+  editorialStatus?: string;
+}
+
 export interface NovaCollection {
   id: string;
   parentId: string | null;
