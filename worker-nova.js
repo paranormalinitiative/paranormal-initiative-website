@@ -13,14 +13,12 @@ function gate(status = 403) {
   return new Response(status === 404 ? "Not Found" : "Forbidden", { status, headers: { "Cache-Control": "no-store" } });
 }
 
-// The Paper Editor is a Nova-owned entry document, but its compatibility
-// bootstrap scripts historically lived beside the website pages. Keep these
-// exact root-level assets inside the Nova service so the independent Worker
-// can load the editor without importing the website document bootstrap.
+// The Paper Editor is a Nova-owned entry document. Keep only the exact
+// app-owned root-level assets needed by the independent Worker; website
+// contribution archives are intentionally not part of the Nova surface.
 const NOVA_ROOT_ASSETS = new Set([
   "/api-client.js",
   "/education-subjects.js",
-  "/legacy-contributions.js",
   "/paper-editor.js",
   "/content-editor-nova-convert.js",
 ]);

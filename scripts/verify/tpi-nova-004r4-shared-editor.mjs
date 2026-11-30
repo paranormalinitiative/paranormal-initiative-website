@@ -25,10 +25,9 @@ function check(name, fn) {
 const html = read("paper-editor.html");
 const js = read("paper-editor.js");
 
-check("Content Editor keeps the compatibility editor only as a hidden fallback", () => {
+check("Nova keeps the old compose surface hidden from native documents", () => {
   assert.match(html, /data-legacy-only hidden/);
-  assert.match(html, /Compatibility Fallback/);
-  assert.match(html, /Retry Nova/);
+  assert.doesNotMatch(html, /legacy-contributions\.js/);
 });
 
 check("legacy body and Nova container both exist in the Compose pane", () => {
@@ -51,6 +50,8 @@ check("server-backed editorial articles enter Nova as the primary engine", () =>
   assert.match(js, /async function openPrimaryEditorialEditor\(article(?:, [^)]+)?\)/);
   assert.match(js, /await convertLegacyArticleToNova\(article\.id, isCurrent, article\)/);
   assert.match(js, /if \(!canMigrate\) \{/);
+  assert.match(js, /serverBacked && \(article\.editorialStatus \|\| "legacy"\) === "legacy" && !article\.novaItemId/);
+  assert.doesNotMatch(js, /window\.confirm\("Convert this article to a Nova document/);
   assert.doesNotMatch(js, /Compatibility editor remains available/);
   assert.doesNotMatch(js, /Never convert an unlinked legacy article here/);
 });

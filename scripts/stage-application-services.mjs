@@ -53,7 +53,6 @@ for (const file of [
   "paper-editor.html",
   "paper-editor.js",
   "api-client.js",
-  "legacy-contributions.js",
   "education-subjects.js",
   "content-editor-nova-convert.js",
 ]) {

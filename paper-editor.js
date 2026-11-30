@@ -868,9 +868,9 @@
     return activeView === "html" ? htmlView.value : editor.innerHTML;
   }
 
-  // Nova is the primary editorial document engine. The legacy editor remains a
-  // compatibility fallback for records that cannot be migrated in the current
-  // session; metadata, destination and publication workflows remain shared.
+  // Nova is the only editorial document engine in the Nova workspace. The
+  // hidden compose surface remains available to the separate TPI Video path,
+  // but normal articles never fall back to it or ask the owner to convert them.
   const novaMode = { active: false, doc: null, handle: null, loading: null };
   const novaSlidesMode = { active: false, handle: null };
 
@@ -1004,17 +1004,11 @@
 
   document.querySelector("[data-editor-mode]")?.addEventListener("change", async event => {
     if (event.target.value !== "nova") {
-      setEditorMode(event.target.value);
+      event.target.value = "nova";
       return;
     }
     if (novaLink.itemId) {
       setEditorMode("nova");
-      return;
-    }
-    // A brand-new article gets its identity from the normal save first, then links to Nova.
-    const needsConfirm = Boolean(currentArticleId);
-    if (needsConfirm && !window.confirm("Convert this article to a Nova document? The original article body is not changed. Nova edits are saved to the Nova document.")) {
-      event.target.value = "legacy";
       return;
     }
     try {
@@ -1024,7 +1018,7 @@
       }
       await convertLegacyArticleToNova(currentArticleId);
     } catch (error) {
-      event.target.value = "legacy";
+      event.target.value = "nova";
       setStatus(error.message || "Could not convert this article");
     }
   });
@@ -1398,14 +1392,17 @@
     }
 
     const canMigrate = Boolean(
-      !article.legacy &&
       article.contributionType !== "TPI Video" &&
       window.TPIApi &&
       await window.TPIApi.isAvailable()
     );
     if (!canMigrate) {
-      // TPI Video and explicitly imported legacy pages retain their specialized
-      // compatibility editor. Normal Education Center documents never render it.
+      // TPI Video retains its specialized editor path. Normal Nova documents
+      // never render a compatibility editor.
+      if (article.contributionType !== "TPI Video") {
+        setStatus("Nova could not open this document. Please try again.");
+        return;
+      }
       loadArticleIntoEditor(article);
       return;
     }
@@ -2056,8 +2053,10 @@ ${articleHtml}
 
   async function loadEditorArticles() {
     let articles = [];
+    let serverBacked = false;
     if (window.TPIApi && await window.TPIApi.isAvailable()) {
       try {
+        serverBacked = true;
         const data = hasEditorialManagerAccess()
           ? await window.TPIApi.adminArticles({ status: "all", includeContent: true, pageSize: 100 })
           : await window.TPIApi.contributorArticles();
@@ -2073,11 +2072,13 @@ ${articleHtml}
       });
     }
 
-    const convertedLegacySources = getConvertedLegacySources(articles);
-    const legacyArticles = getLegacyEditorArticles(currentUser)
-      .filter(article => !convertedLegacySources.has(normalizeLegacyHref(article.href)));
     const seen = new Set();
-    return [...articles, ...legacyArticles].filter(article => {
+    return articles.filter(article => {
+      // Legacy published rows remain available to the public Education Center,
+      // but they are not Nova documents. Keeping them out of this list prevents
+      // the compatibility editor and conversion prompt from re-entering the
+      // native workspace. Existing linked rows remain visible and editable.
+      if (serverBacked && (article.editorialStatus || "legacy") === "legacy" && !article.novaItemId) return false;
       const key = article.href || article.id || article.title;
       if (seen.has(key)) return false;
       seen.add(key);
@@ -2229,7 +2230,7 @@ ${articleHtml}
   let novaHomeArticles = [];
   let novaHomeFilter = "all";
   // TPI-NOVA-005A8: only the latest document-open request may mount the editor.
-  // Older requests must not reveal an intermediate compatibility shell or replace
+  // Older requests must not reveal an intermediate editor shell or replace
   // the document selected by the owner after a rapid sequence of clicks.
   let editorOpenRequest = 0;
 
@@ -2237,7 +2238,7 @@ ${articleHtml}
   // implies workflow: a published article with a new revision is Published + Draft Revision.
   function deriveNovaStates(article) {
     const publicationState = article.status === "published" ? "published" : "unpublished";
-    let workflowState = article.editorialStatus || "legacy";
+    let workflowState = article.editorialStatus || "draft";
     if (publicationState === "published" && workflowState === "draft") workflowState = "draft_revision";
     return { publicationState, workflowState };
   }
@@ -2248,17 +2249,13 @@ ${articleHtml}
 
   function novaWorkflowLabel(workflowState) {
     if (NOVA_CHIP_LABELS[workflowState]) return NOVA_CHIP_LABELS[workflowState];
-    return "Imported Content";
+    return "Draft";
   }
 
   function formatNovaTime(value) {
     if (!value) return "";
     const date = new Date(value);
     return Number.isNaN(date.getTime()) ? "" : date.toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
-  }
-
-  function isGrandfatheredLegacyArticle(article) {
-    return (article.editorialStatus || "legacy") === "legacy" && !article.novaItemId && article.contributionType !== "TPI Video";
   }
 
   async function renderNovaHome() {
@@ -2402,12 +2399,10 @@ ${articleHtml}
     const removed = articles.filter(article => article.status === "deleted");
     const drafts = articles.filter(article => article.status !== "published" && article.status !== "legacy-published" && article.status !== "deleted");
     const published = articles.filter(article => article.status === "published");
-    const legacy = articles.filter(article => article.status === "legacy-published");
     host.innerHTML = `
       ${renderContentLibrarySection("Drafts", drafts)}
       ${renderContentLibrarySection("Published", published)}
       ${renderContentLibrarySection("Removed", removed)}
-      ${renderContentLibrarySection("Imported Content Review", legacy)}
     `;
   }
 
@@ -2416,8 +2411,7 @@ ${articleHtml}
     const emptyMessages = {
       Drafts: "No drafts yet. Saved drafts will appear here so you can keep working on them.",
       Published: "No published articles yet. Once you publish from the editor, those articles will appear here.",
-      Removed: "No removed articles. Removed content is kept out of public pages with its history preserved.",
-      "Imported Content Review": "No remaining imported pages found for this profile."
+      Removed: "No removed articles. Removed content is kept out of public pages with its history preserved."
     };
     if (!items.length) {
       return `
@@ -2438,20 +2432,17 @@ ${articleHtml}
         <div class="content-library-section-header">
           <h4>${escapeHtml(title)}</h4>
           <span>${escapeHtml(countLabel)}</span>
-          ${title === "Imported Content Review" ? `<button class="content-library-header-button" type="button" data-action="content-import-all-legacy">Review All Imported</button>` : ""}
         </div>
         ${items.map(article => `
-          <div class="content-library-row" data-article-id="${escapeHtml(article.id)}" ${article.legacy ? `data-legacy="true"` : ""}>
+          <div class="content-library-row" data-article-id="${escapeHtml(article.id)}">
             <div>
               <strong>${escapeHtml(article.title || "Untitled Content")}</strong>
-          <span>${escapeHtml([article.legacy ? "Imported Content" : article.contributionType || article.articleType, article.subtitle || article.destination || "Research paper", article.legacy ? article.contributionType : ""].filter(Boolean).join(" · "))}</span>
-          ${article.legacy ? `<em class="legacy-archive-note">Needs Nova setup - open it as-is or convert it into an editable Nova Editorial Workspace article.</em>` : ""}
-          ${!article.legacy && getLegacySourceTitle(article.source) ? `<em class="legacy-archive-note">Imported from earlier TPI content: ${escapeHtml(getLegacySourceTitle(article.source))}</em>` : ""}
+          <span>${escapeHtml([article.contributionType || article.articleType, article.subtitle || article.destination || "Research paper"].filter(Boolean).join(" · "))}</span>
             </div>
             <div class="content-library-actions">
-              ${article.status === "deleted" ? `<span class="access-note">Removed from public view</span>` : `<button type="button" data-action="${article.legacy ? "content-import-legacy" : "content-edit"}" data-article-id="${escapeHtml(article.id)}">${article.legacy ? "Convert" : "Edit"}</button>`}
+              ${article.status === "deleted" ? `<span class="access-note">Removed from public view</span>` : `<button type="button" data-action="content-edit" data-article-id="${escapeHtml(article.id)}">Edit</button>`}
               ${article.status === "published" ? `<a class="portal-button portal-button-secondary" href="${escapeHtml(article.href || `published-article.html?id=${encodeURIComponent(article.id)}`)}">Open</a>` : ""}
-              ${article.status === "deleted" ? "" : article.legacy ? `<a class="portal-button portal-button-secondary" href="${escapeHtml(article.href)}">Open</a>` : `<button type="button" data-action="content-delete" data-article-id="${escapeHtml(article.id)}">Delete</button>`}
+              ${article.status === "deleted" ? "" : `<button type="button" data-action="content-delete" data-article-id="${escapeHtml(article.id)}">Delete</button>`}
             </div>
           </div>
         `).join("")}
@@ -2466,11 +2457,10 @@ ${articleHtml}
 
   function loadArticleIntoEditor(article) {
     currentArticleId = article.id;
-    // Compatibility path only for grandfathered legacy records: not Nova-linked, not TPI Video.
-    const isGrandfatheredLegacy = (article.editorialStatus || "legacy") === "legacy" && !article.novaItemId && article.contributionType !== "TPI Video";
-    document.body.dataset.legacyCompat = isGrandfatheredLegacy ? "true" : "false";
-    document.getElementById("nova-editor-view")?.classList.toggle("is-nova-native", !isGrandfatheredLegacy);
-    document.querySelectorAll("[data-legacy-only]").forEach(el => { el.hidden = !isGrandfatheredLegacy; });
+    const isVideoCompatibilityPath = article.contributionType === "TPI Video" && !article.novaItemId;
+    document.body.dataset.legacyCompat = isVideoCompatibilityPath ? "true" : "false";
+    document.getElementById("nova-editor-view")?.classList.toggle("is-nova-native", !isVideoCompatibilityPath);
+    document.querySelectorAll("[data-legacy-only]").forEach(el => { el.hidden = !isVideoCompatibilityPath; });
     titleInput.value = article.title || getCurrentUntitledTitle();
     syncTitleTooltip();
     subtitleInput.value = article.subtitle || "";
@@ -3192,13 +3182,7 @@ ${articleHtml}
     const params = new URLSearchParams(window.location.search);
     const legacyHref = params.get("legacy");
     if (legacyHref) {
-      await importLegacyPage(getLegacyEditorArticles(currentUser).find(article => article.href === legacyHref) || {
-        id: `legacy:${legacyHref}`,
-        title: "Imported Site Page",
-        subtitle: "Imported Site Page",
-        href: legacyHref,
-        legacy: true
-      });
+      setStatus("Legacy document links are no longer part of Nova. Open a native document from Documents.");
       return true;
     }
 

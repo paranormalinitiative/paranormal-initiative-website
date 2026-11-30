@@ -78,7 +78,6 @@ check("Nova service package remains complete", () => {
   assert.equal(existsSync(join(services, "nova", "paper-editor.html")), true);
   assert.equal(existsSync(join(services, "nova", "paper-editor.js")), true);
   assert.equal(existsSync(join(services, "nova", "api-client.js")), true);
-  assert.equal(existsSync(join(services, "nova", "legacy-contributions.js")), true);
   assert.equal(existsSync(join(services, "nova", "education-subjects.js")), true);
   assert.equal(existsSync(join(services, "nova", "wrangler.toml")), true);
 });
@@ -90,7 +89,7 @@ check("Nova paper editor keeps its application-owned bootstrap", () => {
   assert.match(html, /\/content-editor-nova\/paper-editor\.css/);
   assert.doesNotMatch(html, /includes\.js/);
   assert.match(html, /api-client\.js/);
-  assert.match(html, /legacy-contributions\.js/);
+  assert.doesNotMatch(html, /legacy-contributions\.js/);
   assert.match(html, /education-subjects\.js/);
   assert.match(worker, /NOVA_ROOT_ASSETS/);
   assert.match(worker, /api-client\.js/);
