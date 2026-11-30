@@ -9,6 +9,7 @@ import { join, resolve } from "node:path";
 import { isProductionApplicationAsset } from "../production-asset-boundary.mjs";
 
 const candidate = resolve(process.argv[process.argv.indexOf("--candidate") + 1] || ".local-dev/release-candidate");
+const repoRoot = resolve(".");
 const assets = join(candidate, "assets");
 const services = join(candidate, "application-services");
 const mainConfig = readFileSync(join(candidate, "source", "wrangler.toml"), "utf8");
