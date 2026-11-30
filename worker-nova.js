@@ -13,6 +13,18 @@ function gate(status = 403) {
   return new Response(status === 404 ? "Not Found" : "Forbidden", { status, headers: { "Cache-Control": "no-store" } });
 }
 
+// The Paper Editor is a Nova-owned entry document, but its compatibility
+// bootstrap scripts historically lived beside the website pages. Keep these
+// exact root-level assets inside the Nova service so the independent Worker
+// can load the editor without importing the website document bootstrap.
+const NOVA_ROOT_ASSETS = new Set([
+  "/api-client.js",
+  "/education-subjects.js",
+  "/legacy-contributions.js",
+  "/paper-editor.js",
+  "/content-editor-nova-convert.js",
+]);
+
 async function hasNovaAccess(env, user) {
   if (!user) return false;
   if (hasAdministrationCenterRole(await effectiveStaffRole(env, user))) return true;
@@ -40,7 +52,7 @@ export default {
       if (!isDelegatedApiPath(url.pathname, "nova")) return gate(404);
       return handleApiRequest({ request, env, ctx, params: { path: url.pathname.replace(/^\/api\/?/, "") } });
     }
-    if (!isNovaPath(routePath)) return gate(404);
+    if (!isNovaPath(routePath) && !NOVA_ROOT_ASSETS.has(routePath)) return gate(404);
     const user = await getSessionUser(request, env);
     if (!await hasNovaAccess(env, user)) return gate();
     return serveAsset(request, env, routePath);
