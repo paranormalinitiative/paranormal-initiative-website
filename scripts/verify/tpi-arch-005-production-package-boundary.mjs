@@ -85,6 +85,7 @@ check("Nova service package remains complete", () => {
 check("Nova paper editor keeps its application-owned bootstrap", () => {
   const html = readFileSync(join(services, "nova", "paper-editor.html"), "utf8");
   const worker = readFileSync(join(services, "nova", "worker-nova.js"), "utf8");
+  const boundaries = readFileSync(join(repoRoot, "lib", "application-boundaries.js"), "utf8");
   assert.match(html, /\/content-editor-nova\/paper-editor\.css/);
   assert.doesNotMatch(html, /includes\.js/);
   assert.match(html, /api-client\.js/);
@@ -93,6 +94,8 @@ check("Nova paper editor keeps its application-owned bootstrap", () => {
   assert.match(worker, /NOVA_ROOT_ASSETS/);
   assert.match(worker, /api-client\.js/);
   assert.match(worker, /!isNovaPath\(routePath\) && !NOVA_ROOT_ASSETS\.has\(routePath\)/);
+  assert.match(boundaries, /isExactOrChild\(path, "\/api\/admin\/articles"\)/);
+  assert.match(boundaries, /isExactOrChild\(path, "\/api\/uploads\/article-media"\)/);
 });
 
 check("website front door fails closed when a required service is absent", () => {
