@@ -13,6 +13,7 @@ const styles = read("nova-app/src/styles.css");
 const documentsSurface = read("nova-app/src/documents/DocumentsSurface.tsx");
 const documentList = read("nova-app/src/documents/DocumentList.tsx");
 const legacyConverter = read("nova-app/src/lib/legacyConversion.ts");
+const ghostologyImport = read("scripts/sql/tpi-todd-ghostology-nova-import.sql");
 
 const checks = [
   ["standalone Nova reads linked article workflow status", api.includes("getEditorialStatus") && surface.includes("getEditorialStatus") && worker.includes("handleNovaEditorialStatus")],
@@ -30,7 +31,8 @@ const checks = [
   ["legacy article conversion reuses the approved browser converter", legacyConverter.includes("/content-editor-nova-convert.js") && legacyConverter.includes("htmlToNovaDoc")],
   ["legacy article rows open as editable Nova documents", documentList.includes("onOpenLegacy") && documentList.includes("Open in Nova")],
   ["existing articles count as documents instead of disappearing below an empty state", documentList.includes("totalVisibleDocuments") && documentList.includes("!hasVisibleDocuments")],
-  ["existing article wording makes editability explicit", documentList.includes("Your papers and articles") && documentList.includes("public version remains unchanged until you publish an edit")]
+  ["existing article wording makes editability explicit", documentList.includes("Your papers and articles") && documentList.includes("public version remains unchanged until you publish an edit")],
+  ["Todd Ghostology pages are included in the owner import", ghostologyImport.match(/ON CONFLICT\(id\) DO NOTHING;/g)?.length === 22 && ghostologyImport.includes("legacy-ghostology-101") && ghostologyImport.includes("legacy-ghostology-101-lesson-20") && ghostologyImport.includes("Todd_Wayne")]
 ];
 
 let failed = 0;
