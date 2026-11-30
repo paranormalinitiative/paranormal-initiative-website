@@ -4,6 +4,19 @@ interface Props {
   onRetry?: () => void;
 }
 
+function websiteUrl(path: string): string {
+  if (typeof window === "undefined") return path;
+  const hostname = window.location.hostname.toLowerCase();
+  if (hostname === "127.0.0.1" || hostname === "localhost") return new URL(path, window.location.origin).href;
+  if (window.location.protocol === "https:" && [
+    "paranormalinitiative.com",
+    "www.paranormalinitiative.com",
+    "studio.paranormalinitiative.com",
+    "nova.paranormalinitiative.com"
+  ].includes(hostname)) return `https://paranormalinitiative.com${path}`;
+  return path;
+}
+
 export function AccessNotice({ status, message, onRetry }: Props) {
   const needsSignIn = status === 401 || status === null;
 
@@ -18,11 +31,11 @@ export function AccessNotice({ status, message, onRetry }: Props) {
           : "Nova is currently limited to the owner, administrators and accounts with an active Creator Studio entitlement while entitlements are finalized."}
       </p>
       <div className="nova-access-actions">
-        <a className="nova-button nova-button-primary" href="/member-login.html">Sign in</a>
+        <a className="nova-button nova-button-primary" href={websiteUrl("/member-login.html")}>Sign in</a>
         {onRetry ? (
           <button type="button" className="nova-button" onClick={onRetry}>Try again</button>
         ) : null}
-        <a className="nova-button nova-button-quiet" href="/">Return to the website</a>
+        <a className="nova-button nova-button-quiet" href={websiteUrl("/")}>Return to the website</a>
       </div>
     </div>
   );

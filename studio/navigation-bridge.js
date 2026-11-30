@@ -9,11 +9,17 @@
 (function () {
   "use strict";
 
-  var MEMBER_HOME = "/member-home";
+  function memberHomeUrl() {
+    var hostname = String(window.location.hostname || "").toLowerCase();
+    if (hostname === "127.0.0.1" || hostname === "localhost") {
+      return new URL("/member-home?member=1", window.location.origin).href;
+    }
+    return "https://paranormalinitiative.com/member-home?member=1";
+  }
 
   function syncReturnLink() {
     document.querySelectorAll("a.nav-return").forEach(function (link) {
-      link.setAttribute("href", MEMBER_HOME);
+      link.setAttribute("href", memberHomeUrl());
     });
   }
 
