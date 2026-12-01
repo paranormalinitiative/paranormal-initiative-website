@@ -5,7 +5,7 @@
 -- Ownership is resolved only through the Todd_Wayne contributor username.
 
 INSERT INTO articles (id, destination, href, title, subtitle, article_type, author, source, body_html, article_html, labels, status, created_by, updated_at)
-SELECT 'legacy-ghostology-101', 'education-area-investigation-science.html', 'published-article.html?id=legacy-ghostology-101', 'Ghostology 101', 'From The Paranormal Initiative Education Series', 'Course Overview', 'Todd Wayne', 'ghostology-101.html', '<section class="portal-hero">
+SELECT 'legacy-ghostology-101', 'ghostology-101.html', 'published-article.html?id=legacy-ghostology-101', 'Ghostology 101', 'From The Paranormal Initiative Education Series', 'Course Overview', 'Todd Wayne', 'ghostology-101.html', '<section class="portal-hero">
     <p class="portal-kicker">Education Center</p>
     <h2>Ghostology 101</h2>
     <p>
@@ -229,7 +229,7 @@ WHERE c.username = 'Todd_Wayne'
 ON CONFLICT(id) DO NOTHING;
 
 INSERT INTO articles (id, destination, href, title, subtitle, article_type, author, source, body_html, article_html, labels, status, created_by, updated_at)
-SELECT 'legacy-ghostology-101-lesson-01', 'education-area-investigation-science.html', 'published-article.html?id=legacy-ghostology-101-lesson-01', 'Ghostology 101 Lesson 01', 'The Paranormal Initiative Education Series', 'Course Lesson', 'Todd Wayne', 'ghostology-101-lesson-01.html', '<section class="lesson-reading-section">
+SELECT 'legacy-ghostology-101-lesson-01', 'ghostology-101.html', 'published-article.html?id=legacy-ghostology-101-lesson-01', 'Ghostology 101 Lesson 01', 'The Paranormal Initiative Education Series', 'Course Lesson', 'Todd Wayne', 'ghostology-101-lesson-01.html', '<section class="lesson-reading-section">
     <h2>Lesson Reading</h2>
     <article class="lesson-reading-block" id="lesson-purpose">
         <h3>Lesson Purpose</h3>
@@ -538,7 +538,7 @@ WHERE c.username = 'Todd_Wayne'
 ON CONFLICT(id) DO NOTHING;
 
 INSERT INTO articles (id, destination, href, title, subtitle, article_type, author, source, body_html, article_html, labels, status, created_by, updated_at)
-SELECT 'legacy-ghostology-101-lesson-02', 'education-area-investigation-science.html', 'published-article.html?id=legacy-ghostology-101-lesson-02', 'Ghostology 101 Lesson 02', 'The Paranormal Initiative Education Series', 'Course Lesson', 'Todd Wayne', 'ghostology-101-lesson-02.html', '<section class="lesson-reading-section">
+SELECT 'legacy-ghostology-101-lesson-02', 'ghostology-101.html', 'published-article.html?id=legacy-ghostology-101-lesson-02', 'Ghostology 101 Lesson 02', 'The Paranormal Initiative Education Series', 'Course Lesson', 'Todd Wayne', 'ghostology-101-lesson-02.html', '<section class="lesson-reading-section">
     <h2>Lesson Reading</h2>
     <article class="lesson-reading-block" id="lesson-purpose">
         <h3>Lesson Purpose</h3>
@@ -869,7 +869,7 @@ WHERE c.username = 'Todd_Wayne'
 ON CONFLICT(id) DO NOTHING;
 
 INSERT INTO articles (id, destination, href, title, subtitle, article_type, author, source, body_html, article_html, labels, status, created_by, updated_at)
-SELECT 'legacy-ghostology-101-lesson-03', 'education-area-investigation-science.html', 'published-article.html?id=legacy-ghostology-101-lesson-03', 'Ghostology 101 Lesson 03', 'The Paranormal Initiative Education Series', 'Course Lesson', 'Todd Wayne', 'ghostology-101-lesson-03.html', '<section class="lesson-reading-section">
+SELECT 'legacy-ghostology-101-lesson-03', 'ghostology-101.html', 'published-article.html?id=legacy-ghostology-101-lesson-03', 'Ghostology 101 Lesson 03', 'The Paranormal Initiative Education Series', 'Course Lesson', 'Todd Wayne', 'ghostology-101-lesson-03.html', '<section class="lesson-reading-section">
     <h2>Lesson Reading</h2>
     <article class="lesson-reading-block" id="lesson-purpose">
         <h3>Lesson Purpose</h3>
@@ -1177,7 +1177,7 @@ WHERE c.username = 'Todd_Wayne'
 ON CONFLICT(id) DO NOTHING;
 
 INSERT INTO articles (id, destination, href, title, subtitle, article_type, author, source, body_html, article_html, labels, status, created_by, updated_at)
-SELECT 'legacy-ghostology-101-lesson-04', 'education-area-investigation-science.html', 'published-article.html?id=legacy-ghostology-101-lesson-04', 'Ghostology 101 Lesson 04', 'The Paranormal Initiative Education Series', 'Course Lesson', 'Todd Wayne', 'ghostology-101-lesson-04.html', '<section class="lesson-reading-section">
+SELECT 'legacy-ghostology-101-lesson-04', 'ghostology-101.html', 'published-article.html?id=legacy-ghostology-101-lesson-04', 'Ghostology 101 Lesson 04', 'The Paranormal Initiative Education Series', 'Course Lesson', 'Todd Wayne', 'ghostology-101-lesson-04.html', '<section class="lesson-reading-section">
     <h2>Lesson Reading</h2>
     <article class="lesson-reading-block" id="lesson-purpose">
         <h3>Lesson Purpose</h3>
@@ -1478,7 +1478,7 @@ WHERE c.username = 'Todd_Wayne'
 ON CONFLICT(id) DO NOTHING;
 
 INSERT INTO articles (id, destination, href, title, subtitle, article_type, author, source, body_html, article_html, labels, status, created_by, updated_at)
-SELECT 'legacy-ghostology-101-lesson-05', 'education-area-investigation-science.html', 'published-article.html?id=legacy-ghostology-101-lesson-05', 'Ghostology 101 Lesson 05', 'The Paranormal Initiative Education Series', 'Course Lesson', 'Todd Wayne', 'ghostology-101-lesson-05.html', '<section class="lesson-reading-section">
+SELECT 'legacy-ghostology-101-lesson-05', 'ghostology-101.html', 'published-article.html?id=legacy-ghostology-101-lesson-05', 'Ghostology 101 Lesson 05', 'The Paranormal Initiative Education Series', 'Course Lesson', 'Todd Wayne', 'ghostology-101-lesson-05.html', '<section class="lesson-reading-section">
     <h2>Lesson Reading</h2>
     <article class="lesson-reading-block" id="lesson-purpose">
         <h3>Lesson Purpose</h3>
@@ -1796,7 +1796,7 @@ WHERE c.username = 'Todd_Wayne'
 ON CONFLICT(id) DO NOTHING;
 
 INSERT INTO articles (id, destination, href, title, subtitle, article_type, author, source, body_html, article_html, labels, status, created_by, updated_at)
-SELECT 'legacy-ghostology-101-lesson-06', 'education-area-investigation-science.html', 'published-article.html?id=legacy-ghostology-101-lesson-06', 'Ghostology 101 Lesson 06', 'The Paranormal Initiative Education Series', 'Course Lesson', 'Todd Wayne', 'ghostology-101-lesson-06.html', '<section class="lesson-reading-section">
+SELECT 'legacy-ghostology-101-lesson-06', 'ghostology-101.html', 'published-article.html?id=legacy-ghostology-101-lesson-06', 'Ghostology 101 Lesson 06', 'The Paranormal Initiative Education Series', 'Course Lesson', 'Todd Wayne', 'ghostology-101-lesson-06.html', '<section class="lesson-reading-section">
     <h2>Lesson Reading</h2>
     <article class="lesson-reading-block" id="lesson-purpose">
         <h3>Lesson Purpose</h3>
@@ -2000,7 +2000,7 @@ WHERE c.username = 'Todd_Wayne'
 ON CONFLICT(id) DO NOTHING;
 
 INSERT INTO articles (id, destination, href, title, subtitle, article_type, author, source, body_html, article_html, labels, status, created_by, updated_at)
-SELECT 'legacy-ghostology-101-lesson-07', 'education-area-investigation-science.html', 'published-article.html?id=legacy-ghostology-101-lesson-07', 'Ghostology 101 Lesson 07', 'The Paranormal Initiative Education Series', 'Course Lesson', 'Todd Wayne', 'ghostology-101-lesson-07.html', '<section class="lesson-reading-section">
+SELECT 'legacy-ghostology-101-lesson-07', 'ghostology-101.html', 'published-article.html?id=legacy-ghostology-101-lesson-07', 'Ghostology 101 Lesson 07', 'The Paranormal Initiative Education Series', 'Course Lesson', 'Todd Wayne', 'ghostology-101-lesson-07.html', '<section class="lesson-reading-section">
     <h2>Lesson Reading</h2>
     <article class="lesson-reading-block" id="lesson-purpose">
         <h3>Lesson Purpose</h3>
@@ -2256,7 +2256,7 @@ WHERE c.username = 'Todd_Wayne'
 ON CONFLICT(id) DO NOTHING;
 
 INSERT INTO articles (id, destination, href, title, subtitle, article_type, author, source, body_html, article_html, labels, status, created_by, updated_at)
-SELECT 'legacy-ghostology-101-lesson-08', 'education-area-investigation-science.html', 'published-article.html?id=legacy-ghostology-101-lesson-08', 'Ghostology 101 Lesson 08', 'The Paranormal Initiative Education Series', 'Course Lesson', 'Todd Wayne', 'ghostology-101-lesson-08.html', '<section class="lesson-reading-section">
+SELECT 'legacy-ghostology-101-lesson-08', 'ghostology-101.html', 'published-article.html?id=legacy-ghostology-101-lesson-08', 'Ghostology 101 Lesson 08', 'The Paranormal Initiative Education Series', 'Course Lesson', 'Todd Wayne', 'ghostology-101-lesson-08.html', '<section class="lesson-reading-section">
     <h2>Lesson Reading</h2>
     <article class="lesson-reading-block" id="lesson-purpose">
         <h3>Lesson Purpose</h3>
@@ -2518,7 +2518,7 @@ WHERE c.username = 'Todd_Wayne'
 ON CONFLICT(id) DO NOTHING;
 
 INSERT INTO articles (id, destination, href, title, subtitle, article_type, author, source, body_html, article_html, labels, status, created_by, updated_at)
-SELECT 'legacy-ghostology-101-lesson-09', 'education-area-investigation-science.html', 'published-article.html?id=legacy-ghostology-101-lesson-09', 'Ghostology 101 Lesson 09', 'The Paranormal Initiative Education Series', 'Course Lesson', 'Todd Wayne', 'ghostology-101-lesson-09.html', '<section class="lesson-reading-section">
+SELECT 'legacy-ghostology-101-lesson-09', 'ghostology-101.html', 'published-article.html?id=legacy-ghostology-101-lesson-09', 'Ghostology 101 Lesson 09', 'The Paranormal Initiative Education Series', 'Course Lesson', 'Todd Wayne', 'ghostology-101-lesson-09.html', '<section class="lesson-reading-section">
     <h2>Lesson Reading</h2>
     <article class="lesson-reading-block" id="lesson-purpose">
         <h3>Lesson Purpose</h3>
@@ -2715,7 +2715,7 @@ WHERE c.username = 'Todd_Wayne'
 ON CONFLICT(id) DO NOTHING;
 
 INSERT INTO articles (id, destination, href, title, subtitle, article_type, author, source, body_html, article_html, labels, status, created_by, updated_at)
-SELECT 'legacy-ghostology-101-lesson-10', 'education-area-investigation-science.html', 'published-article.html?id=legacy-ghostology-101-lesson-10', 'Ghostology 101 Lesson 10', 'The Paranormal Initiative Education Series', 'Course Lesson', 'Todd Wayne', 'ghostology-101-lesson-10.html', '<section class="lesson-reading-section">
+SELECT 'legacy-ghostology-101-lesson-10', 'ghostology-101.html', 'published-article.html?id=legacy-ghostology-101-lesson-10', 'Ghostology 101 Lesson 10', 'The Paranormal Initiative Education Series', 'Course Lesson', 'Todd Wayne', 'ghostology-101-lesson-10.html', '<section class="lesson-reading-section">
     <h2>Lesson Reading</h2>
     <article class="lesson-reading-block" id="lesson-purpose">
         <h3>Lesson Purpose</h3>
@@ -3064,7 +3064,7 @@ WHERE c.username = 'Todd_Wayne'
 ON CONFLICT(id) DO NOTHING;
 
 INSERT INTO articles (id, destination, href, title, subtitle, article_type, author, source, body_html, article_html, labels, status, created_by, updated_at)
-SELECT 'legacy-ghostology-101-lesson-11', 'education-area-investigation-science.html', 'published-article.html?id=legacy-ghostology-101-lesson-11', 'Ghostology 101 Lesson 11', 'The Paranormal Initiative Education Series', 'Course Lesson', 'Todd Wayne', 'ghostology-101-lesson-11.html', '<section class="lesson-reading-section">
+SELECT 'legacy-ghostology-101-lesson-11', 'ghostology-101.html', 'published-article.html?id=legacy-ghostology-101-lesson-11', 'Ghostology 101 Lesson 11', 'The Paranormal Initiative Education Series', 'Course Lesson', 'Todd Wayne', 'ghostology-101-lesson-11.html', '<section class="lesson-reading-section">
     <h2>Lesson Reading</h2>
     <article class="lesson-reading-block" id="lesson-purpose">
         <h3>Lesson Purpose</h3>
@@ -3306,7 +3306,7 @@ WHERE c.username = 'Todd_Wayne'
 ON CONFLICT(id) DO NOTHING;
 
 INSERT INTO articles (id, destination, href, title, subtitle, article_type, author, source, body_html, article_html, labels, status, created_by, updated_at)
-SELECT 'legacy-ghostology-101-lesson-12', 'education-area-investigation-science.html', 'published-article.html?id=legacy-ghostology-101-lesson-12', 'Ghostology 101 Lesson 12', 'The Paranormal Initiative Education Series', 'Course Lesson', 'Todd Wayne', 'ghostology-101-lesson-12.html', '<section class="lesson-reading-section">
+SELECT 'legacy-ghostology-101-lesson-12', 'ghostology-101.html', 'published-article.html?id=legacy-ghostology-101-lesson-12', 'Ghostology 101 Lesson 12', 'The Paranormal Initiative Education Series', 'Course Lesson', 'Todd Wayne', 'ghostology-101-lesson-12.html', '<section class="lesson-reading-section">
     <h2>Lesson Reading</h2>
     <article class="lesson-reading-block" id="lesson-purpose">
         <h3>Lesson Purpose</h3>
@@ -3549,7 +3549,7 @@ WHERE c.username = 'Todd_Wayne'
 ON CONFLICT(id) DO NOTHING;
 
 INSERT INTO articles (id, destination, href, title, subtitle, article_type, author, source, body_html, article_html, labels, status, created_by, updated_at)
-SELECT 'legacy-ghostology-101-lesson-13', 'education-area-investigation-science.html', 'published-article.html?id=legacy-ghostology-101-lesson-13', 'Ghostology 101 Lesson 13', 'The Paranormal Initiative Education Series', 'Course Lesson', 'Todd Wayne', 'ghostology-101-lesson-13.html', '<section class="lesson-reading-section">
+SELECT 'legacy-ghostology-101-lesson-13', 'ghostology-101.html', 'published-article.html?id=legacy-ghostology-101-lesson-13', 'Ghostology 101 Lesson 13', 'The Paranormal Initiative Education Series', 'Course Lesson', 'Todd Wayne', 'ghostology-101-lesson-13.html', '<section class="lesson-reading-section">
     <h2>Lesson Reading</h2>
     <article class="lesson-reading-block" id="lesson-purpose">
         <h3>Lesson Purpose</h3>
@@ -3816,7 +3816,7 @@ WHERE c.username = 'Todd_Wayne'
 ON CONFLICT(id) DO NOTHING;
 
 INSERT INTO articles (id, destination, href, title, subtitle, article_type, author, source, body_html, article_html, labels, status, created_by, updated_at)
-SELECT 'legacy-ghostology-101-lesson-14', 'education-area-investigation-science.html', 'published-article.html?id=legacy-ghostology-101-lesson-14', 'Ghostology 101 Lesson 14', 'The Paranormal Initiative Education Series', 'Course Lesson', 'Todd Wayne', 'ghostology-101-lesson-14.html', '<section class="lesson-reading-section">
+SELECT 'legacy-ghostology-101-lesson-14', 'ghostology-101.html', 'published-article.html?id=legacy-ghostology-101-lesson-14', 'Ghostology 101 Lesson 14', 'The Paranormal Initiative Education Series', 'Course Lesson', 'Todd Wayne', 'ghostology-101-lesson-14.html', '<section class="lesson-reading-section">
     <h2>Lesson Reading</h2>
     <article class="lesson-reading-block" id="lesson-purpose">
         <h3>Lesson Purpose</h3>
@@ -4078,7 +4078,7 @@ WHERE c.username = 'Todd_Wayne'
 ON CONFLICT(id) DO NOTHING;
 
 INSERT INTO articles (id, destination, href, title, subtitle, article_type, author, source, body_html, article_html, labels, status, created_by, updated_at)
-SELECT 'legacy-ghostology-101-lesson-15', 'education-area-investigation-science.html', 'published-article.html?id=legacy-ghostology-101-lesson-15', 'Ghostology 101 Lesson 15', 'The Paranormal Initiative Education Series', 'Course Lesson', 'Todd Wayne', 'ghostology-101-lesson-15.html', '<section class="lesson-reading-section">
+SELECT 'legacy-ghostology-101-lesson-15', 'ghostology-101.html', 'published-article.html?id=legacy-ghostology-101-lesson-15', 'Ghostology 101 Lesson 15', 'The Paranormal Initiative Education Series', 'Course Lesson', 'Todd Wayne', 'ghostology-101-lesson-15.html', '<section class="lesson-reading-section">
     <h2>Lesson Reading</h2>
     <article class="lesson-reading-block" id="lesson-purpose">
         <h3>Lesson Purpose</h3>
@@ -4345,7 +4345,7 @@ WHERE c.username = 'Todd_Wayne'
 ON CONFLICT(id) DO NOTHING;
 
 INSERT INTO articles (id, destination, href, title, subtitle, article_type, author, source, body_html, article_html, labels, status, created_by, updated_at)
-SELECT 'legacy-ghostology-101-lesson-16', 'education-area-investigation-science.html', 'published-article.html?id=legacy-ghostology-101-lesson-16', 'Ghostology 101 Lesson 16', 'The Paranormal Initiative Education Series', 'Course Lesson', 'Todd Wayne', 'ghostology-101-lesson-16.html', '<section class="lesson-reading-section">
+SELECT 'legacy-ghostology-101-lesson-16', 'ghostology-101.html', 'published-article.html?id=legacy-ghostology-101-lesson-16', 'Ghostology 101 Lesson 16', 'The Paranormal Initiative Education Series', 'Course Lesson', 'Todd Wayne', 'ghostology-101-lesson-16.html', '<section class="lesson-reading-section">
     <h2>Lesson Reading</h2>
     <article class="lesson-reading-block" id="lesson-purpose">
         <h3>Lesson Purpose</h3>
@@ -4634,7 +4634,7 @@ WHERE c.username = 'Todd_Wayne'
 ON CONFLICT(id) DO NOTHING;
 
 INSERT INTO articles (id, destination, href, title, subtitle, article_type, author, source, body_html, article_html, labels, status, created_by, updated_at)
-SELECT 'legacy-ghostology-101-lesson-17', 'education-area-investigation-science.html', 'published-article.html?id=legacy-ghostology-101-lesson-17', 'Ghostology 101 Lesson 17', 'The Paranormal Initiative Education Series', 'Course Lesson', 'Todd Wayne', 'ghostology-101-lesson-17.html', '<section class="lesson-reading-section">
+SELECT 'legacy-ghostology-101-lesson-17', 'ghostology-101.html', 'published-article.html?id=legacy-ghostology-101-lesson-17', 'Ghostology 101 Lesson 17', 'The Paranormal Initiative Education Series', 'Course Lesson', 'Todd Wayne', 'ghostology-101-lesson-17.html', '<section class="lesson-reading-section">
     <h2>Lesson Reading</h2>
     <article class="lesson-reading-block" id="lesson-purpose">
         <h3>Lesson Purpose</h3>
@@ -4877,7 +4877,7 @@ WHERE c.username = 'Todd_Wayne'
 ON CONFLICT(id) DO NOTHING;
 
 INSERT INTO articles (id, destination, href, title, subtitle, article_type, author, source, body_html, article_html, labels, status, created_by, updated_at)
-SELECT 'legacy-ghostology-101-lesson-18', 'education-area-investigation-science.html', 'published-article.html?id=legacy-ghostology-101-lesson-18', 'Ghostology 101 Lesson 18', 'The Paranormal Initiative Education Series', 'Course Lesson', 'Todd Wayne', 'ghostology-101-lesson-18.html', '<section class="lesson-reading-section">
+SELECT 'legacy-ghostology-101-lesson-18', 'ghostology-101.html', 'published-article.html?id=legacy-ghostology-101-lesson-18', 'Ghostology 101 Lesson 18', 'The Paranormal Initiative Education Series', 'Course Lesson', 'Todd Wayne', 'ghostology-101-lesson-18.html', '<section class="lesson-reading-section">
     <h2>Lesson Reading</h2>
     <article class="lesson-reading-block" id="lesson-purpose">
         <h3>Lesson Purpose</h3>
@@ -5082,7 +5082,7 @@ WHERE c.username = 'Todd_Wayne'
 ON CONFLICT(id) DO NOTHING;
 
 INSERT INTO articles (id, destination, href, title, subtitle, article_type, author, source, body_html, article_html, labels, status, created_by, updated_at)
-SELECT 'legacy-ghostology-101-lesson-19', 'education-area-investigation-science.html', 'published-article.html?id=legacy-ghostology-101-lesson-19', 'Ghostology 101 Lesson 19', 'The Paranormal Initiative Education Series', 'Course Lesson', 'Todd Wayne', 'ghostology-101-lesson-19.html', '<section class="lesson-reading-section">
+SELECT 'legacy-ghostology-101-lesson-19', 'ghostology-101.html', 'published-article.html?id=legacy-ghostology-101-lesson-19', 'Ghostology 101 Lesson 19', 'The Paranormal Initiative Education Series', 'Course Lesson', 'Todd Wayne', 'ghostology-101-lesson-19.html', '<section class="lesson-reading-section">
     <h2>Lesson Reading</h2>
     <article class="lesson-reading-block" id="lesson-purpose">
         <h3>Lesson Purpose</h3>
@@ -5367,7 +5367,7 @@ WHERE c.username = 'Todd_Wayne'
 ON CONFLICT(id) DO NOTHING;
 
 INSERT INTO articles (id, destination, href, title, subtitle, article_type, author, source, body_html, article_html, labels, status, created_by, updated_at)
-SELECT 'legacy-ghostology-101-lesson-20', 'education-area-investigation-science.html', 'published-article.html?id=legacy-ghostology-101-lesson-20', 'Ghostology 101 Lesson 20', 'The Paranormal Initiative Education Series', 'Course Lesson', 'Todd Wayne', 'ghostology-101-lesson-20.html', '<section class="lesson-reading-section">
+SELECT 'legacy-ghostology-101-lesson-20', 'ghostology-101.html', 'published-article.html?id=legacy-ghostology-101-lesson-20', 'Ghostology 101 Lesson 20', 'The Paranormal Initiative Education Series', 'Course Lesson', 'Todd Wayne', 'ghostology-101-lesson-20.html', '<section class="lesson-reading-section">
     <h2>Lesson Reading</h2>
     <article class="lesson-reading-block" id="lesson-purpose">
         <h3>Lesson Purpose</h3>
@@ -5618,7 +5618,7 @@ WHERE c.username = 'Todd_Wayne'
 ON CONFLICT(id) DO NOTHING;
 
 INSERT INTO articles (id, destination, href, title, subtitle, article_type, author, source, body_html, article_html, labels, status, created_by, updated_at)
-SELECT 'legacy-investigation-development-ghostology-101-academy-introduction', 'education-area-investigation-science.html', 'published-article.html?id=legacy-investigation-development-ghostology-101-academy-introduction', 'Ghostology 101 Academy', 'Investigation Development Series', 'Course Lesson', 'Todd Wayne', 'investigation-development-ghostology-101-academy-introduction.html', '<section class="lesson-reading-section series-article">
+SELECT 'legacy-investigation-development-ghostology-101-academy-introduction', 'ghostology-101.html', 'published-article.html?id=legacy-investigation-development-ghostology-101-academy-introduction', 'Ghostology 101 Academy', 'Investigation Development Series', 'Course Lesson', 'Todd Wayne', 'investigation-development-ghostology-101-academy-introduction.html', '<section class="lesson-reading-section series-article">
     <article class="lesson-reading-block">
         <h3>Where To Begin</h3>
         <div class="lesson-reading-copy">

@@ -28,7 +28,7 @@ check("Education Center has one research shelf directory", center.includes("Rese
 check("Education Center explains its full research scope", center.includes("metaphysical traditions") && center.includes("witchcraft and folklore") && center.includes("consciousness and human experience") && center.includes("EVP and ITC"));
 check("public Education Center copy omits workspace implementation details", !center.includes("Nova Editorial Workspace") && !index.includes("Editorial Workspace"));
 check("public subject wording omits legacy labels", !catalog.includes("Legacy") && !index.includes("Legacy") && !center.includes("Legacy"));
-check("Ghostology is the public subject label", catalog.includes('["ghostology-101.html", "Ghostology",') && !catalog.includes("Ghostology Reference") && !editor.includes("Ghostology Reference"));
+check("Ghostology 101 is the public subject label", catalog.includes('["ghostology-101.html", "Ghostology 101",') && !catalog.includes("Ghostology Reference") && !editor.includes("Ghostology Reference"));
 check("left navigation links directly to Ghostology", sidebar.includes('href="ghostology-101?member=1" data-nav="ghostology"') && sidebar.includes("> Ghostology"));
 check("Ghostology pages keep the Ghostology navigation item active", shell.includes('link.dataset.nav === "ghostology" && ghostologyPage') && shell.includes('slug.indexOf("ghostology-101-lesson-") === 0'));
 check("all subject shelves stay inside the member content area", center.indexOf('id="tpi-education-subject-directory"') < center.lastIndexOf('id="site-footer"'));

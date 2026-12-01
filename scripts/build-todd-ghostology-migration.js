@@ -74,7 +74,7 @@ const statements = [
 for (const row of rows) {
   statements.push(
     "INSERT INTO articles (id, destination, href, title, subtitle, article_type, author, source, body_html, article_html, labels, status, created_by, updated_at)",
-    `SELECT '${sql(row.id)}', 'education-area-investigation-science.html', 'published-article.html?id=${encodeURIComponent(row.id)}', '${sql(row.title)}', '${sql(row.subtitle)}', '${sql(row.articleType)}', 'Todd Wayne', '${sql(row.source)}', '${sql(row.bodyHtml)}', '', 'Imported, Ghostology 101, Legacy Site Page', 'published', c.id, CURRENT_TIMESTAMP`,
+    `SELECT '${sql(row.id)}', 'ghostology-101.html', 'published-article.html?id=${encodeURIComponent(row.id)}', '${sql(row.title)}', '${sql(row.subtitle)}', '${sql(row.articleType)}', 'Todd Wayne', '${sql(row.source)}', '${sql(row.bodyHtml)}', '', 'Imported, Ghostology 101, Legacy Site Page', 'published', c.id, CURRENT_TIMESTAMP`,
     "FROM contributors c",
     "WHERE c.username = 'Todd_Wayne'",
     "ON CONFLICT(id) DO NOTHING;",
