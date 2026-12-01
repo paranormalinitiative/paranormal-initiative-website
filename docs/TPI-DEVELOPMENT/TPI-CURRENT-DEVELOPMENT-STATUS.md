@@ -1,5 +1,32 @@
 # TPI Current Development Status
 
+## 2026-11-30 — Ghostology Reference Area images deployed
+
+Status: **DEPLOYED AND LIVE VERIFIED.**
+
+The 20 Ghostology 101 lesson cards in the Reference Areas section now have
+their own unique image series. These 20 optimized WebP visuals are separate
+from the existing artwork on the top lesson library cards, so members can
+clearly distinguish the two presentations. Each reference card maps to its
+own numbered image and uses lazy loading for a lighter initial page load.
+
+Production Firefox acceptance passed 36/36, including distinct image-path
+and HTTP 200 checks for all 20 cards. The site-wide responsive audit passed
+1,340/1,340, the six-theme visual audit passed 204/204, and anonymous smoke
+passed 10/10.
+
+Release `rel-63c060aa59e2-3700f290456b` deployed source commit
+`63c060aa59e24462b7ca6994c431283bc5b5f2fd` at 100% traffic. Final Worker
+versions and rollback targets are:
+
+| Worker | Deployed version | Rollback target |
+| --- | --- | --- |
+| Website/member/Groups (`theparanormalinitiative`) | `141737fa-e782-4470-9af1-b1317400a755` | `97a9c795-c206-4867-963a-666a27bd3bec` |
+| StudioFlow (`tpi-studioflow`) | `5643b93c-0de9-414e-b5ff-9d780ef6d691` | `99c16eb5-75de-413f-9511-273bcd8a9067` |
+| Nova (`tpi-nova`) | `08d45fa7-648c-407b-a276-6f790eb682f7` | `227c5a55-7be9-4e71-a093-972b00513291` |
+
+See [Ghostology Reference Area images](300-COMPLETED-WORK/2026-11-30-GHOSTOLOGY-REFERENCE-AREA-IMAGES.md).
+
 ## 2026-11-30 — Ghostology 101 lesson descriptions deployed
 
 Status: **DEPLOYED AND LIVE VERIFIED.**
