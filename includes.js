@@ -886,6 +886,13 @@
       return lesson ? Number(lesson[1]) : null;
     }
 
+    function isGhostologyOverviewArticle(article) {
+      const id = String(article.id || "");
+      const source = String(article.source || "");
+      return source.match(/^ghostology-101\.html$/i)
+        || id.match(/^legacy-ghostology-101$/i);
+    }
+
     function appendArticleCard(article) {
       [...grid.querySelectorAll("[data-published-id]")].forEach(card => {
         if (card.dataset.publishedId === article.id) card.remove();
@@ -940,7 +947,7 @@
         const response = await fetch(`/api/articles?destination=${encodeURIComponent(current)}`, { credentials: "same-origin", cache: "no-store" });
         if (!response.ok) return;
         const data = await response.json();
-        sortArticlesNewestFirst(data.articles || []).forEach(appendArticleCard);
+        sortArticlesNewestFirst((data.articles || []).filter(article => !isGhostologyOverviewArticle(article))).forEach(appendArticleCard);
       } catch (error) {
         // Local-only previews do not have the Cloudflare API.
       }
@@ -954,7 +961,7 @@
     }
 
     articles
-      .filter(article => article.destination === current || article.destination === currentWithoutExtension || article.destination === currentWithExtension)
+      .filter(article => (article.destination === current || article.destination === currentWithoutExtension || article.destination === currentWithExtension) && !isGhostologyOverviewArticle(article))
       .sort((a, b) => getArticleSortTime(b) - getArticleSortTime(a))
       .forEach(appendArticleCard);
     loadCloudflareArticleCards();

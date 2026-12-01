@@ -2952,6 +2952,70 @@ footer {
     color: var(--text-secondary);
 }
 
+.ghostology-course-overview {
+    display: grid;
+    grid-template-columns: minmax(0, 360px) minmax(0, 1fr);
+    max-width: 920px;
+    margin: 0 auto 34px;
+    overflow: hidden;
+    color: inherit;
+    text-decoration: none;
+    background: linear-gradient(180deg, rgba(20, 28, 36, 0.98), rgba(12, 17, 22, 0.98));
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    transition: transform 0.22s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.ghostology-course-overview:hover {
+    transform: translateY(-3px);
+    border-color: color-mix(in srgb, var(--accent) 75%, transparent);
+    box-shadow: 0 0 20px color-mix(in srgb, var(--accent) 13%, transparent);
+}
+
+.ghostology-course-overview img {
+    width: 100%;
+    height: 100%;
+    min-height: 260px;
+    aspect-ratio: 1;
+    object-fit: cover;
+    display: block;
+    background: var(--bg-secondary);
+    border-right: 1px solid var(--border-subtle);
+}
+
+.ghostology-course-overview-copy {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 12px;
+    padding: 30px;
+}
+
+.ghostology-course-overview-copy .lesson-number {
+    margin: 0;
+    color: var(--accent);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+}
+
+.ghostology-course-overview-copy strong {
+    color: var(--text-primary);
+    font-size: 28px;
+    line-height: 1.15;
+}
+
+.ghostology-course-overview-copy > span:not(.lesson-number) {
+    color: var(--text-secondary);
+}
+
+.ghostology-course-overview-copy em {
+    color: var(--accent);
+    font-size: 11px;
+    font-style: normal;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
 .ghostology-lesson-grid {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -7304,6 +7368,7 @@ body.feed-app-page .member-explore-item-shell {
 
     .ghostology-module-list,
     .ghostology-lesson-grid,
+    .ghostology-course-overview,
     .ghostology-image-grid,
     .series-post-grid,
     .study-resource-grid {
@@ -7312,6 +7377,17 @@ body.feed-app-page .member-explore-item-shell {
 
     .ghostology-lesson-card h3 {
         font-size: 16px;
+    }
+
+    .ghostology-course-overview {
+        grid-template-columns: 1fr;
+    }
+
+    .ghostology-course-overview img {
+        height: auto;
+        min-height: 0;
+        border-right: 0;
+        border-bottom: 1px solid var(--border-subtle);
     }
 
     .lesson-reading-block {

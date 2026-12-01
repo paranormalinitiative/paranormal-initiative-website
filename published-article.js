@@ -87,6 +87,13 @@
   const id = new URLSearchParams(window.location.search).get("id");
   const article = await getCloudflareArticle(id) || getPublishedArticles().find(item => item.id === id);
   if (!article) {
+    if (id === "legacy-ghostology-101") {
+      const catalogUrl = window.preserveMemberMode
+        ? window.preserveMemberMode("ghostology-101.html")
+        : "ghostology-101.html";
+      window.location.replace(catalogUrl);
+      return;
+    }
     root.innerHTML = `
       <article class="lesson-reading-block paper-single-textbox">
         <p class="portal-kicker">Research Library</p>
