@@ -865,19 +865,28 @@
         : contributionType;
     }
 
+    function getReferenceCardImage(article) {
+      const id = String(article.id || "");
+      const source = String(article.source || "");
+      const match = source.match(/^ghostology-101-lesson-(\d{2})\.html$/i)
+        || id.match(/^legacy-ghostology-101-lesson-(\d{2})$/i);
+      return match ? `/assets/ghostology-101/reference/${match[1]}.webp` : "";
+    }
+
     function appendArticleCard(article) {
       [...grid.querySelectorAll("[data-published-id]")].forEach(card => {
         if (card.dataset.publishedId === article.id) card.remove();
       });
       const contributionType = getArticleDisplayType(article);
       const cardBadge = contributionType.replace(/\s*\/\s*/g, " / ").split(/\s+/)[0] || "Field";
+      const referenceCardImage = getReferenceCardImage(article);
       const card = document.createElement("a");
       card.className = grid.classList.contains("series-post-grid") ? "study-resource-card tpi-published-card" : "study-resource-card tpi-published-card";
       var rawArticleUrl = article.href || `published-article.html?id=${encodeURIComponent(article.id)}`;
       card.href = window.preserveMemberMode ? window.preserveMemberMode(rawArticleUrl) : rawArticleUrl;
       card.dataset.publishedId = article.id;
       card.innerHTML = `
-        <div class="study-resource-card-media"><span>${escapeCard(cardBadge)}</span></div>
+        <div class="study-resource-card-media${referenceCardImage ? " has-image" : ""}">${referenceCardImage ? `<img src="${escapeCard(referenceCardImage)}" alt="Reference image for ${escapeCard(article.title)}" loading="lazy">` : `<span>${escapeCard(cardBadge)}</span>`}</div>
         <div class="study-resource-card-copy">
           <span>${escapeCard(contributionType)}</span>
           <h3>${escapeCard(article.title)}</h3>

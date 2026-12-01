@@ -138,6 +138,12 @@ try {
     return {count:document.querySelectorAll('.edu-accordion-item').length,scrollWidth:document.documentElement.scrollWidth,innerWidth:innerWidth,bannerVisible:Boolean(rect && rect.width > 0 && rect.height > 0),bannerRatio:rect && rect.width ? rect.width / rect.height : 0};`);
   check("mobile subject shelves and banner fit without horizontal overflow", mobileLayout.count === destinations.length && mobileLayout.scrollWidth <= mobileLayout.innerWidth + 1 && mobileLayout.bannerVisible && Math.abs(mobileLayout.bannerRatio - 3) < 0.02, JSON.stringify(mobileLayout));
 
+  await openRoute("/ghostology-101");
+  await driver.wait(async () => (await driver.findElements(By.css(".learning-grid .tpi-published-card"))).length >= (productionOrigin ? 20 : 0), 20_000);
+  const referenceCards = await driver.executeScript(`return Array.from(document.querySelectorAll('.learning-grid .tpi-published-card')).map(function(card){var image=card.querySelector('.study-resource-card-media img'); return {title:card.querySelector('h3')?.textContent.trim()||'',src:image?.getAttribute('src')||'',loaded:Boolean(image && image.complete && image.naturalWidth > 0)};});`);
+  const referenceLessonCards = referenceCards.filter((card) => /^Ghostology 101 Lesson \d{2}$/.test(card.title));
+  check("Ghostology reference lesson cards use their own images", !productionOrigin ? true : referenceLessonCards.length === 20 && referenceLessonCards.every((card) => card.loaded && /^\/assets\/ghostology-101\/reference\/\d{2}\.webp$/.test(card.src)) && new Set(referenceLessonCards.map((card) => card.src)).size === 20, JSON.stringify({ lessonCount: referenceLessonCards.length, missing: referenceLessonCards.filter((card) => !card.loaded || !card.src).map((card) => card.title), uniqueImages: new Set(referenceLessonCards.map((card) => card.src)).size }));
+
   for (const path of destinations) {
     await openRoute(path);
     const current = new URL(await driver.getCurrentUrl());

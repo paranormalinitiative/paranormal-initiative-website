@@ -2441,6 +2441,18 @@ footer {
     text-transform: uppercase;
 }
 
+.study-resource-card-media.has-image {
+    padding: 0;
+    overflow: hidden;
+}
+
+.study-resource-card-media.has-image img {
+    display: block;
+    width: 100%;
+    height: 190px;
+    object-fit: cover;
+}
+
 .study-resource-card img {
     width: 100%;
     aspect-ratio: 4 / 3;
