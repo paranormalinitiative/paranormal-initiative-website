@@ -19,11 +19,17 @@ interface Props {
 }
 
 export function DocumentList({ items, collections, view, filterLabel, search, loading, legacyArticles, legacyImportingId, onOpen, onOpenLegacy, onCreate, creating, onSearch }: Props) {
-  const visibleLegacyArticles = legacyArticles.filter(article => {
-    const needle = search.trim().toLowerCase();
-    return !needle || `${article.title} ${article.subtitle || ""}`.toLowerCase().includes(needle);
-  });
-  const totalVisibleDocuments = items.length + visibleLegacyArticles.length;
+  const visibleArticles = view === "active" && (filterLabel === "All documents" || filterLabel === "Unfiled")
+    ? legacyArticles.filter(article => {
+      const needle = search.trim().toLowerCase();
+      return !needle || `${article.title} ${article.subtitle || ""}`.toLowerCase().includes(needle);
+    })
+    : [];
+  const entries = [
+    ...items.map(item => ({ kind: "nova" as const, item, sortAt: item.updatedAt || item.createdAt })),
+    ...visibleArticles.map(article => ({ kind: "article" as const, article, sortAt: article.updatedAt || article.createdAt }))
+  ].sort((left, right) => String(right.sortAt || "").localeCompare(String(left.sortAt || "")));
+  const totalVisibleDocuments = entries.length;
   const hasVisibleDocuments = totalVisibleDocuments > 0;
   return (
     <section className="nova-list-panel" aria-label="Documents" data-testid="document-list-panel">
@@ -85,29 +91,49 @@ export function DocumentList({ items, collections, view, filterLabel, search, lo
         </div>
       ) : (
         <>
-          {items.length > 0 ? (
-            <ul className="nova-doc-rows">
-              {items.map(item => (
-                <li key={item.id}>
+          {entries.length > 0 ? (
+            <ul className="nova-doc-rows" data-testid="documents-unified-list">
+              {entries.map(entry => entry.kind === "nova" ? (
+                <li key={entry.item.id}>
                   <button
                     type="button"
                     className="nova-doc-row"
                     data-testid="document-row"
-                    data-document-id={item.id}
-                    onClick={() => onOpen(item.id)}
+                    data-document-id={entry.item.id}
+                    onClick={() => onOpen(entry.item.id)}
                   >
                     <span className="nova-doc-main">
-                      <span className="nova-doc-title">{item.title || "Untitled Document"}</span>
-                      <span className="nova-doc-folder">{collectionPath(collections, item.collectionId)}</span>
+                      <span className="nova-doc-title">{entry.item.title || "Untitled Document"}</span>
+                      <span className="nova-doc-folder">{collectionPath(collections, entry.item.collectionId)}</span>
                     </span>
                     <span className="nova-doc-meta">
-                      {item.status !== "active" ? (
-                        <span className={`nova-status nova-status-${item.status}`}>{statusLabel(item.status)}</span>
+                      {entry.item.status !== "active" ? (
+                        <span className={`nova-status nova-status-${entry.item.status}`}>{statusLabel(entry.item.status)}</span>
                       ) : (
                         <span className="nova-status nova-status-active">Active</span>
                       )}
-                      <span className="nova-doc-updated" data-testid="document-updated">{formatShortTimestamp(item.updatedAt)}</span>
-                      <span className="nova-doc-version">v{item.version}</span>
+                      <span className="nova-doc-updated" data-testid="document-updated">{formatShortTimestamp(entry.item.updatedAt)}</span>
+                      <span className="nova-doc-version">v{entry.item.version}</span>
+                    </span>
+                  </button>
+                </li>
+              ) : (
+                <li key={entry.article.id}>
+                  <button
+                    type="button"
+                    className="nova-doc-row nova-article-row"
+                    data-testid="article-document-row"
+                    data-article-id={entry.article.id}
+                    disabled={legacyImportingId !== null}
+                    onClick={() => onOpenLegacy(entry.article)}
+                  >
+                    <span className="nova-doc-main">
+                      <span className="nova-doc-title">{entry.article.title || "Untitled article"}</span>
+                      <span className="nova-doc-folder">Article · {entry.article.contributionType || "Article"}</span>
+                    </span>
+                    <span className="nova-doc-meta">
+                      <span className="nova-status nova-status-active">{entry.article.status === "published" ? "Published" : "Draft"}</span>
+                      <span className="nova-doc-updated">{legacyImportingId === entry.article.id ? "Opening…" : "Open in Nova"}</span>
                     </span>
                   </button>
                 </li>
@@ -116,42 +142,6 @@ export function DocumentList({ items, collections, view, filterLabel, search, lo
           ) : null}
         </>
       )}
-
-      {view === "active" && visibleLegacyArticles.length > 0 ? (
-        <section className="nova-legacy-section" aria-labelledby="legacy-content-title" data-testid="legacy-content-section">
-          <div className="nova-legacy-heading">
-            <div>
-              <p className="nova-kicker">Existing content</p>
-              <h2 id="legacy-content-title">Your papers and articles</h2>
-              <p>Your previously published content is editable here. Open an item to create its Nova working document; the public version remains unchanged until you publish an edit.</p>
-            </div>
-            <span className="nova-list-count">{visibleLegacyArticles.length} available</span>
-          </div>
-          <ul className="nova-doc-rows">
-            {visibleLegacyArticles.map(article => (
-              <li key={article.id}>
-                <button
-                  type="button"
-                  className="nova-doc-row nova-legacy-row"
-                  data-testid="legacy-article-row"
-                  data-article-id={article.id}
-                  disabled={legacyImportingId !== null}
-                  onClick={() => onOpenLegacy(article)}
-                >
-                  <span className="nova-doc-main">
-                    <span className="nova-doc-title">{article.title || "Untitled article"}</span>
-                    <span className="nova-doc-folder">Article · {article.contributionType || "Article"}</span>
-                  </span>
-                  <span className="nova-doc-meta">
-                    <span className="nova-status nova-status-active">{article.status === "published" ? "Published" : "Draft"}</span>
-                    <span className="nova-doc-updated">{legacyImportingId === article.id ? "Preparing…" : "Open in Nova"}</span>
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : null}
     </section>
   );
 }

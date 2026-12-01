@@ -411,23 +411,8 @@ a { color: var(--nova-mint); }
 .nova-empty h2 { margin: 0 0 8px; font-family: var(--nova-serif); font-size: 22px; color: var(--nova-text); }
 .nova-empty p { margin: 0 auto 16px; max-width: 520px; font-size: 13.5px; line-height: 1.6; color: var(--nova-text-muted); }
 
-.nova-legacy-section {
-  margin-top: 28px;
-  padding-top: 22px;
-  border-top: 1px solid var(--nova-line-soft);
-}
-.nova-legacy-heading {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 12px;
-}
-.nova-legacy-heading h2 { margin: 0 0 5px; font-family: var(--nova-serif); font-size: 21px; color: var(--nova-text); }
-.nova-legacy-heading p:not(.nova-kicker) { margin: 0; max-width: 680px; color: var(--nova-text-muted); font-size: 13px; line-height: 1.55; }
-.nova-legacy-row { cursor: pointer; }
-.nova-legacy-row:disabled { cursor: wait; opacity: 0.72; }
-.nova-status-legacy { color: var(--nova-warn); border-color: rgba(224, 176, 98, 0.4); background: rgba(224, 176, 98, 0.08); }
+.nova-article-row { cursor: pointer; }
+.nova-article-row:disabled { cursor: wait; opacity: 0.72; }
 
 /* ---------- Buttons and fields ---------- */
 
