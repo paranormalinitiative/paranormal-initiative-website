@@ -868,9 +868,22 @@
     function getReferenceCardImage(article) {
       const id = String(article.id || "");
       const source = String(article.source || "");
+      const academy = source.match(/^investigation-development-ghostology-101-academy-introduction\.html$/i)
+        || id.match(/^legacy-investigation-development-ghostology-101-academy-introduction$/i);
+      if (academy) return "/assets/ghostology-101/reference/00.webp";
       const match = source.match(/^ghostology-101-lesson-(\d{2})\.html$/i)
         || id.match(/^legacy-ghostology-101-lesson-(\d{2})$/i);
       return match ? `/assets/ghostology-101/reference/${match[1]}.webp` : "";
+    }
+
+    function getGhostologyReferenceOrder(article) {
+      const id = String(article.id || "");
+      const source = String(article.source || "");
+      if (source.match(/^investigation-development-ghostology-101-academy-introduction\.html$/i)
+        || id.match(/^legacy-investigation-development-ghostology-101-academy-introduction$/i)) return 0;
+      const lesson = source.match(/^ghostology-101-lesson-(\d{2})\.html$/i)
+        || id.match(/^legacy-ghostology-101-lesson-(\d{2})$/i);
+      return lesson ? Number(lesson[1]) : null;
     }
 
     function appendArticleCard(article) {
@@ -905,7 +918,21 @@
     }
 
     function sortArticlesNewestFirst(articles) {
-      return [...articles].sort((a, b) => getArticleSortTime(b) - getArticleSortTime(a));
+      const ghostologyPage = current === "ghostology-101.html"
+        || currentWithoutExtension === "ghostology-101"
+        || currentWithExtension === "ghostology-101.html";
+      return [...articles].sort((a, b) => {
+        if (ghostologyPage) {
+          const aOrder = getGhostologyReferenceOrder(a);
+          const bOrder = getGhostologyReferenceOrder(b);
+          if (aOrder !== null || bOrder !== null) {
+            const normalizedA = aOrder === null ? Number.MAX_SAFE_INTEGER : aOrder;
+            const normalizedB = bOrder === null ? Number.MAX_SAFE_INTEGER : bOrder;
+            if (normalizedA !== normalizedB) return normalizedA - normalizedB;
+          }
+        }
+        return getArticleSortTime(b) - getArticleSortTime(a);
+      });
     }
 
     async function loadCloudflareArticleCards() {
