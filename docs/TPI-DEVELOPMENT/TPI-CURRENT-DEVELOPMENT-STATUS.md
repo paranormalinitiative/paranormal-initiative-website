@@ -7960,6 +7960,29 @@ library without changing Steve's or Bill's records. The repair was deployed in
 `bb65963a-692b-4fd9-b09a-b1e888b2b864`. See
 `300-COMPLETED-WORK/2026-11-30-NOVA-GHOSTOLOGY-OWNER-LIBRARY-REPAIR.md`.
 
+# Ghostology feed cleanup — 2026-11-30
+
+Ghostology 101 remains published, editable, and available through Nova. The
+shared Community Feed and member Profile Feed now show the single `Ghostology
+101` course overview rather than repeating the 20 individual lesson records as
+separate feed cards. Opening the overview still provides the complete lesson
+library and links to every full lesson. No Ghostology record was deleted,
+unpublished, reassigned, or made read-only. The filter is limited to the
+imported Ghostology lesson source/title pattern and does not hide other
+Education Center content or the course overview.
+
+The guarded release `rel-32cbf50f54d2-0f5b02c25eb1` deployed source commit
+`32cbf50f54d2258230ab4f92aa08424329d60dda`. The website Worker is
+`fc9184a2-29f4-415c-8ebb-a67a133549f5` with rollback
+`9e52726a-b10e-4fc5-9ea0-cc6f10627690`; StudioFlow is
+`4d763e97-b152-4e8c-b1ce-f2b00dcdcf99` with rollback
+`6ca551db-4a04-4232-b5e9-37fb4fd6b9c1`; Nova is
+`a536d326-6171-4bfa-86e8-7e7597ea1547` with rollback
+`dd0c973f-2a42-4dc2-9dfb-96a78976e004`. Certification passed 35/35,
+live smoke passed 10/10, and live isolated Firefox acceptance passed 65/65.
+See
+`300-COMPLETED-WORK/2026-11-30-GHOSTOLOGY-FEED-CLEANUP.md`.
+
 # Age-independent member content controls — 2026-11-30
 
 The age-based restriction on member-owned content is removed. Members can edit
