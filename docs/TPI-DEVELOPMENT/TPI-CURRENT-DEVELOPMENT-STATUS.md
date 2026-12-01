@@ -1,5 +1,33 @@
 # TPI Current Development Status
 
+## 2026-12-01 — Ghostology Reference Area full-image framing deployed
+
+Status: **DEPLOYED AND LIVE VERIFIED.**
+
+The 20 Ghostology 101 Reference Areas now display each lesson's complete
+square artwork, matching the full-image treatment used by the 20 lesson cards
+above. The reference cards no longer force the artwork into a short banner
+that crops the image; the existing unique image mapping and lazy loading are
+unchanged.
+
+Production Firefox acceptance passed 37/37, including 20 distinct reference
+image paths, HTTP 200 checks for every image, and a new check confirming all
+20 rendered image frames are square. The site-wide responsive audit passed
+1,340/1,340, the six-theme visual audit passed 204/204, and anonymous smoke
+passed 10/10.
+
+Release `rel-270b409088e1-bb17da0e0b82` deployed source commit
+`270b409088e12318636d740d9c7c95db90871804` at 100% traffic. Final Worker
+versions and rollback targets are:
+
+| Worker | Deployed version | Rollback target |
+| --- | --- | --- |
+| Website/member/Groups (`theparanormalinitiative`) | `f5b5f2a0-a302-4b06-abdf-e7ae677d09af` | `141737fa-e782-4470-9af1-b1317400a755` |
+| StudioFlow (`tpi-studioflow`) | `964a3e66-555c-491f-aa68-879f151ce430` | `5643b93c-0de9-414e-b5ff-9d780ef6d691` |
+| Nova (`tpi-nova`) | `121d7b75-4135-43c4-84e0-dcf607f5dc4a` | `08d45fa7-648c-407b-a276-6f790eb682f7` |
+
+See [Ghostology Reference Area full-image framing](300-COMPLETED-WORK/2026-12-01-GHOSTOLOGY-REFERENCE-IMAGE-FRAME-FIX.md).
+
 ## 2026-11-30 — Ghostology Reference Area images deployed
 
 Status: **DEPLOYED AND LIVE VERIFIED.**
