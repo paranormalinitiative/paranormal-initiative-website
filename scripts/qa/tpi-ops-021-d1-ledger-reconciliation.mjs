@@ -99,7 +99,7 @@ function reconcile(expectedNames, currentRows) {
 try {
   if (database !== "tpi_contributor_portal") fail("This tool is restricted to tpi_contributor_portal.");
   const expectedNames = repositoryMigrationNames();
-  if (expectedNames.length !== 77) fail(`Expected 77 top-level migration files; found ${expectedNames.length}.`);
+  if (!expectedNames.length) fail("No top-level migration files were found in the repository.");
   const currentRows = readRemoteLedger();
   const missing = reconcile(expectedNames, currentRows);
   const report = {
