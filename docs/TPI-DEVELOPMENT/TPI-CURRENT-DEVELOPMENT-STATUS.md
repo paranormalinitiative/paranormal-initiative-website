@@ -1,5 +1,35 @@
 # TPI Current Development Status
 
+## 2026-12-01 — Ghostology 101 overview catalog featured
+
+Status: **DEPLOYED AND LIVE VERIFIED.**
+
+Ghostology 101 now opens with a centered course overview/catalog card above
+the lesson library. The card uses its own square cover,
+`assets/ghostology-101/overview.webp`, and opens the canonical catalog route
+`ghostology-101.html#ghostology-101-lesson-library`. It no longer routes
+through the broken legacy published-article view, and the overview record is
+not duplicated in Reference Areas; the Academy and Lessons 01–20 remain there
+in their intended order.
+
+Production Firefox acceptance passed 40/40. It confirmed the Ghostology 101
+shelf, the Academy before Lesson 01, all 20 lesson image mappings, 21 full
+square image frames, the centered overview card, and the canonical catalog
+destination. The site-wide responsive audit passed 1,340/1,340, the six-theme
+visual audit passed 204/204, and anonymous smoke passed 10/10.
+
+Release `rel-6177e9b07f2f-1ac4d1dbc16f` deployed source commit
+`6177e9b07f2fb5aaf5abd4e55da5b2ec13c526bd` at 100% traffic. Final Worker
+versions and rollback targets are:
+
+| Worker | Deployed version | Rollback target |
+| --- | --- | --- |
+| Website/member/Groups (`theparanormalinitiative`) | `8e016085-4579-4d3f-9f3b-882d17c84c9d` | `1a20b228-57b4-4ac5-bbb9-4a6a11534ea9` |
+| StudioFlow (`tpi-studioflow`) | `10854a34-1f66-4f2e-903d-d22746d3a1f9` | `ba021c24-40ff-4da9-9ac7-6b6b46e4b9bf` |
+| Nova (`tpi-nova`) | `99cbf810-98c5-49ce-ad6a-7f0aa7429117` | `335ee10a-b141-4866-bb44-d38aa2ff61b1` |
+
+See [Ghostology 101 overview catalog](300-COMPLETED-WORK/2026-12-01-GHOSTOLOGY-101-OVERVIEW-CATALOG.md).
+
 ## 2026-12-01 — Ghostology 101 Academy cover and course order deployed
 
 Status: **DEPLOYED AND LIVE VERIFIED.**
