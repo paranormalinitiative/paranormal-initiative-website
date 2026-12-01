@@ -7169,6 +7169,16 @@ async function handleCommunityFeed(request, env) {
       FROM articles a
       LEFT JOIN contributors c ON c.id = a.created_by
       WHERE a.status = 'published'
+        -- Ghostology 101 remains published and editable, but its individual
+        -- lesson records are reached through the single course overview so
+        -- the shared discovery feed does not become 20 duplicate course cards.
+        AND NOT (
+          LOWER(COALESCE(a.source, '')) LIKE 'ghostology-101-lesson-%'
+          OR (
+            LOWER(COALESCE(a.article_type, '')) = 'course lesson'
+            AND LOWER(COALESCE(a.title, '')) LIKE 'ghostology 101 lesson %'
+          )
+        )
       ORDER BY a.created_at DESC
       LIMIT 50
     `).all().catch(function () { return { results: [] }; });
@@ -7307,6 +7317,15 @@ async function handleUserFeed(request, env) {
       FROM articles a
       LEFT JOIN contributors c ON c.id = a.created_by
       WHERE a.created_by = ? AND a.status = 'published'
+        -- Keep the course lessons available from Ghostology 101, but do not
+        -- repeat every lesson as a separate item in the member profile feed.
+        AND NOT (
+          LOWER(COALESCE(a.source, '')) LIKE 'ghostology-101-lesson-%'
+          OR (
+            LOWER(COALESCE(a.article_type, '')) = 'course lesson'
+            AND LOWER(COALESCE(a.title, '')) LIKE 'ghostology 101 lesson %'
+          )
+        )
       ORDER BY a.created_at DESC
       LIMIT 50
     `).bind(contributor.id).all().catch(function () { return { results: [] }; });
