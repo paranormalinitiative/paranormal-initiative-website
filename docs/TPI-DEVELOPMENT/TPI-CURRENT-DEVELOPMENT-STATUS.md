@@ -1,5 +1,34 @@
 # TPI Current Development Status
 
+## 2026-11-30 — Ghostology 101 shelf repair deployed
+
+Status: **DEPLOYED AND LIVE VERIFIED.**
+
+Ghostology 101 now has its own Education Center shelf and remains available
+through the left navigation. Investigation Science is reserved for
+investigation practice, planning, mythology, techniques, workflows, and
+future investigation papers. The 22 existing production Ghostology records
+were reclassified from `education-area-investigation-science.html` to
+`ghostology-101.html`; their bodies, links, ownership, publication state, and
+Nova/editorial history were preserved, so the records remain editable in Nova.
+
+Live Firefox acceptance confirmed 8 Investigation Science entries with no
+Ghostology titles and 23 Ghostology 101 entries containing the 22 migrated
+records plus the overview. Desktop/mobile shelf checks passed, as did the
+full release preflight and 10/10 anonymous production smoke.
+
+Release `rel-75dc7d5fd2fc-87470a2c4ebf` deployed source commit
+`75dc7d5fd2fc04f01831b534d7bf29de469ef8e2` at 100% traffic. Final Worker
+versions and rollback targets are:
+
+| Worker | Deployed version | Rollback target |
+| --- | --- | --- |
+| Website/member/Groups (`theparanormalinitiative`) | `0da20a5b-91f4-4f99-8021-0c8310cef047` | `6ec480b6-40fe-48db-9d9c-5e3cdd54ba29` |
+| StudioFlow (`tpi-studioflow`) | `500ce96c-8f6e-42fe-82a9-e4898ed22841` | `f61ad5ba-b73d-4c6c-a800-86612bacc6e9` |
+| Nova (`tpi-nova`) | `9ab8f4ec-389e-4598-9d37-c87f24daed0c` | `6c1ebc8f-360c-4972-9714-060c6d3205fc` |
+
+See [Ghostology 101 shelf repair](300-COMPLETED-WORK/2026-11-30-GHOSTOLOGY-101-SHELF-REPAIR.md).
+
 ## 2026-11-30 — Nova unified Documents library deployed
 
 Status: **DEPLOYED AND LIVE VERIFIED.**
