@@ -1,5 +1,37 @@
 # TPI Current Development Status
 
+## 2026-11-30 — Nova unified Documents library deployed
+
+Status: **DEPLOYED AND LIVE VERIFIED.**
+
+Nova now presents the owner's existing papers and articles inside the same
+Documents library as native Nova documents. The separate content section and
+visible legacy label were removed. Older records remain editable: selecting
+one opens the existing structured conversion flow, preserves the original
+article, and creates a linked Nova working document without changing the
+public version until an edit is published. Native documents and unlinked
+owned articles are searched and sorted together in All documents and Unfiled;
+Archive and Trash remain status-specific.
+
+No article, document, revision, permission, Group, Studio, recording, or
+authentication record was deleted or migrated. The unified Documents behavior
+was verified locally and on the canonical Nova host.
+
+Release `rel-3481b499e8ff-d403a6261da8` deployed source commit
+`3481b499e8ff135de055e68387034c6b041d74db` at 100% traffic. Final Worker
+versions and rollback targets are:
+
+| Worker | Deployed version | Rollback target |
+| --- | --- | --- |
+| Website/member/Groups (`theparanormalinitiative`) | `6ec480b6-40fe-48db-9d9c-5e3cdd54ba29` | `fc9184a2-29f4-415c-8ebb-a67a133549f5` |
+| StudioFlow (`tpi-studioflow`) | `f61ad5ba-b73d-4c6c-a800-86612bacc6e9` | `4d763e97-b152-4e8c-b1ce-f2b00dcdcf99` |
+| Nova (`tpi-nova`) | `6c1ebc8f-360c-4972-9714-060c6d3205fc` | `a536d326-6171-4bfa-86e8-7e7597ea1547` |
+
+Full certification passed 61 gates; Nova browser acceptance passed 144/144;
+live anonymous smoke passed 10/10; live isolated Firefox acceptance passed
+65/65; and the deployed candidate remained at 100% traffic. See [Nova
+Unified Document Library](300-COMPLETED-WORK/2026-11-30-NOVA-UNIFIED-DOCUMENT-LIBRARY.md).
+
 ## 2026-11-29 — Nova editorial workspace restored on canonical host
 
 Status: **DEPLOYED; BOUNDARY AND PACKAGE VERIFIED LIVE.**
