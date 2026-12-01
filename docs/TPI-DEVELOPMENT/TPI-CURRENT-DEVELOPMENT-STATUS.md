@@ -1,5 +1,34 @@
 # TPI Current Development Status
 
+## 2026-12-01 — Ghostology 101 Academy cover and course order deployed
+
+Status: **DEPLOYED AND LIVE VERIFIED.**
+
+Ghostology 101 Academy now appears first in the Reference Areas course cards,
+directly before Ghostology 101 Lesson 01. It has its own square cover image,
+`assets/ghostology-101/reference/00.webp`, matching the full-image treatment
+used by the 20 lesson cards. The Academy article, body, ownership, and
+permissions were preserved; this release changes only its presentation and
+card ordering.
+
+Production Firefox acceptance passed 39/39. It confirmed Academy at card 0,
+Lesson 01 at card 1, the Academy image source, the existing 20 unique lesson
+image sources, and 21 full square course-image frames. The site-wide
+responsive audit passed 1,340/1,340, the six-theme visual audit passed
+204/204, and anonymous smoke passed 10/10.
+
+Release `rel-6d70140e9794-608578feb5b4` deployed source commit
+`6d70140e9794f16146b603b0a394ccf8f50db81e` at 100% traffic. Final Worker
+versions and rollback targets are:
+
+| Worker | Deployed version | Rollback target |
+| --- | --- | --- |
+| Website/member/Groups (`theparanormalinitiative`) | `0bfecb87-8f80-4b07-99b4-6f2901814664` | `f5b5f2a0-a302-4b06-abdf-e7ae677d09af` |
+| StudioFlow (`tpi-studioflow`) | `6961b2b4-6495-4c3b-a645-a993729f08d5` | `964a3e66-555c-491f-aa68-879f151ce430` |
+| Nova (`tpi-nova`) | `d9199903-ca39-4925-8189-ca9482dd8c7e` | `121d7b75-4135-43c4-84e0-dcf607f5dc4a` |
+
+See [Ghostology 101 Academy cover and course order](300-COMPLETED-WORK/2026-12-01-GHOSTOLOGY-101-ACADEMY-COVER-AND-ORDER.md).
+
 ## 2026-12-01 — Ghostology Reference Area full-image framing deployed
 
 Status: **DEPLOYED AND LIVE VERIFIED.**
