@@ -1,5 +1,32 @@
 # TPI Current Development Status
 
+## 2026-11-30 — Ghostology 101 lesson descriptions deployed
+
+Status: **DEPLOYED AND LIVE VERIFIED.**
+
+All 20 Ghostology 101 course lessons now show a short description of what
+each lesson covers on its Education Center card. The descriptions are stored
+as article subtitle metadata and remain editable in Nova. Existing lesson
+titles, bodies, ownership, publication state, and editorial history were
+preserved; the migration changed only generic imported subtitles and retained
+any subtitle that had already been customized.
+
+Production Firefox acceptance passed 35/35, including the check that all 20
+lessons have non-generic descriptions. Anonymous production smoke passed
+10/10, and the full release preflight passed 38 certified gates.
+
+Release `rel-a607cb2c574a-3adae2b0a239` deployed source commit
+`a607cb2c574acef98ad98cc68f337d0348841df1` at 100% traffic. Final Worker
+versions and rollback targets are:
+
+| Worker | Deployed version | Rollback target |
+| --- | --- | --- |
+| Website/member/Groups (`theparanormalinitiative`) | `97a9c795-c206-4867-963a-666a27bd3bec` | `0da20a5b-91f4-4f99-8021-0c8310cef047` |
+| StudioFlow (`tpi-studioflow`) | `99c16eb5-75de-413f-9511-273bcd8a9067` | `500ce96c-8f6e-42fe-82a9-e4898ed22841` |
+| Nova (`tpi-nova`) | `227c5a55-7be9-4e71-a093-972b00513291` | `9ab8f4ec-389e-4598-9d37-c87f24daed0c` |
+
+See [Ghostology 101 lesson descriptions](300-COMPLETED-WORK/2026-11-30-GHOSTOLOGY-101-LESSON-DESCRIPTIONS.md).
+
 ## 2026-11-30 — Ghostology 101 shelf repair deployed
 
 Status: **DEPLOYED AND LIVE VERIFIED.**
