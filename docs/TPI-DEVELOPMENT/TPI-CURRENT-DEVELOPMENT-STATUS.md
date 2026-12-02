@@ -1,5 +1,39 @@
 # TPI Current Development Status
 
+## 2026-12-01 — StudioFlow Nova Edit canonical-host handoff deployed
+
+Status: **DEPLOYED AND LIVE VERIFIED.**
+
+StudioFlow's Nova Edit workspace now opens its embedded Documents and Slides
+surfaces on the canonical Nova host,
+`https://nova.paranormalinitiative.com`, instead of attempting the isolated
+`/nova/` path on `studio.paranormalinitiative.com`. The official localhost
+workflow remains `http://127.0.0.1:8787/nova/`. The StudioFlow-to-Nova
+handoff, Nova's own application bootstrap, shared authentication, and
+cross-host isolation are preserved.
+
+The full Tier 1 release gate passed 61/61 gates. Live anonymous smoke passed
+10/10, isolated production Firefox acceptance passed 65/65, the final
+application host monitor passed 16/16, and an authenticated read-only fetch of
+the served StudioFlow bundle confirmed the canonical Nova host with no
+same-host `/nova/` fallback. No member, Studio, recording, or Nova document
+data was changed.
+
+Release `rel-8e941c45337b-52a1ac9ae1e1` deployed source commit
+`8e941c45337b003bb960ed1efb1873d3d0ac44b4` at 100% traffic. The certified
+manifest digest is
+`6dabec119896d059e875a2b4f9e7c3b097366e970e07b485e12f72e6154e7562`.
+StudioFlow was built from source commit
+`8a054e6b133f844c3452fc42316a08c218d3293b`.
+
+| Worker | Deployed version | Rollback target |
+| --- | --- | --- |
+| Website/member/Groups (`theparanormalinitiative`) | `c2baf6cc-fd96-47b4-9167-fd12c5a34138` | `a24aa206-e083-47e7-b8ad-9b17596b78f4` |
+| StudioFlow (`tpi-studioflow`) | `f0794849-77bb-46a8-ab77-71833f5811af` | `0b872fe3-8fb8-41c3-a350-dab789fee9ee` |
+| Nova (`tpi-nova`) | `41876042-6707-4688-90ef-aede2997eaf2` | `2cc32fb2-2a93-4d8e-874c-b6d05c574b06` |
+
+See [StudioFlow Nova Edit canonical-host handoff](300-COMPLETED-WORK/2026-12-01-STUDIOFLOW-NOVA-EDIT-CANONICAL-HOST.md).
+
 ## 2026-12-01 — StudioFlow Member Home navigation hardening deployed
 
 Status: **DEPLOYED AND LIVE VERIFIED.**
