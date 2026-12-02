@@ -379,6 +379,9 @@ async function preflight() {
   // application directories remain untouched by the local launcher.
   run("Refresh running local Worker assets", process.execPath, ["scripts/local-dev.mjs", "refresh"], { timing: { bucket: "staging" } });
   run("Nova publication formatting and destination contract", process.execPath, ["scripts/verify/tpi-nova-publication-formatting.mjs"], { timing: { bucket: "certification" } });
+  if (impact.profile === "full" || impact.profile === "studioflow") {
+    run("StudioFlow TPI launch and destination-return contract", process.execPath, ["scripts/verify/tpi-studioflow-tpi-launch.mjs"], { timing: { bucket: "certification" } });
+  }
   if (impact.profile === "full" || impact.profile === "studioflow") await verifyAuthLifecycle(impact);
   if (impact.profile === "full") {
     run("Production D1 migration ledger consistency (live, read-only)", process.execPath, ["scripts/qa/tpi-ops-021-d1-ledger-reconciliation.mjs", "--verify-reconciled"], {

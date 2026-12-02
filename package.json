@@ -41,6 +41,7 @@
     "verify:studioflow-137r-home": "node scripts/verify/tpi-studioflow-137r-home-layout.mjs",
     "verify:studioflow-137r-mobile": "node scripts/verify/tpi-studioflow-137r-mobile-viewport.mjs",
     "verify:studioflow-137-continuity": "node scripts/verify/tpi-studioflow-137-notes-continuity.mjs",
+    "verify:studioflow-tpi-launch": "node scripts/verify/tpi-studioflow-tpi-launch.mjs",
     "verify:studioflow-137-production-schema": "node scripts/verify/tpi-studioflow-137-production-schema.mjs",
     "verify:studioflow-107-provenance": "node scripts/verify/tpi-studioflow-107-source-provenance.mjs",
     "verify:studioflow-037-addendum-d": "node scripts/verify/tpi-studioflow-037-addendum-d.mjs",
