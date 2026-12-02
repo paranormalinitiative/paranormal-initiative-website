@@ -33,6 +33,8 @@ const contentCssAsset = referencedAsset(contentHtml, "content-editor-nova", "css
 
 const checks = [
   ["StudioFlow exposes Documents and Slides without leaving the workspace", /setSurface\(\"documents\"\)/.test(studioView) && /setSurface\(\"slides\"\)/.test(studioView) && /nova-edit-frame/.test(studioView) && /mode=studioflow&embedded=1/.test(studioView)],
+  ["Nova Edit targets the canonical Nova host in production", /nova.paranormalinitiative.com/.test(studioView) && /studio.paranormalinitiative.com/.test(studioView) && /return \"https:\/\/nova\.paranormalinitiative\.com\"/.test(studioView)],
+  ["Nova Edit keeps the official localhost Nova route", /return \"http:\/\/127\.0\.0\.1:8787\"/.test(studioView)],
   ["Embedded Nova surfaces have a local return control", /Back to Nova Edit/.test(studioView) && /nova-edit-embedded/.test(studioStyles)],
   ["Nova Edit route and selected surface survive refresh", /studioflow\.route/.test(readSource("src/App.tsx")) && /view=nova-edit/.test(readSource("src/App.tsx")) && /studioflow\.nova-edit\.surface/.test(studioView)],
   ["Studio mode is visibly branded as Nova Edit", /studioflowMode/.test(app) && /data-product-mode/.test(app) && /Nova Edit/.test(app)],
