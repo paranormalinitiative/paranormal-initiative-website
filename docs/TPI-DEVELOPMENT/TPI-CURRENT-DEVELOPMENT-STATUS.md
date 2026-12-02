@@ -1,5 +1,28 @@
 # TPI Current Development Status
 
+## 2026-12-02 — Site-wide membership and navigation acceptance completed
+
+Status: **COMPLETE — NO DEFECTS FOUND.**
+
+The final cross-site acceptance audit is complete. Owner, administrator,
+executive, contributor, creator, founding, group, moderator, and member
+capability boundaries remain server-derived. Member Home, the shared sidebar,
+Education Center shelves, Nova entry points, StudioFlow launch paths, canonical
+subdomains, Member Home exits, and cross-host isolation all passed their
+targeted checks. The audit found no broken navigation or membership-level
+access defect requiring a code change.
+
+The permission matrix passed 24/24, route inventory 16/16, application
+separation 9/9, Education Center destinations 37/37, Nova entry access 4/4,
+StudioFlow TPI launch 12/12, and the official local member/contributor runtime
+passed 48/48. Authenticated production navigation from the canonical
+StudioFlow host redirected `/member-home` to
+`https://paranormalinitiative.com/member-home?member=1`, the canonical Member
+Home returned 200, and the same StudioFlow-capable session remained correctly
+blocked from Nova with 403. No production data was changed.
+
+See [Site-wide membership and navigation acceptance](300-COMPLETED-WORK/2026-12-02-SITE-WIDE-MEMBERSHIP-AND-NAVIGATION-ACCEPTANCE.md).
+
 ## 2026-12-02 — StudioFlow TPI launch and canonical-host routing hardening deployed
 
 Status: **DEPLOYED AND LIVE VERIFIED.**
