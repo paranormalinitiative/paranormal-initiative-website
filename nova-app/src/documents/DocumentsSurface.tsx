@@ -6,7 +6,7 @@ import type { NovaCollection, NovaItemSummary, NovaLegacyArticle } from "../lib/
 import { AccessNotice } from "./AccessNotice";
 import { CollectionTree } from "./CollectionTree";
 import { DocumentEditor } from "./DocumentEditor";
-import { DocumentList } from "./DocumentList";
+import { DocumentList, type DocumentSort } from "./DocumentList";
 import { Modal } from "../shared-editor/Modal";
 
 interface Props {
@@ -17,6 +17,7 @@ interface Props {
 
 type View = "active" | "archived" | "trash";
 type FolderDialog = { mode: "create" } | { mode: "rename"; collection: NovaCollection };
+const SORT_STORAGE_KEY = "tpi-nova-document-sort";
 
 const BLANK_CONTENT = {
   format: "nova-document" as const,
@@ -28,6 +29,14 @@ export default function DocumentsSurface({ documentId, onNavigateDocument, edito
   const [view, setView] = useState<View>("active");
   const [filter, setFilter] = useState("all");
   const [search, setSearch] = useState("");
+  const [sort, setSort] = useState<DocumentSort>(() => {
+    try {
+      const stored = window.localStorage.getItem(SORT_STORAGE_KEY);
+      return stored === "oldest" || stored === "title-asc" || stored === "title-desc" ? stored : "newest";
+    } catch {
+      return "newest";
+    }
+  });
   const [collections, setCollections] = useState<NovaCollection[]>([]);
   const [items, setItems] = useState<NovaItemSummary[]>([]);
   const [allItems, setAllItems] = useState<NovaItemSummary[]>([]);
@@ -72,6 +81,9 @@ export default function DocumentsSurface({ documentId, onNavigateDocument, edito
   }, [editorialMode, view, filter, search]);
 
   useEffect(() => { void load(); }, [load, refreshToken]);
+  useEffect(() => {
+    try { window.localStorage.setItem(SORT_STORAGE_KEY, sort); } catch { /* preference storage is optional */ }
+  }, [sort]);
 
   const refresh = () => setRefreshToken(token => token + 1);
 
@@ -170,7 +182,7 @@ export default function DocumentsSurface({ documentId, onNavigateDocument, edito
   const sidebarCounts = {
     documents: allItems.filter(item => item.status === "active").length + legacyArticles.length,
     archive: allItems.filter(item => item.status === "archived").length,
-    trash: allItems.filter(item => item.status === "trash").length,
+    trash: allItems.filter(item => item.status === "trash").length + legacyArticles.filter(article => article.status === "deleted" && !article.novaItemId).length,
     drafts: legacyArticles.filter(article => article.status !== "published" && article.status !== "deleted").length,
     published: legacyArticles.filter(article => article.status === "published").length,
     removed: legacyArticles.filter(article => article.status === "deleted").length
@@ -274,6 +286,7 @@ export default function DocumentsSurface({ documentId, onNavigateDocument, edito
             view={view}
             filterLabel={filterLabel}
             search={search}
+            sort={sort}
             loading={loading}
             creating={creating}
             legacyArticles={legacyArticles}
@@ -282,6 +295,7 @@ export default function DocumentsSurface({ documentId, onNavigateDocument, edito
             onOpenLegacy={article => void openLegacyArticle(article)}
             onCreate={() => void createDocument()}
             onSearch={setSearch}
+            onSort={setSort}
           />
         )}
       </main>

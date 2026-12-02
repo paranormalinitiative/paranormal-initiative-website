@@ -5973,11 +5973,13 @@ async function handleArticleMetadataUpdate(path, request, env, user) {
   if (editorialManager) {
     article = await env.TPI_DB.prepare("SELECT id, destination, article_type, created_by, nova_item_id, status, editorial_status FROM articles WHERE id = ?").bind(articleId).first();
     if (!article) return json({ error: "Article not found." }, 404);
-    if (article.status === "deleted") return json({ error: "This article was removed and cannot be edited.", code: "article_moderation_removed" }, 409);
   } else {
-    const loaded = await loadOwnedArticleForWorkflow(env, articleId, user);
-    if (loaded.response) return loaded.response;
-    article = loaded.article;
+    // Removed articles remain recoverable owner content. They cannot be
+    // republished through the editorial workflow, but their author may still
+    // edit the Nova document and its attached details.
+    article = await env.TPI_DB.prepare("SELECT id, destination, article_type, created_by, nova_item_id, status, editorial_status FROM articles WHERE id = ?").bind(articleId).first();
+    if (!article) return json({ error: "Article not found." }, 404);
+    if (article.created_by !== user.id) return json({ error: "This article belongs to another contributor." }, 403);
   }
   if (!article.nova_item_id) return json({ error: "Only Nova-linked articles accept metadata through this route.", code: "nova_link_required" }, 409);
   if (isNovaLocked(article.editorial_status)) {
@@ -6231,7 +6233,8 @@ async function handleNovaEditorialStatus(path, env, user) {
 
   const article = await env.TPI_DB.prepare(`
     SELECT a.id AS articleId, a.title, a.subtitle, a.destination,
-           a.article_type AS articleType, a.href, a.status AS publicationStatus,
+           a.article_type AS articleType, a.author, a.affiliation, a.organization,
+           a.correspondence, a.website, a.href, a.status AS publicationStatus,
            a.editorial_status AS editorialStatus, a.created_by AS contributorId,
            a.nova_item_id AS novaItemId
     FROM articles a
@@ -6279,6 +6282,11 @@ async function handleNovaEditorialStatus(path, env, user) {
       subtitle: article.subtitle || "",
       destination: article.destination || "",
       articleType: article.articleType || "",
+      author: article.author || "",
+      affiliation: article.affiliation || "",
+      organization: article.organization || "",
+      correspondence: article.correspondence || "",
+      website: article.website || "",
       href: article.href || null,
       editorialStatus: status,
       publicationStatus: article.publicationStatus || "draft"

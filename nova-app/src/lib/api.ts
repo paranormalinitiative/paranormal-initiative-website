@@ -101,6 +101,23 @@ export const novaApi = {
     });
   },
 
+  updateArticleMetadata(articleId: string, body: {
+    title?: string;
+    subtitle?: string;
+    destination?: string;
+    contributionType?: string;
+    author?: string;
+    affiliation?: string;
+    organization?: string;
+    correspondence?: string;
+    website?: string;
+  }) {
+    return request<{ article: NovaLegacyArticle }>(`/../articles/${encodeURIComponent(articleId)}/metadata`, {
+      method: "PUT",
+      body: JSON.stringify(body)
+    });
+  },
+
   getItem(id: string) {
     return request<{ item: NovaItem }>(`/items/${encodeURIComponent(id)}`);
   },

@@ -138,6 +138,11 @@ export interface NovaEditorialStatusResponse {
     subtitle: string;
     destination: string;
     articleType: string;
+    author: string;
+    affiliation: string;
+    organization: string;
+    correspondence: string;
+    website: string;
     href: string | null;
     editorialStatus?: string;
     publicationStatus?: string;

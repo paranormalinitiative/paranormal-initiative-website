@@ -40,6 +40,12 @@ const checks = [
   , ["Documents sidebar counts native and article records", documentsSurface.includes('listItems({ status: "all", limit: 200 })') && documentsSurface.includes("nova-view-count") && documentsSurface.includes("Education Center article counts")]
   , ["removed owner articles remain visible for Nova editing", documentsSurface.includes("setLegacyArticles(articlesResponse.articles.filter(article => !article.novaItemId && article.contributionType !== \"TPI Video\"))") && documentList.includes("Removed")]
   , ["legacy article rows retain editorial metadata", documentList.includes("entry.article.subtitle") && documentList.includes("entry.article.destination")]
+  , ["Documents supports persistent title/date sorting", documentsSurface.includes("tpi-nova-document-sort") && documentList.includes("document-sort") && documentList.includes("title-asc") && documentList.includes("oldest")]
+  , ["legacy search covers article context and authors", documentList.includes("article.destination") && documentList.includes("article.contributionType") && documentList.includes("article.author") && documentList.includes("Search title, topic, or author")]
+  , ["removed unlinked articles remain reachable from Trash", documentList.includes('view === \"trash\"') && documentList.includes('article.status === \"deleted\" && !article.novaItemId') && documentsSurface.includes('article.status === "deleted" && !article.novaItemId')]
+  , ["Nova exposes editable public article details", surface.includes("article-metadata-panel") && surface.includes("save-article-metadata") && api.includes("updateArticleMetadata") && types.includes("affiliation: string")]
+  , ["metadata updates preserve owner access for removed articles", worker.includes("Removed articles remain recoverable owner content") && worker.includes("/metadata") && worker.includes("ARTICLE_METADATA_FIELDS")]
+  , ["Nova title edits stay synchronized with the linked article", read("lib/nova.js").includes("UPDATE articles SET title = ?") && read("lib/nova.js").includes("WHERE nova_item_id = ? AND created_by = ?")]
 ];
 
 let failed = 0;

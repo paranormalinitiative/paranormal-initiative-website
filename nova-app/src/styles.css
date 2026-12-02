@@ -375,6 +375,9 @@ a { color: var(--nova-mint); }
 .nova-document-search:focus-within { border-color: var(--nova-mint); box-shadow: 0 0 0 2px rgba(140, 232, 182, 0.12); }
 .nova-document-search-clear { flex: 0 0 auto; border: 0; border-radius: 5px; padding: 4px 7px; color: var(--nova-mint); background: rgba(140, 232, 182, 0.1); font-size: 11px; cursor: pointer; }
 .nova-document-search-clear:hover { background: rgba(140, 232, 182, 0.18); }
+.nova-list-tools { display: flex; justify-content: flex-end; margin: 0 0 14px; }
+.nova-sort-control { display: inline-flex; align-items: center; gap: 8px; color: var(--nova-text-muted); font-size: 12px; }
+.nova-sort-control select { padding: 7px 10px; border: 1px solid var(--nova-line); border-radius: 7px; background: #141b17; color: var(--nova-text); font: inherit; }
 
 .nova-doc-rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .nova-doc-row {
@@ -588,6 +591,11 @@ a { color: var(--nova-mint); }
 .nova-editorial-feedback p { margin: 4px 0 2px; white-space: pre-wrap; }
 .nova-editorial-feedback time { color: var(--nova-text-muted); font-size: 11px; }
 .nova-editorial-footnote { display: inline-flex; align-items: center; gap: 6px; color: var(--nova-text-muted); }
+.nova-article-metadata { display: grid; gap: 10px; padding-top: 10px; border-top: 1px solid var(--nova-line-soft); }
+.nova-article-metadata h3 { margin: 0; color: var(--nova-text); font-size: 14px; }
+.nova-article-metadata p { margin: 4px 0 0; color: var(--nova-text-muted); font-size: 12px; line-height: 1.5; }
+.nova-metadata-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.nova-metadata-grid .nova-field:first-child { grid-column: 1 / -1; }
 
 .nova-meta-row {
   display: flex;
@@ -879,6 +887,8 @@ a { color: var(--nova-mint); }
   .nova-doc-row { flex-direction: column; align-items: flex-start; gap: 8px; }
   .nova-doc-meta { flex-wrap: wrap; }
   .nova-banner { flex-direction: column; }
+  .nova-metadata-grid { grid-template-columns: 1fr; }
+  .nova-metadata-grid .nova-field:first-child { grid-column: auto; }
 }
 
 @media (max-width: 480px) {

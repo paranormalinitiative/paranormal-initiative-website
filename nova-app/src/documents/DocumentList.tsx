@@ -8,6 +8,7 @@ interface Props {
   view: "active" | "archived" | "trash";
   filterLabel: string;
   search: string;
+  sort: DocumentSort;
   loading: boolean;
   legacyArticles: NovaLegacyArticle[];
   legacyImportingId: string | null;
@@ -16,19 +17,32 @@ interface Props {
   onCreate: () => void;
   creating: boolean;
   onSearch: (value: string) => void;
+  onSort: (value: DocumentSort) => void;
 }
 
-export function DocumentList({ items, collections, view, filterLabel, search, loading, legacyArticles, legacyImportingId, onOpen, onOpenLegacy, onCreate, creating, onSearch }: Props) {
-  const visibleArticles = view === "active" && (filterLabel === "All documents" || filterLabel === "Unfiled")
+export type DocumentSort = "newest" | "oldest" | "title-asc" | "title-desc";
+
+export function DocumentList({ items, collections, view, filterLabel, search, sort, loading, legacyArticles, legacyImportingId, onOpen, onOpenLegacy, onCreate, creating, onSearch, onSort }: Props) {
+  const visibleArticles = ((view === "active" && (filterLabel === "All documents" || filterLabel === "Unfiled")) || (view === "trash" && filterLabel === "All documents"))
     ? legacyArticles.filter(article => {
       const needle = search.trim().toLowerCase();
-      return !needle || `${article.title} ${article.subtitle || ""}`.toLowerCase().includes(needle);
+      const statusMatches = view === "trash" ? article.status === "deleted" && !article.novaItemId : true;
+      return statusMatches && (!needle || `${article.title} ${article.subtitle || ""} ${article.destination || ""} ${article.contributionType || ""} ${article.author || ""}`.toLowerCase().includes(needle));
     })
     : [];
   const entries = [
     ...items.map(item => ({ kind: "nova" as const, item, sortAt: item.updatedAt || item.createdAt })),
     ...visibleArticles.map(article => ({ kind: "article" as const, article, sortAt: article.updatedAt || article.createdAt }))
-  ].sort((left, right) => String(right.sortAt || "").localeCompare(String(left.sortAt || "")));
+  ].sort((left, right) => {
+    if (sort === "title-asc" || sort === "title-desc") {
+      const leftTitle = left.kind === "nova" ? left.item.title : left.article.title;
+      const rightTitle = right.kind === "nova" ? right.item.title : right.article.title;
+      const compared = leftTitle.localeCompare(rightTitle, undefined, { sensitivity: "base" });
+      return sort === "title-asc" ? compared : -compared;
+    }
+    const compared = String(left.sortAt || "").localeCompare(String(right.sortAt || ""));
+    return sort === "newest" ? -compared : compared;
+  });
   const totalVisibleDocuments = entries.length;
   const hasVisibleDocuments = totalVisibleDocuments > 0;
   return (
@@ -61,7 +75,7 @@ export function DocumentList({ items, collections, view, filterLabel, search, lo
           data-testid="document-search"
           value={search}
           maxLength={160}
-          placeholder="Search by title"
+          placeholder="Search title, topic, or author"
           onChange={event => onSearch(event.target.value)}
         />
         {search ? (
@@ -70,6 +84,18 @@ export function DocumentList({ items, collections, view, filterLabel, search, lo
           </button>
         ) : null}
       </label>
+
+      <div className="nova-list-tools">
+        <label className="nova-sort-control">
+          <span>Sort</span>
+          <select data-testid="document-sort" value={sort} onChange={event => onSort(event.target.value as DocumentSort)}>
+            <option value="newest">Newest first</option>
+            <option value="oldest">Oldest first</option>
+            <option value="title-asc">Title A–Z</option>
+            <option value="title-desc">Title Z–A</option>
+          </select>
+        </label>
+      </div>
 
       {loading ? (
         <p className="nova-muted" role="status">Loading documents…</p>
@@ -137,7 +163,7 @@ export function DocumentList({ items, collections, view, filterLabel, search, lo
                       <span className={`nova-status nova-status-${entry.article.status === "deleted" ? "trash" : "active"}`}>
                         {entry.article.status === "published" ? "Published" : entry.article.status === "deleted" ? "Removed" : "Draft"}
                       </span>
-                      <span className="nova-doc-updated">{legacyImportingId === entry.article.id ? "Opening…" : "Open in Nova"}</span>
+                      <span className="nova-doc-updated">{legacyImportingId === entry.article.id ? "Opening…" : view === "trash" ? "Restore to edit" : "Open in Nova"}</span>
                     </span>
                   </button>
                 </li>
