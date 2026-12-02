@@ -1,5 +1,44 @@
 # TPI Current Development Status
 
+## 2026-12-02 — Nova legacy editing and editorial workspace improvements deployed
+
+Status: **DEPLOYED AND LIVE VERIFIED.**
+
+Nova now treats the owner's older articles, posts, papers, and removed legacy
+records as recoverable editorial content rather than a separate dead end. The
+Documents library supports persistent sorting by date or title, searches title,
+topic, destination, contribution type, and author, and keeps removed unlinked
+articles reachable from Trash. Existing linked documents can be restored from
+Trash before editing, with revisions and autosave preserved.
+
+The editor now exposes the Education Center article details attached to a Nova
+document, including subtitle, destination, contribution type, author,
+affiliation, organization, correspondence, and website. The document title at
+the top of Nova remains the single public-title control and is synchronized to
+the linked article. Removed owner articles remain editable as recoverable
+content while editorial review and republishing safeguards remain server-side.
+No Steve, Bill, or other member content was changed.
+
+Focused Nova editorial verification passed 29/29, Nova Core isolated API
+verification passed 105/105, isolated Firefox editor acceptance passed, the
+full Tier 1 preflight passed 62/62, live anonymous smoke passed 10/10, and
+isolated production Firefox passed 65/65. No production schema migration,
+member-data change, R2 deletion, Studio mutation, recording change, or
+Crossroads mutation was made.
+
+Release `rel-37162885200f-840cc2e2cb44` deployed source commit
+`37162885200fb05a40f1091189ec9f33d1977e1d` at 100% traffic. The certified
+manifest digest is
+`53d2a34a36f77b4da900833cb7f799910071c222da3b9a9c85903e46464f6101`.
+
+| Worker | Deployed version | Rollback target |
+| --- | --- | --- |
+| Website/member/Groups (`theparanormalinitiative`) | `a946f2b4-1d11-48a3-84c1-0dae3a8c1349` | `addcc2f2-6905-40c0-bc9a-bd89412e04a2` |
+| StudioFlow (`tpi-studioflow`) | `ddae3003-7817-40f3-978f-b1aa0fe267d7` | `a597465d-5e7d-49f6-a040-65f00bf10f5f` |
+| Nova (`tpi-nova`) | `3c37311a-afe2-4666-8de1-427dbb734ceb` | `8e5a686d-1697-438d-9f1f-e4fc3af5ca7e` |
+
+See [Nova legacy editing and editorial workspace improvements](300-COMPLETED-WORK/2026-12-02-NOVA-LEGACY-EDITING-AND-EDITORIAL-WORKSPACE.md).
+
 ## 2026-12-02 — Site-wide membership and navigation acceptance completed
 
 Status: **COMPLETE — NO DEFECTS FOUND.**
