@@ -1,5 +1,47 @@
 # TPI Current Development Status
 
+## 2026-12-01 — Nova Documents canonical workspace deployed
+
+Status: **DEPLOYED AND LIVE VERIFIED.**
+
+Nova's canonical host, `https://nova.paranormalinitiative.com/`, now opens the
+application-owned Documents/Slides workspace. The workspace loads the complete
+native document collection together with the owner's legacy article records,
+including removed owner articles, so Todd's existing papers, posts, and
+Ghostology work remain available to open, edit, save, and delete in Nova. The
+list also preserves useful article metadata and shows document, archive/trash,
+draft, published, and removed counts in the sidebar. No Steve, Bill, or other
+member records were changed.
+
+The explicit `/paper-editor.html` path remains a protected compatibility route;
+it is no longer the canonical Nova landing page. The Nova service continues to
+own its bootstrap and styling, and the Worker does not inject website theme
+markup into the application.
+
+Release certification passed 61 full Tier 1 gates. Focused Nova editorial
+workspace verification passed 23/23, Nova editor parity 12/12, workstation
+verification 9/9, the full Nova acceptance suite 144/144, live anonymous smoke
+10/10, isolated live Firefox acceptance 65/65, and the production host-boundary
+monitor 14/14. The live Firefox run used the disposable production QA identity
+for StudioFlow; the account is not entitled to authenticated Nova editorial
+content, so Nova's live authenticated document editing was not claimed as
+accepted through that account. Anonymous Nova boundary and routing checks did
+pass.
+
+Release `rel-a54e98ec6382-b22de6121bc5` deployed source commit
+`a54e98ec6382328a79a96f62a217b86c579b0a29` at 100% traffic. The certified
+manifest digest is
+`63f9e5c7b30f0781726c1350a3a57884cab3a6b88023f922f8afd3405b1391c7`.
+Final Worker versions and rollback targets are:
+
+| Worker | Deployed version | Rollback target |
+| --- | --- | --- |
+| Website/member/Groups (`theparanormalinitiative`) | `e5b25b14-fb02-4033-a0b7-f2cf2fffeb3b` | `8e016085-4579-4d3f-9f3b-882d17c84c9d` |
+| StudioFlow (`tpi-studioflow`) | `e83134f9-3205-4384-9428-e59ccd47001d` | `10854a34-1f66-4f2e-903d-d22746d3a1f9` |
+| Nova (`tpi-nova`) | `185fd611-41d7-4a41-8aa4-a5299eca0dc9` | `99cbf810-98c5-49ce-ad6a-7f0aa7429117` |
+
+See [Nova Documents canonical workspace](300-COMPLETED-WORK/2026-12-01-NOVA-DOCUMENTS-CANONICAL-WORKSPACE.md).
+
 ## 2026-12-01 — Ghostology 101 overview catalog featured
 
 Status: **DEPLOYED AND LIVE VERIFIED.**
