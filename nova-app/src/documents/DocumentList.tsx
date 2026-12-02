@@ -129,10 +129,14 @@ export function DocumentList({ items, collections, view, filterLabel, search, lo
                   >
                     <span className="nova-doc-main">
                       <span className="nova-doc-title">{entry.article.title || "Untitled article"}</span>
-                      <span className="nova-doc-folder">Article · {entry.article.contributionType || "Article"}</span>
+                      <span className="nova-doc-folder">
+                        {entry.article.subtitle || `${entry.article.contributionType || "Article"} · ${entry.article.destination || "Education Center"}`}
+                      </span>
                     </span>
                     <span className="nova-doc-meta">
-                      <span className="nova-status nova-status-active">{entry.article.status === "published" ? "Published" : "Draft"}</span>
+                      <span className={`nova-status nova-status-${entry.article.status === "deleted" ? "trash" : "active"}`}>
+                        {entry.article.status === "published" ? "Published" : entry.article.status === "deleted" ? "Removed" : "Draft"}
+                      </span>
                       <span className="nova-doc-updated">{legacyImportingId === entry.article.id ? "Opening…" : "Open in Nova"}</span>
                     </span>
                   </button>

@@ -12,6 +12,7 @@ const worker = read("functions/api/[[path]].js");
 const styles = read("nova-app/src/styles.css");
 const documentsSurface = read("nova-app/src/documents/DocumentsSurface.tsx");
 const documentList = read("nova-app/src/documents/DocumentList.tsx");
+const boundaries = read("lib/application-boundaries.js");
 const legacyConverter = read("nova-app/src/lib/legacyConversion.ts");
 const ghostologyImport = read("scripts/sql/tpi-todd-ghostology-nova-import.sql");
 
@@ -31,10 +32,14 @@ const checks = [
   ["legacy article conversion reuses the approved browser converter", legacyConverter.includes("/content-editor-nova-convert.js") && legacyConverter.includes("htmlToNovaDoc")],
   ["legacy article rows open as editable Nova documents", documentList.includes("onOpenLegacy") && documentList.includes("Open in Nova")],
   ["existing articles count as documents instead of disappearing below an empty state", documentList.includes("totalVisibleDocuments") && documentList.includes("!hasVisibleDocuments")],
-  ["existing article rows remain clearly editable without a separate legacy section", documentList.includes("Open in Nova") && documentList.includes("Article ·") && !documentList.includes("Your papers and articles") && !documentList.includes("legacy-content-section")],
+  ["existing article rows remain clearly editable without a separate legacy section", documentList.includes("Open in Nova") && documentList.includes("entry.article.subtitle") && !documentList.includes("Your papers and articles") && !documentList.includes("legacy-content-section")],
   ["owned articles can be removed from the Education Center at any age", api.includes("deleteArticle(articleId: string)") && worker.includes("path.match(/^\\/articles\\/[^/]+\\/publication$/)") && worker.includes("article.author_removed") && worker.includes("publication-age- or")],
   ["Nova exposes an explicit article removal action", surface.includes("remove-article") && surface.includes("onDeleted") && types.includes("canDeleteArticle")],
   ["Todd Ghostology pages are included in the owner import", ghostologyImport.match(/ON CONFLICT\(id\) DO NOTHING;/g)?.length === 22 && ghostologyImport.includes("legacy-ghostology-101") && ghostologyImport.includes("legacy-ghostology-101-lesson-20") && ghostologyImport.includes("Todd_Wayne")]
+  , ["canonical Nova host opens the Documents workspace", boundaries.includes('boundary === "nova"') && boundaries.includes('return "/nova/index.html"') && !boundaries.includes('return "/paper-editor.html"')]
+  , ["Documents sidebar counts native and article records", documentsSurface.includes('listItems({ status: "all", limit: 200 })') && documentsSurface.includes("nova-view-count") && documentsSurface.includes("Education Center article counts")]
+  , ["removed owner articles remain visible for Nova editing", documentsSurface.includes("setLegacyArticles(articlesResponse.articles.filter(article => !article.novaItemId && article.contributionType !== \"TPI Video\"))") && documentList.includes("Removed")]
+  , ["legacy article rows retain editorial metadata", documentList.includes("entry.article.subtitle") && documentList.includes("entry.article.destination")]
 ];
 
 let failed = 0;

@@ -30,6 +30,7 @@ export default function DocumentsSurface({ documentId, onNavigateDocument, edito
   const [search, setSearch] = useState("");
   const [collections, setCollections] = useState<NovaCollection[]>([]);
   const [items, setItems] = useState<NovaItemSummary[]>([]);
+  const [allItems, setAllItems] = useState<NovaItemSummary[]>([]);
   const [legacyArticles, setLegacyArticles] = useState<NovaLegacyArticle[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<{ status: number | null; message: string } | null>(null);
@@ -44,32 +45,31 @@ export default function DocumentsSurface({ documentId, onNavigateDocument, edito
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const [collectionsResponse, itemsResponse, articlesResponse] = await Promise.all([
+      const [collectionsResponse, itemsResponse, allItemsResponse, articlesResponse] = await Promise.all([
         novaApi.listCollections(),
         novaApi.listItems({
           status: view,
           collectionId: filter === "all" ? undefined : filter,
           search: search.trim() || undefined
         }),
+        novaApi.listItems({ status: "all", limit: 200 }),
         editorialMode ? novaApi.listOwnedArticles() : Promise.resolve({ articles: [] as NovaLegacyArticle[] })
       ]);
       setCollections(collectionsResponse.collections);
       setItems(itemsResponse.items);
-      setLegacyArticles(articlesResponse.articles.filter(article =>
-        !article.novaItemId
-        && article.status !== "deleted"
-        && article.contributionType !== "TPI Video"
-      ));
+      setAllItems(allItemsResponse.items);
+      setLegacyArticles(articlesResponse.articles.filter(article => !article.novaItemId && article.contributionType !== "TPI Video"));
       setError(null);
     } catch (loadError) {
       const status = loadError instanceof NovaApiError ? loadError.status : null;
       setError({ status, message: describeNovaError(loadError) });
       setItems([]);
+      setAllItems([]);
       setLegacyArticles([]);
     } finally {
       setLoading(false);
     }
-  }, [view, filter, search]);
+  }, [editorialMode, view, filter, search]);
 
   useEffect(() => { void load(); }, [load, refreshToken]);
 
@@ -167,6 +167,15 @@ export default function DocumentsSurface({ documentId, onNavigateDocument, edito
       ? "Unfiled"
       : collections.find(collection => collection.id === filter)?.name ?? "Folder";
 
+  const sidebarCounts = {
+    documents: allItems.filter(item => item.status === "active").length + legacyArticles.length,
+    archive: allItems.filter(item => item.status === "archived").length,
+    trash: allItems.filter(item => item.status === "trash").length,
+    drafts: legacyArticles.filter(article => article.status !== "published" && article.status !== "deleted").length,
+    published: legacyArticles.filter(article => article.status === "published").length,
+    removed: legacyArticles.filter(article => article.status === "deleted").length
+  };
+
   const authFailure = error && (error.status === 401 || error.status === 403);
   if (authFailure) {
     return <AccessNotice status={error.status} message={error.message} onRetry={() => void load()} />;
@@ -186,7 +195,8 @@ export default function DocumentsSurface({ documentId, onNavigateDocument, edito
               data-testid={`view-${candidate}`}
               onClick={() => selectView(candidate)}
             >
-              {candidate === "active" ? "Documents" : candidate === "archived" ? "Archive" : "Trash"}
+              <span>{candidate === "active" ? "Documents" : candidate === "archived" ? "Archive" : "Trash"}</span>
+              <span className="nova-view-count">{candidate === "active" ? sidebarCounts.documents : candidate === "archived" ? sidebarCounts.archive : sidebarCounts.trash}</span>
             </button>
           ))}
         </div>
@@ -220,6 +230,15 @@ export default function DocumentsSurface({ documentId, onNavigateDocument, edito
             onRename={collection => openFolderDialog({ mode: "rename", collection }, collection.name)}
           />
         </div>
+
+        {editorialMode ? (
+          <div className="nova-sidebar-section nova-sidebar-editorial" aria-label="Education Center article counts">
+            <div className="nova-sidebar-heading"><span>Education Center</span></div>
+            <div className="nova-sidebar-count-row"><span>Drafts</span><span>{sidebarCounts.drafts}</span></div>
+            <div className="nova-sidebar-count-row"><span>Published</span><span>{sidebarCounts.published}</span></div>
+            <div className="nova-sidebar-count-row"><span>Removed</span><span>{sidebarCounts.removed}</span></div>
+          </div>
+        ) : null}
 
         <p className="nova-sidebar-footnote">
           Nova stores structured document JSON. Access is currently limited to the owner, administrators and Creator

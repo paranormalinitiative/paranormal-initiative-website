@@ -69,6 +69,9 @@ export interface NovaLegacyArticle {
   id: string;
   title: string;
   subtitle?: string;
+  destination?: string;
+  href?: string | null;
+  author?: string;
   contributionType?: string;
   status: string;
   bodyHtml?: string;
@@ -77,6 +80,7 @@ export interface NovaLegacyArticle {
   createdAt: string;
   updatedAt: string;
   editorialStatus?: string;
+  publicationStatus?: string;
 }
 
 export interface NovaCollection {
