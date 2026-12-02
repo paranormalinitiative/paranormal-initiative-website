@@ -1,5 +1,44 @@
 # TPI Current Development Status
 
+## 2026-12-02 — StudioFlow TPI launch and canonical-host routing hardening deployed
+
+Status: **DEPLOYED AND LIVE VERIFIED.**
+
+StudioFlow's Live Video and Podcast launch paths now preserve the member's
+Creator Studio entitlement even when the underlying membership role remains
+`member`. Destination setup returns to the matching Live or Podcast section,
+OAuth callbacks preserve that mode, and StudioFlow's back controls return to
+the correct TPI destination page. The canonical StudioFlow host now explicitly
+owns the shared session and TPI flow API families required by the standalone
+application, so authenticated users no longer receive a blank shell or API
+404s on `https://studio.paranormalinitiative.com/`.
+
+The full Tier 1 release gate passed 62/62 gates. Focused StudioFlow TPI launch
+verification passed 12/12, local and production isolated Firefox acceptance
+passed 65/65, the application host monitor passed 16/16, the anonymous
+production smoke passed 10/10, the StudioFlow lifecycle, ownership, deletion,
+Notes, responsive, mobile, visual, and microphone suites all passed, and the
+production D1 migration ledger remained reconciled read-only. The final
+authenticated canonical-host check returned login 200, session 200, and page
+200 with the current StudioFlow bundle and no obsolete bundle. No DNS change,
+production schema write, member data change, Studio, recording, Nova document,
+or Crossroads data mutation was made.
+
+Release `rel-3dd866a43576-a71f3eddd4e6` deployed source commit
+`3dd866a43576811ec88b18a37290f7caf42b99b4` at 100% traffic. The certified
+manifest digest is
+`2d9e46fe31214e64af363500ba8d31f309420b2c51b00c5fc3d5267c68d3805f`.
+StudioFlow was built from source commit
+`cf3787499fa02311aa3d31254789446304b950a2`.
+
+| Worker | Deployed version | Rollback target |
+| --- | --- | --- |
+| Website/member/Groups (`theparanormalinitiative`) | `addcc2f2-6905-40c0-bc9a-bd89412e04a2` | `b6d5d069-361a-4242-ae56-3727aae2d3a6` |
+| StudioFlow (`tpi-studioflow`) | `a597465d-5e7d-49f6-a040-65f00bf10f5f` | `27f912d1-76f7-4bf8-b56c-0ee2f8de804f` |
+| Nova (`tpi-nova`) | `8e5a686d-1697-438d-9f1f-e4fc3af5ca7e` | `2cb06b2b-0d09-4d97-8b53-f3feee87f1ab` |
+
+See [StudioFlow TPI launch and canonical-host routing hardening](300-COMPLETED-WORK/2026-12-02-STUDIOFLOW-TPI-LAUNCH-AND-CANONICAL-HOST-ROUTING.md).
+
 ## 2026-12-01 — StudioFlow Nova Edit canonical-host handoff deployed
 
 Status: **DEPLOYED AND LIVE VERIFIED.**
