@@ -6,7 +6,7 @@
 
 import { onRequest as handleApiRequest } from "./functions/api/[[path]].js";
 import { getSessionUser, hasCreatorStudioAccess } from "./lib/auth.js";
-import { applicationPathForRequest, isDelegatedApiPath, isStudioFlowPath } from "./lib/application-boundaries.js";
+import { applicationPathForRequest, isApplicationHost, isDelegatedApiPath, isStudioFlowPath } from "./lib/application-boundaries.js";
 
 function forbidden() {
   return new Response("Forbidden", { status: 403, headers: { "Cache-Control": "no-store" } });
@@ -14,6 +14,14 @@ function forbidden() {
 
 function notFound() {
   return new Response("Not Found", { status: 404, headers: { "Cache-Control": "no-store" } });
+}
+
+function redirectWebsiteMemberHome(request) {
+  const source = new URL(request.url);
+  const destination = new URL("https://paranormalinitiative.com/member-home");
+  destination.search = source.search;
+  if (!destination.searchParams.has("member")) destination.searchParams.set("member", "1");
+  return Response.redirect(destination.toString(), 302);
 }
 
 async function serveStudioAsset(request, env, routePath) {
@@ -31,6 +39,12 @@ async function serveStudioAsset(request, env, routePath) {
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    // Member Home belongs to the website/groups boundary. A stale browser
+    // link or a relative application link must never strand a member at a
+    // StudioFlow-host 404; send it to the canonical website host instead.
+    if (isApplicationHost(request, "studioflow") && (url.pathname === "/member-home" || url.pathname === "/member-home/")) {
+      return redirectWebsiteMemberHome(request);
+    }
     const routePath = applicationPathForRequest(request, "studioflow");
     if (url.pathname.startsWith("/api/")) {
       if (!isDelegatedApiPath(url.pathname, "studioflow")) return notFound();

@@ -54,6 +54,16 @@ for (const [label, url] of [
   await probe(url, 404, `${label} remains isolated`, { expectNoRedirect: true });
 }
 
+await probe("https://studio.paranormalinitiative.com/member-home", 302, "StudioFlow host redirects Member Home to the canonical website", {
+  inspect: async (_body, response) => {
+    const location = response.headers.get("location") || "";
+    return {
+      ok: location === "https://paranormalinitiative.com/member-home?member=1",
+      detail: `location=${location || "none"}`
+    };
+  }
+});
+
 await probe("https://paranormalinitiative.com/api/conversations", 401, "anonymous Messenger API remains protected", { expectNoRedirect: true });
 await probe("https://paranormalinitiative.com/api/notifications", 401, "anonymous notifications API remains protected", { expectNoRedirect: true });
 await probe("https://paranormalinitiative.com/api/admin/members", 403, "anonymous Administration API remains protected", { expectNoRedirect: true });

@@ -50,6 +50,9 @@ check("StudioFlow service owns only StudioFlow paths and keeps server gates", ()
   assert.match(studio, /hasCreatorStudioAccess/);
   assert.match(studio, /isStudioFlowPath/);
   assert.match(studio, /TPI StudioFlow application Worker/);
+  assert.match(studio, /isApplicationHost\(request, "studioflow"\)/);
+  assert.match(studio, /member-home/);
+  assert.match(studio, /https:\/\/paranormalinitiative\.com\/member-home/);
 });
 
 check("Nova service owns only Nova paths and keeps editorial capability gates", () => {
