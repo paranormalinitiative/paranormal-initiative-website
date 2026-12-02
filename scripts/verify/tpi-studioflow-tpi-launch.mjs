@@ -14,6 +14,7 @@ const read = path => readFileSync(join(root, path), "utf8");
 const app = readFileSync(resolve(sourceRoot, "src/App.tsx"), "utf8");
 const api = read("functions/api/[[path]].js");
 const destinations = read("lib/social-destinations.js");
+const boundaries = read("lib/application-boundaries.js");
 const shell = read("member-shell.js");
 const live = read("live-video.html");
 const podcast = read("podcast.html");
@@ -30,6 +31,7 @@ const checks = [
   ["Server accepts only allow-listed StudioFlow destination returns", destinations.includes('"/studio/?mode=live#destinations"') && destinations.includes('"/?mode=podcast#destinations"') && destinations.includes('"/#destinations"')],
   ["OAuth callback resolves the stored return path safely", api.includes('safeReturnPath(stateRow.return_path)') && api.includes('expired_callback')],
   ["TPI broadcast mutations use the shared Contributor-or-Studio gate", api.includes('path === "/tpi-broadcasts"') && api.includes('requireContributorOrStudio(request, env')],
+  ["Canonical StudioFlow owns the shared session and TPI flow API paths", boundaries.includes('"/api/auth"') && boundaries.includes('"/api/social"') && boundaries.includes('"/api/tpi-broadcasts"') && boundaries.includes('"/api/tpi-channels"')],
 ];
 
 let failed = 0;
