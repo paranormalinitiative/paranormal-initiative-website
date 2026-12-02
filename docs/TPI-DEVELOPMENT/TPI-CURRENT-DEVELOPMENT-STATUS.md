@@ -1,5 +1,40 @@
 # TPI Current Development Status
 
+## 2026-12-01 — StudioFlow Member Home navigation hardening deployed
+
+Status: **DEPLOYED AND LIVE VERIFIED.**
+
+StudioFlow now handles both current and stale Member Home links safely. The
+application bundle emits the canonical website URL,
+`https://paranormalinitiative.com/member-home?member=1`, and the StudioFlow
+host also redirects direct `/member-home` and `/member-home/` requests to that
+canonical destination. This prevents members from landing on a Not Found page
+after leaving StudioFlow while keeping StudioFlow's application-owned document
+boundary intact. No member, Studio, recording, or Nova data was changed.
+
+The full Tier 1 release gate passed 61/61 gates, including StudioFlow
+microphone-meter, lifecycle, ownership, deletion safety, Notes, responsive,
+mobile, and isolated Firefox acceptance. Live anonymous smoke passed 10/10,
+isolated production Firefox acceptance passed 65/65, and the final application
+host monitor passed 16/16. The host monitor confirmed canonical StudioFlow and
+Nova protection, cross-host isolation, and the new StudioFlow-to-Member Home
+redirect contract.
+
+Release `rel-6902f74e5c3b-d814070aaf26` deployed source commit
+`6902f74e5c3bca460ebfb13c4c16a9dd33688893` at 100% traffic. The certified
+manifest digest is
+`d40abda5016dde2d084f440bff335f548d12814fa902e3f1e534bc8810e283d8`.
+StudioFlow was built from source commit
+`d20263f66fab0521f81acc81af511d675572feba`.
+
+| Worker | Deployed version | Rollback target |
+| --- | --- | --- |
+| Website/member/Groups (`theparanormalinitiative`) | `a24aa206-e083-47e7-b8ad-9b17596b78f4` | `e5b25b14-fb02-4033-a0b7-f2cf2fffeb3b` |
+| StudioFlow (`tpi-studioflow`) | `0b872fe3-8fb8-41c3-a350-dab789fee9ee` | `e83134f9-3205-4384-9428-e59ccd47001d` |
+| Nova (`tpi-nova`) | `2cc32fb2-2a93-4d8e-874c-b6d05c574b06` | `185fd611-41d7-4a41-8aa4-a5299eca0dc9` |
+
+See [StudioFlow Member Home navigation hardening](300-COMPLETED-WORK/2026-12-01-STUDIOFLOW-MEMBER-HOME-NAVIGATION-HARDENING.md).
+
 ## 2026-12-01 — Nova authenticated production acceptance completed
 
 Status: **COMPLETE — LIVE VERIFIED.**
