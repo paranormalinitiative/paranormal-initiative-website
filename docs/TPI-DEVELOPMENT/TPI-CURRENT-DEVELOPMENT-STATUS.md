@@ -1,5 +1,27 @@
 # TPI Current Development Status
 
+## 2026-12-01 — Nova authenticated production acceptance completed
+
+Status: **COMPLETE — LIVE VERIFIED.**
+
+The remaining Nova verification gap is closed. An owner-approved disposable
+`qa-nova-live` identity received a temporary explicit Nova Contributor
+entitlement and completed authenticated Firefox Developer Edition acceptance on
+the canonical production host. The run passed 14/14 checks: authentication,
+Nova entitlement recognition, Documents landing, Paper Editor separation,
+Education Center sidebar, document creation, editing, autosave, server-side
+content persistence, browser-refresh persistence, Trash, and permanent delete.
+
+The disposable document was removed using Nova's required Trash-then-permanent-
+delete sequence. The QA entitlement was revoked, all QA sessions were deleted,
+the account was disabled, and a subsequent login attempt returned 401. No owner
+account, member content, or Founding Membership data was changed.
+
+The reusable acceptance script is
+[`tpi-nova-production-qa.mjs`](../../scripts/verify/tpi-nova-production-qa.mjs).
+It is owner-gated, accepts only `qa-nova-*` credentials, uses an isolated
+Firefox profile, and requires explicit production acceptance flags.
+
 ## 2026-12-01 — Nova Documents canonical workspace deployed
 
 Status: **DEPLOYED AND LIVE VERIFIED.**
@@ -21,12 +43,11 @@ markup into the application.
 Release certification passed 61 full Tier 1 gates. Focused Nova editorial
 workspace verification passed 23/23, Nova editor parity 12/12, workstation
 verification 9/9, the full Nova acceptance suite 144/144, live anonymous smoke
-10/10, isolated live Firefox acceptance 65/65, and the production host-boundary
-monitor 14/14. The live Firefox run used the disposable production QA identity
-for StudioFlow; the account is not entitled to authenticated Nova editorial
-content, so Nova's live authenticated document editing was not claimed as
-accepted through that account. Anonymous Nova boundary and routing checks did
-pass.
+10/10, isolated live Firefox acceptance 65/65, the authenticated Nova
+acceptance 14/14, and the production host-boundary monitor 14/14. The initial
+release Firefox run used the disposable production QA identity for StudioFlow;
+the separate authenticated Nova run above completed after the temporary Nova
+entitlement was provisioned.
 
 Release `rel-a54e98ec6382-b22de6121bc5` deployed source commit
 `a54e98ec6382328a79a96f62a217b86c579b0a29` at 100% traffic. The certified

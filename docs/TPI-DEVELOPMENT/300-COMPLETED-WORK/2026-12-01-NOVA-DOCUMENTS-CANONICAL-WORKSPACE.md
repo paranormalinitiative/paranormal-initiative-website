@@ -42,13 +42,17 @@ Focused and release verification completed successfully:
 - Live anonymous production smoke: 10/10.
 - Live isolated Firefox Developer Edition acceptance: 65/65.
 - Production application-host monitor: 14/14.
+- Authenticated production Nova acceptance: 14/14 in isolated Firefox
+  Developer Edition using a disposable `qa-nova-live` identity.
 
-The production QA identity used by the live Firefox run is entitled to
-StudioFlow but not authenticated Nova editorial content. Accordingly, the
-release records anonymous Nova routing and protection checks and does not claim
-authenticated production Nova document editing acceptance through that
-identity. The local Nova editorial suite exercised the document list, legacy
-article editing path, counts, metadata, and lifecycle behavior.
+The authenticated run confirmed the production Documents landing, entitlement
+recognition, disposable document creation, title/body editing, autosave,
+server persistence, refresh persistence, Trash, and permanent deletion. The
+disposable document was removed, then the QA entitlement was revoked, all
+sessions were deleted, and the account was disabled. A post-cleanup login
+attempt returned 401. The local Nova editorial suite continues to provide the
+owner-scoped legacy article list, conversion, editing, counts, metadata, and
+lifecycle verification without using the owner's production browser session.
 
 ## Release and rollback
 
