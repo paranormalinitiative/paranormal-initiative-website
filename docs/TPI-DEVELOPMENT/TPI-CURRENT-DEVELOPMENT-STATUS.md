@@ -1,5 +1,47 @@
 # TPI Current Development Status
 
+## 2026-12-03 — StudioFlow Nova Presentation production bridge deployed
+
+Status: **DEPLOYED AND LIVE VERIFIED.**
+
+StudioFlow Nova Edit now has the first production handoff promised by its
+authoring workspace. From an editable Nova Slides presentation, the owner can
+use **Add to Production** after saving. StudioFlow receives the presentation's
+server identity and title, stores a deduplicated `Nova Presentation` row in the
+active Studio's My Scenes manifest, and preserves it across refreshes and
+StudioFlow workspace restoration. Selecting that row reopens the same
+presentation in Nova for continued editing; removing the row removes only the
+production shortcut, not the Nova presentation or its revisions.
+
+The handoff is origin-checked on both sides: StudioFlow accepts messages only
+from the loaded Nova iframe, and Nova targets the actual StudioFlow parent
+origin. The editorial application remains the owner of document and slide
+content; StudioFlow owns only the production-plan reference. Documents,
+recordings, authentication, permissions, existing scene items, legacy Nova
+content, and the independent application boundary remain unchanged.
+
+Release `rel-48838a13142d-7b9768d1b90f` deployed website commit
+`48838a13142dcea67704c6f978201e9a30c85f3b` and StudioFlow source commit
+`855eb5549e94f881c876f4b2ce60e2d06df000c6`. The certified manifest digest is
+`e2501ae19798dd0a94b332da59536a283fd2edf55e2ac695eb92a756e488fe5b`.
+
+| Worker | Deployed version | Rollback target |
+| --- | --- | --- |
+| Website/member/Groups (`theparanormalinitiative`) | `f6e3a2e0-9943-41f8-8f2c-000a15022c02` | `9312ffe1-6d9f-488b-a930-ceee4d4de997` |
+| StudioFlow (`tpi-studioflow`) | `4690efb6-60fa-4a36-80b5-417cd3e97ac9` | `9b00ed64-08ce-407d-a915-74f0b1e4bf8f` |
+| Nova (`tpi-nova`) | `c9e4a9b6-f54a-44ad-8a10-d8480c8d22ce` | `1638d3c6-39d1-4950-86a4-43ef9efbec7a` |
+
+Verification: Nova Edit contract **18/18**, Slides parity **23/23**, full Tier
+1 preflight **62 certified gates**, local isolated Firefox **65/65**, live
+isolated production Firefox **65/65**, anonymous production smoke **10/10**,
+application boundaries **7/7**, and the new StudioFlow source build was
+reproduced twice from the approved commit. The front door is at **100%**
+traffic. No production schema write, member-data change, Studio mutation,
+recording change, Nova document change, R2 deletion, DNS change, or Crossroads
+mutation was made.
+
+See [StudioFlow Nova Presentation production bridge](300-COMPLETED-WORK/2026-12-03-STUDIOFLOW-NOVA-PRESENTATION-PRODUCTION-BRIDGE.md).
+
 ## 2026-12-02 — StudioFlow destination relay preflight deployed
 
 Status: **DEPLOYED AND LIVE VERIFIED.**
