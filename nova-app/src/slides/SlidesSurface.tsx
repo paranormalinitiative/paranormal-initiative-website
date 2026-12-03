@@ -12,6 +12,7 @@ import { addChartToSlide, addSlide, addSlideWithLayout, addTableToSlide, createP
 interface Props {
   presentationId: string | null;
   onNavigatePresentation: (id: string | null) => void;
+  embeddedMode?: boolean;
 }
 
 const TEMPLATE_OPTIONS: Array<{ key: SlideTemplateKey; label: string; description: string }> = [
@@ -142,7 +143,7 @@ function PresentationLibraryCard({ item, onOpen, onChanged }: { item: NovaItemSu
   </article>;
 }
 
-export default function SlidesSurface({ presentationId, onNavigatePresentation }: Props) {
+export default function SlidesSurface({ presentationId, onNavigatePresentation, embeddedMode = false }: Props) {
   const [items, setItems] = useState<NovaItemSummary[]>([]);
   const [collections, setCollections] = useState<NovaCollection[]>([]);
   const [error, setError] = useState<{ status: number | null; message: string } | null>(null);
@@ -186,7 +187,7 @@ export default function SlidesSurface({ presentationId, onNavigatePresentation }
   };
 
   if (error && (error.status === 401 || error.status === 403)) return <AccessNotice status={error.status} message={error.message} onRetry={() => void load()} />;
-  if (presentationId) return <PresentationEditor itemId={presentationId} collections={collections} onBack={() => { setRefresh(value => value + 1); onNavigatePresentation(null); }} onChanged={() => setRefresh(value => value + 1)} />;
+  if (presentationId) return <PresentationEditor itemId={presentationId} collections={collections} embeddedMode={embeddedMode} onBack={() => { setRefresh(value => value + 1); onNavigatePresentation(null); }} onChanged={() => setRefresh(value => value + 1)} />;
 
   return (
     <div className="nova-slide-surface">
@@ -210,7 +211,20 @@ export default function SlidesSurface({ presentationId, onNavigatePresentation }
   );
 }
 
-function PresentationEditor({ itemId, collections: _collections, onBack, onChanged }: { itemId: string; collections: NovaCollection[]; onBack: () => void; onChanged: () => void }) {
+function studioflowParentOrigin(): string {
+  if (typeof window === "undefined") return "";
+  const ancestorOrigin = window.location.ancestorOrigins?.[0];
+  if (ancestorOrigin) return ancestorOrigin;
+  if (window.location.protocol === "https:" && window.location.hostname.endsWith("paranormalinitiative.com")) return "https://studio.paranormalinitiative.com";
+  return window.location.origin;
+}
+
+function notifyStudioFlowPresentation(presentationId: string, title: string) {
+  if (typeof window === "undefined" || window.parent === window) return;
+  window.parent.postMessage({ source: "tpi-nova", type: "nova-presentation:add-to-production", presentationId, title }, studioflowParentOrigin());
+}
+
+function PresentationEditor({ itemId, collections: _collections, onBack, onChanged, embeddedMode = false }: { itemId: string; collections: NovaCollection[]; onBack: () => void; onChanged: () => void; embeddedMode?: boolean }) {
   const [item, setItem] = useState<NovaItem | null>(null);
   const [presentation, setPresentation] = useState<Presentation | null>(null);
   const [current, setCurrent] = useState(0);
@@ -451,6 +465,7 @@ function PresentationEditor({ itemId, collections: _collections, onBack, onChang
         <span className={`nova-save-state ${dirty ? "is-dirty" : ""}`}>{status}</span>
         <button type="button" className="nova-button nova-button-present" disabled={!presentation.slides.length} onClick={() => setPresenting(true)}><Maximize size={15} /> Present</button>
         <button type="button" className="nova-button" disabled={readOnly || !dirty || busy} onClick={() => void save()}><Save size={15} /> Save</button>
+        {embeddedMode ? <button type="button" className="nova-button nova-button-primary" disabled={readOnly || dirty || busy} onClick={() => notifyStudioFlowPresentation(item.id, title.trim() || "Untitled Presentation")} title={dirty ? "Save your changes before adding this presentation to StudioFlow" : "Keep this presentation in StudioFlow My Scenes while editing it in Nova"}>Add to Production</button> : null}
         {item.status === "active" ? <>
           <button type="button" className="nova-button nova-button-small" disabled={busy || dirty} onClick={() => void runItemAction("archive")}><Archive size={14} /> Archive</button>
           <button type="button" className="nova-button nova-button-small nova-button-danger-quiet" disabled={busy || dirty} onClick={() => void runItemAction("trash")}><Trash2 size={14} /> Move to Trash</button>

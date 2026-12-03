@@ -1,20 +1,20 @@
 {
   "schemaVersion": 1,
-  "recordedDirective": "2026-12-02-STUDIOFLOW-DESTINATION-RELAY-PREFLIGHT",
-  "description": "Release baseline for the StudioFlow operating-system-default microphone selection, explicit device persistence, stale-device fallback, RØDE virtual-route guidance, quiet external microphone meter repairs, suspended Firefox microphone-meter recovery on the existing analyser context, post-volume host meter behavior and theme-independent green signal fill; permanent-deletion acknowledgement repair; Voice FX worklet path repair; Nova Edit entrypoint; protected destination workflow; connected YouTube/Facebook Live destination creation; canonical TPI website navigation from independent-host exits; and relay readiness preflight before provider live-ingest creation. Device diagnostics remain silent; host program meters and program mix follow Mic volume; deletion safety gates remain enforced; provider credentials remain server-side; provider live ingests are not created when the approved RTMP relay is unavailable.",
+  "recordedDirective": "2026-12-03-STUDIOFLOW-NOVA-EDIT-PRODUCTION-BRIDGE",
+  "description": "Release baseline for the StudioFlow operating-system-default microphone selection, explicit device persistence, stale-device fallback, RØDE virtual-route guidance, quiet external microphone meter repairs, suspended Firefox microphone-meter recovery on the existing analyser context, post-volume host meter behavior and theme-independent green signal fill; permanent-deletion acknowledgement repair; Voice FX worklet path repair; Nova Edit entrypoint and saved-presentation Add to Production bridge; protected destination workflow; connected YouTube/Facebook Live destination creation; canonical TPI website navigation from independent-host exits; and relay readiness preflight before provider live-ingest creation. Device diagnostics remain silent; host program meters and program mix follow Mic volume; deletion safety gates remain enforced; provider credentials remain server-side; provider live ingests are not created when the approved RTMP relay is unavailable.",
   "source": {
     "repository": "/Users/toddknipple/Documents/StudioFlow/web",
-    "approvedCommit": "8200416c37d6996f382f7d79c40636e03ff42b67",
-    "previousApprovedCommit": "8a054e6b133f844c3452fc42316a08c218d3293b"
+    "approvedCommit": "855eb5549e94f881c876f4b2ce60e2d06df000c6",
+    "previousApprovedCommit": "8200416c37d6996f382f7d79c40636e03ff42b67"
   },
   "expectedAssets": {
     "javaScript": {
-      "name": "index-BiCTEh9f.js",
-      "sha256": "29354f8bcbe922e98cefe2f9349c20087afb9470b0cb1ae3387605254e52b051"
+      "name": "index-CUez9dpo.js",
+      "sha256": "8118f72219c51150040380b1a60213a426efd1b390aa2a0eff774d18c5a5e15e"
     },
     "css": {
-      "name": "index-BY1LV2YL.css",
-      "sha256": "1d637a6f18003a25a5359abfb5ee5691f5fc22c0908867fb74aacb56e2219065"
+      "name": "index-DySDa5QY.css",
+      "sha256": "d3ddfa74193cd55098e648d990afa6f226d789647bdb7c1d6131eed46cb8fa4e"
     }
   },
   "productionSchemaRequirements": {

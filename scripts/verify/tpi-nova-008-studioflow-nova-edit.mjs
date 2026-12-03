@@ -10,8 +10,10 @@ const sha256 = file => createHash("sha256").update(readFileSync(resolve(root, fi
 const sourceRoot = "/Users/toddknipple/Documents/StudioFlow/web";
 const readSource = file => readFileSync(resolve(sourceRoot, file), "utf8");
 const studioView = readSource("src/NovaEditView.tsx");
+const studioApp = readSource("src/App.tsx");
 const studioStyles = readSource("src/styles.css");
 const app = read("nova-app/src/shell/App.tsx");
+const slidesSurface = read("nova-app/src/slides/SlidesSurface.tsx");
 const fonts = read("nova-app/src/lib/fonts.ts");
 const fontLibrary = read("nova-app/src/shared-editor/FontLibrary.tsx");
 const documentRibbon = read("nova-app/src/shared-editor/OfficeRibbon.tsx");
@@ -36,6 +38,9 @@ const checks = [
   ["Nova Edit targets the canonical Nova host in production", /nova.paranormalinitiative.com/.test(studioView) && /studio.paranormalinitiative.com/.test(studioView) && /return \"https:\/\/nova\.paranormalinitiative\.com\"/.test(studioView)],
   ["Nova Edit keeps the official localhost Nova route", /return \"http:\/\/127\.0\.0\.1:8787\"/.test(studioView)],
   ["Embedded Nova surfaces have a local return control", /Back to Nova Edit/.test(studioView) && /nova-edit-embedded/.test(studioStyles)],
+  ["Nova presentations can be added to persistent StudioFlow My Scenes", /nova-presentation:add-to-production/.test(studioView) && /onPresentationAdded/.test(studioView) && /kind: \"nova-presentation\"/.test(studioApp) && /novaPresentationId/.test(studioApp)],
+  ["Nova Add to Production uses a trusted parent message and requires saved work", /notifyStudioFlowPresentation/.test(slidesSurface) && /ancestorOrigins/.test(slidesSurface) && /disabled=\{readOnly \|\| dirty \|\| busy\}/.test(slidesSurface) && /embeddedMode/.test(app)],
+  ["StudioFlow reopens an added presentation in Nova for editing", /presentation=/.test(studioApp) && /nova-presentation/.test(studioApp) && /Open in Nova Edit/.test(studioApp)],
   ["Nova Edit route and selected surface survive refresh", /studioflow\.route/.test(readSource("src/App.tsx")) && /view=nova-edit/.test(readSource("src/App.tsx")) && /studioflow\.nova-edit\.surface/.test(studioView)],
   ["Studio mode is visibly branded as Nova Edit", /studioflowMode/.test(app) && /data-product-mode/.test(app) && /Nova Edit/.test(app)],
   ["Custom fonts accept WOFF2, WOFF, TTF and OTF", /woff2/.test(fonts) && /woff/.test(fonts) && /truetype/.test(fonts) && /opentype/.test(fonts)],
