@@ -1,5 +1,38 @@
 # TPI Current Development Status
 
+## 2026-12-02 — StudioFlow destination relay preflight deployed
+
+Status: **DEPLOYED AND LIVE VERIFIED.**
+
+StudioFlow now checks the configured RTMP relay and FFmpeg encoder before
+creating a provider-side YouTube or Facebook live ingest. If hosted delivery
+is not configured or the relay is unavailable, Go Live stops with a clear
+message before any provider broadcast is created. The Destinations page and
+the live-session path share the same readiness states. Manual RTMP setup,
+connected-account setup, local recording, OAuth return paths, and the local
+8789 companion-relay boundary remain intact. Hosted external delivery remains
+configuration-required until an approved production relay/provider adapter is
+verified end to end.
+
+The authoritative StudioFlow source was rebuilt twice from a clean detached
+worktree and staged reproducibly. The full Tier 1 preflight passed 37 certified
+gates, isolated production Firefox passed 65/65, anonymous production smoke
+passed 10/10, the responsive audit passed 1,340/1,340, and the new front-door
+Worker holds 100% traffic. No production data or schema was changed.
+
+Release `rel-088d9cb67741-326cc4483b46` deployed website commit
+`088d9cb6774101036e121417fa3773ac61b9feea` and StudioFlow source commit
+`8200416c37d6996f382f7d79c40636e03ff42b67`. The certified manifest digest is
+`d87f0b377998a4b31041b26b62f0be7c2bd22482ed15b18a66d0f2ddedc3b491`.
+
+| Worker | Deployed version | Rollback target |
+| --- | --- | --- |
+| Website/member/Groups (`theparanormalinitiative`) | `9312ffe1-6d9f-488b-a930-ceee4d4de997` | `a946f2b4-1d11-48a3-84c1-0dae3a8c1349` |
+| StudioFlow (`tpi-studioflow`) | `9b00ed64-08ce-407d-a915-74f0b1e4bf8f` | `ddae3003-7817-40f3-978f-b1aa0fe267d7` |
+| Nova (`tpi-nova`) | `1638d3c6-39d1-4950-86a4-43ef9efbec7a` | `3c37311a-afe2-4666-8de1-427dbb734ceb` |
+
+See [StudioFlow destination relay preflight](300-COMPLETED-WORK/2026-12-02-STUDIOFLOW-DESTINATION-RELAY-PREFLIGHT.md).
+
 ## 2026-12-02 — Nova legacy editing and editorial workspace improvements deployed
 
 Status: **DEPLOYED AND LIVE VERIFIED.**
