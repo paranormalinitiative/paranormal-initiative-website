@@ -176,7 +176,7 @@ try {
   check("isolated Firefox Developer Edition authentication succeeds", true);
 
   // ---- 2. Disposable Studio only -----------------------------------------
-  await driver.get(`${base}/studio/`);
+  await driver.get(`${base}/studio/?view=studio`);
   await driver.executeScript("var id=arguments[0],title=arguments[1],scripts=arguments[2],scenes=arguments[3],items=arguments[4]; localStorage.setItem('studioflow.broadcasts',JSON.stringify([{id:id,title:title,description:'Disposable TPI 134 acceptance Studio',status:'draft',kind:'live'}])); localStorage.setItem('studioflow.activeBroadcastId',JSON.stringify(id)); localStorage.setItem('studioflow.route',JSON.stringify('studio')); localStorage.removeItem('studioflow.tpiActiveStudioId.v1'); localStorage.setItem('studioflow.studioScenes',JSON.stringify(scenes)); localStorage.setItem('studioflow.activeSceneId',JSON.stringify('scene-1')); localStorage.setItem('studioflow.scenePanelItems',JSON.stringify(items)); localStorage.setItem('studioflow.teleprompterScripts',JSON.stringify(scripts));", studioId, studioTitle, scripts, scenes, seedPanelItems);
   await driver.navigate().refresh();
   await waitFor("seeded My Scenes rows", async () => (await driver.findElements(By.css("[data-tpi-scene-panel-item]"))).length === seedPanelItems.length);
