@@ -354,23 +354,27 @@
   }
   function saveCurrentFromPublic(options) {
     options = Object.assign({ force: true }, options || {});
-    if (selectedWorkspace || !activeBroadcast()) return saveCurrent(options);
-    // Nova Edit can finish its handoff before the asynchronous My Studios
-    // refresh has selected the server workspace. Preserve the just-written
-    // panel while hydration resolves, then save against the server snapshot
-    // instead of accidentally treating the handoff as browser-local.
     var pendingScenePanelItems = read(CONFIG_KEYS.scenePanelItems, null);
-    return refresh().catch(function () { return null; }).then(function () {
+    var previousSuppression = suppressAutosave;
+    function preservePendingScenePanel() {
       if (Array.isArray(pendingScenePanelItems)) {
         write(CONFIG_KEYS.scenePanelItems, pendingScenePanelItems);
-        // refresh() hydrates the React scene state from the server snapshot and
-        // dispatches a storage event. Re-emit after restoring the just-written
-        // Nova row so React converges on the pending handoff instead of letting
-        // its queued default-state update overwrite the saved presentation.
+        // Nova Edit is a sibling route, so React may still have a queued
+        // default-state update from the unmounted StudioView. Re-emit after
+        // restoring the pending handoff so the application converges on the
+        // just-written Nova row before the explicit save reads localStorage.
         window.dispatchEvent(new Event("storage"));
       }
-      return saveCurrent(options);
-    });
+    }
+    suppressAutosave = true;
+    preservePendingScenePanel();
+    var request = selectedWorkspace || !activeBroadcast()
+      ? saveCurrent(options)
+      : refresh().catch(function () { return null; }).then(function () {
+        preservePendingScenePanel();
+        return saveCurrent(options);
+      });
+    return request.finally(function () { suppressAutosave = previousSuppression; });
   }
   // TPI-STUDIOFLOW-087 Studio collection API for the homepage My Studios
   // section and per-Studio dashboards. All operations route through the same

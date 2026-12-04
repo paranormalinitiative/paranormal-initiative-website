@@ -145,12 +145,22 @@ try {
   await waitFor("StudioFlow receives the Nova presentation", async () => (await driver.findElements(By.css(".nova-edit-notice"))).length === 1);
   const notice = await pageText();
   check("StudioFlow confirms the presentation is in My Scenes", /was (?:added|updated) in My Scenes/.test(notice), notice);
+  const handoffStatus = await driver.executeScript("return window.__tpiStudioWorkspace?.lastStatusMessage?.() || null;");
+  check("StudioFlow confirms the Nova handoff save", handoffStatus?.value === "PROJECT SAVED", JSON.stringify(handoffStatus));
 
   await driver.get(`${base}/studio/?view=studio`);
   await waitFor("StudioFlow scene panel", async () => (await driver.findElements(By.css("[data-tpi-scenes-panel='true']"))).length === 1);
+  await waitFor("StudioFlow saves the Nova presentation link", async () => (await pageText()).includes("PROJECT SAVED"), 30_000);
   const rowSelector = `[data-production-kind='nova-presentation']`;
-  await waitFor("Nova presentation persists in My Scenes", async () => (await driver.findElements(By.css(rowSelector))).length === 1, 30_000);
-  const row = await driver.findElement(By.css(rowSelector));
+  const findNovaRow = async title => {
+    const rows = await driver.findElements(By.css(rowSelector));
+    for (const candidate of rows) {
+      if ((await candidate.getText()).includes(title)) return candidate;
+    }
+    return null;
+  };
+  await waitFor("Nova presentation persists in My Scenes", async () => Boolean(await findNovaRow(presentationTitle)), 30_000);
+  const row = await findNovaRow(presentationTitle);
   check("Nova presentation is stored as a production item", await row.isDisplayed());
   const sceneItems = await storedSceneItems();
   check("Nova production item persists in the Studio configuration", sceneItems.some(item => item.kind === "nova-presentation" && item.novaPresentationId === presentationId), JSON.stringify(sceneItems));
@@ -169,7 +179,7 @@ try {
   // Selecting a Nova slide can rerender the scene panel row. Reacquire it
   // before opening its menu so this acceptance test never holds a stale DOM
   // reference after a successful compositor interaction.
-  const currentRow = await driver.findElement(By.css(rowSelector));
+  const currentRow = await waitFor("Nova presentation row after compositor interaction", async () => findNovaRow(presentationTitle));
   const menu = await currentRow.findElement(By.css(".scene-item-menu-trigger"));
   await menu.click();
   await waitFor("Nova scene context menu", async () => (await driver.findElements(By.css(".scene-item-context-menu"))).length === 1);
@@ -191,15 +201,26 @@ try {
   // Studio surface before asserting that the refreshed scene row is visible.
   await driver.get(`${base}/studio/?view=studio`);
   await waitFor("StudioFlow scene panel after Nova update", async () => (await driver.findElements(By.css("[data-tpi-scenes-panel='true']"))).length === 1);
-  await waitFor("updated Nova title appears in StudioFlow", async () => (await driver.findElement(By.css(rowSelector)).getText()).includes(updatedTitle));
-  check("StudioFlow refreshes the linked production title", (await driver.findElement(By.css(rowSelector)).getText()).includes(updatedTitle));
+  await waitFor("StudioFlow saves the Nova title update", async () => (await pageText()).includes("PROJECT SAVED"), 30_000);
+  await waitFor("updated Nova title appears in StudioFlow", async () => Boolean(await findNovaRow(updatedTitle)));
+  const updatedRow = await findNovaRow(updatedTitle);
+  check("StudioFlow refreshes the linked production title", Boolean(updatedRow));
+  await waitFor("linked Nova update persists server-side", async () => (await activePresentation())?.title === updatedTitle, 30_000);
   const saved = await activePresentation();
   check("the linked Nova update is saved server-side", saved?.title === updatedTitle, JSON.stringify({ expected: updatedTitle, actual: saved?.title }));
 } catch (error) {
   let diagnostics = "";
   if (driver) {
     try {
-      const state = await driver.executeScript(`return { url: location.href, body: document.body?.innerText?.slice(0, 1200) || "", sceneItems: localStorage.getItem("studioflow.scenePanelItems"), activeBroadcastId: localStorage.getItem("studioflow.activeBroadcastId") };`);
+      const state = await driver.executeScript(`
+        let sceneItems = [];
+        try { sceneItems = JSON.parse(localStorage.getItem("studioflow.scenePanelItems") || "[]"); } catch {}
+        return {
+          url: location.href,
+          body: document.body?.innerText?.slice(0, 1200) || "",
+          novaSceneItems: Array.isArray(sceneItems) ? sceneItems.filter(item => item && item.kind === "nova-presentation").map(item => ({ title: item.title, novaPresentationId: item.novaPresentationId })) : [],
+          activeBroadcastId: localStorage.getItem("studioflow.activeBroadcastId")
+        };`);
       diagnostics = `; diagnostics=${JSON.stringify(state)}`;
     } catch (diagnosticError) {
       diagnostics = `; diagnosticsError=${safe(diagnosticError)}`;
