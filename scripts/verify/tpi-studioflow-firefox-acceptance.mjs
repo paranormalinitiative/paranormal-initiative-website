@@ -209,8 +209,15 @@ async function enterStudio() {
         // that navigation text from being mistaken for a loaded Studio shell.
         if (!/^\/studio(?:\/|$)/.test(url.pathname)) return false;
         const body = await driver.findElement(By.css("body")).getText();
+        const hasStudioControls = (await count("[data-studio-panel-tab], .tpi-studio-selector, [data-tpi-video-organization]")) > 0;
+        // The canonical /studio/ entrypoint intentionally opens the Home
+        // workspace.  Its media controls appear after the owner chooses a
+        // Studio action, so accept the real StudioFlow home shell here and let
+        // the existing setup path enter a recording workspace below.
+        const hasStudioHome = (await count(".app-shell .home-page")) > 0
+          && (await count(".app-shell .studio-card, .app-shell .create-grid")) > 0;
         return /StudioFlow|Library|Destinations|Record without going live/i.test(body)
-          && (await count("[data-studio-panel-tab], .tpi-studio-selector, [data-tpi-video-organization]")) > 0;
+          && (hasStudioControls || hasStudioHome);
       }, 8_000, 200);
       shellError = null;
       break;
@@ -476,7 +483,14 @@ try {
   await waitFor("switch back to original Studio", async () => js("return JSON.parse(localStorage.getItem('studioflow.activeBroadcastId')||'\"\"')===arguments[0];", studioId));
   check("My Studios switching immediately opens the selected Studio", true);
   await refreshWithRetry();
-  await enterStudio();
+  // The canonical /studio/ root intentionally returns to the StudioFlow Home
+  // workspace.  Reopen the same browser-local Studio from its visible card so
+  // this persistence check verifies the user's navigation path instead of
+  // creating a new recording workspace through the generic setup fallback.
+  await waitFor("StudioFlow home after refresh", async () => count(".app-shell .home-page"));
+  const reopenedOriginal = await js("var title=arguments[0]; var card=Array.from(document.querySelectorAll('.app-shell .studio-card')).find(function(node){return (node.textContent||'').includes(title);}); var button=card&&card.querySelector('button.wide-action'); if(!button)return false; button.click(); return true;", studioTitle);
+  check("original Studio opens from the canonical Home workspace", reopenedOriginal === true);
+  await waitFor("reopened original Studio", async () => count("[data-tpi-video-organization]"));
   const afterRefresh = await asyncJs("var expected=arguments[0], done=arguments[arguments.length-1]; var id=JSON.parse(localStorage.getItem('studioflow.activeBroadcastId')||'\"\"'), slots=JSON.parse(localStorage.getItem('studioflow.videoClipSlots')||'[]').filter(Boolean), sounds=JSON.parse(localStorage.getItem('studioflow.customSounds')||'[]').filter(Boolean), music=JSON.parse(localStorage.getItem('studioflow.backgroundMusicSlots')||'[]').filter(Boolean), keys=slots.concat(sounds,music).map(function(item){return item.blobKey;}).filter(Boolean), request=indexedDB.open('studioflow-recordings'); request.onerror=function(){done({ok:false});}; request.onsuccess=function(){var db=request.result,tx=db.transaction('recordingBlobs','readonly'),found=0; keys.forEach(function(key){var get=tx.objectStore('recordingBlobs').get(key);get.onsuccess=function(){if(get.result)found+=1;};});tx.oncomplete=function(){db.close();done({ok:id===expected&&keys.length>=4&&found===keys.length,id:id,keys:keys.length,found:found});};};", studioId);
   check("studio identity and media persist after reopening", afterRefresh?.ok === true, JSON.stringify(afterRefresh));
 
