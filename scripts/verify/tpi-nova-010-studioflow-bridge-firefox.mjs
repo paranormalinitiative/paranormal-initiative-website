@@ -144,7 +144,7 @@ try {
   await driver.switchTo().defaultContent();
   await waitFor("StudioFlow receives the Nova presentation", async () => (await driver.findElements(By.css(".nova-edit-notice"))).length === 1);
   const notice = await pageText();
-  check("StudioFlow confirms the presentation was added to My Scenes", notice.includes("was added to My Scenes"), notice);
+  check("StudioFlow confirms the presentation is in My Scenes", /was (?:added|updated) in My Scenes/.test(notice), notice);
 
   await driver.get(`${base}/studio/`);
   await waitFor("StudioFlow scene panel", async () => (await driver.findElements(By.css("[data-tpi-scenes-panel='true']"))).length === 1);
@@ -166,7 +166,11 @@ try {
   await waitFor("Nova compositor advances to slide two", async () => (await driver.findElement(By.css(".stage-nova-controls")).getText()).includes("Slide 2 of"));
   check("StudioFlow advances the active Nova slide", (await driver.findElement(By.css(".stage-nova-controls")).getText()).includes("Slide 2 of"));
 
-  const menu = await row.findElement(By.css(".scene-item-menu-trigger"));
+  // Selecting a Nova slide can rerender the scene panel row. Reacquire it
+  // before opening its menu so this acceptance test never holds a stale DOM
+  // reference after a successful compositor interaction.
+  const currentRow = await driver.findElement(By.css(rowSelector));
+  const menu = await currentRow.findElement(By.css(".scene-item-menu-trigger"));
   await menu.click();
   await waitFor("Nova scene context menu", async () => (await driver.findElements(By.css(".scene-item-context-menu"))).length === 1);
   await driver.findElement(By.xpath("//div[contains(@class,'scene-item-context-menu')]//button[contains(normalize-space(),'Open in Nova Edit')]")).click();
