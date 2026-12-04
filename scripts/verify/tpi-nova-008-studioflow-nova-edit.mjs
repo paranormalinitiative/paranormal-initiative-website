@@ -12,6 +12,7 @@ const readSource = file => readFileSync(resolve(sourceRoot, file), "utf8");
 const studioView = readSource("src/NovaEditView.tsx");
 const studioApp = readSource("src/App.tsx");
 const studioStyles = readSource("src/styles.css");
+const studioRenderer = readSource("src/novaPresentationRenderer.ts");
 const app = read("nova-app/src/shell/App.tsx");
 const slidesSurface = read("nova-app/src/slides/SlidesSurface.tsx");
 const fonts = read("nova-app/src/lib/fonts.ts");
@@ -52,6 +53,9 @@ const checks = [
   ["StudioFlow serves the current hashed bundle", Boolean(studioJsAsset && studioCssAsset) && existsSync(resolve(root, "studio/assets", studioJsAsset)) && existsSync(resolve(root, "studio/assets", studioCssAsset))],
   ["Nova Documents and Slides serve current hashed bundles", Boolean(novaJsAsset && novaCssAsset && contentJsAsset && contentCssAsset) && existsSync(resolve(root, "nova/assets", novaJsAsset)) && existsSync(resolve(root, "nova/assets", novaCssAsset)) && existsSync(resolve(root, "content-editor-nova/assets", contentJsAsset)) && existsSync(resolve(root, "content-editor-nova/assets", contentCssAsset))],
   ["StudioFlow asset hashes match the assets referenced by its entrypoint", Boolean(studioJsAsset && studioCssAsset && sha256(`studio/assets/${studioJsAsset}`) && sha256(`studio/assets/${studioCssAsset}`))]
+  , ["Nova sends the saved presentation snapshot to StudioFlow", /presentation }, studioflowParentOrigin/.test(slidesSurface) && /nova-presentation:updated/.test(slidesSurface)]
+  , ["StudioFlow validates and persists a Nova presentation snapshot per scene row", /parseStudioNovaPresentation\(candidate\.novaPresentation\)/.test(studioApp) && /novaPresentation: presentation/.test(studioApp) && /setScenePanelItems/.test(studioApp)]
+  , ["StudioFlow renders Nova slides through the production compositor", /drawNovaPresentationSlide/.test(studioApp) && /StudioNovaPresentation/.test(studioRenderer) && /stage-nova-controls/.test(studioApp) && /novaSlideIndex/.test(studioApp)]
 ];
 
 let failed = 0;

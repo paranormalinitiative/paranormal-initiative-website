@@ -219,9 +219,14 @@ function studioflowParentOrigin(): string {
   return window.location.origin;
 }
 
-function notifyStudioFlowPresentation(presentationId: string, title: string) {
+function notifyStudioFlowPresentation(presentationId: string, title: string, presentation: Presentation) {
   if (typeof window === "undefined" || window.parent === window) return;
-  window.parent.postMessage({ source: "tpi-nova", type: "nova-presentation:add-to-production", presentationId, title }, studioflowParentOrigin());
+  window.parent.postMessage({ source: "tpi-nova", type: "nova-presentation:add-to-production", presentationId, title, presentation }, studioflowParentOrigin());
+}
+
+function notifyStudioFlowPresentationUpdate(presentationId: string, title: string, presentation: Presentation) {
+  if (typeof window === "undefined" || window.parent === window) return;
+  window.parent.postMessage({ source: "tpi-nova", type: "nova-presentation:updated", presentationId, title, presentation }, studioflowParentOrigin());
 }
 
 function PresentationEditor({ itemId, collections: _collections, onBack, onChanged, embeddedMode = false }: { itemId: string; collections: NovaCollection[]; onBack: () => void; onChanged: () => void; embeddedMode?: boolean }) {
@@ -303,11 +308,12 @@ function PresentationEditor({ itemId, collections: _collections, onBack, onChang
       setStatus("Saved");
       setFailure("");
       onChanged();
+      if (embeddedMode) notifyStudioFlowPresentationUpdate(response.item.id, response.item.title, latestPresentation);
     } catch (saveFailure) {
       setStatus("Needs attention");
       setFailure(describeNovaError(saveFailure));
     }
-  }, [item, onChanged]);
+  }, [embeddedMode, item, onChanged]);
 
   const markDirty = () => {
     dirtyRef.current = true;
@@ -465,7 +471,7 @@ function PresentationEditor({ itemId, collections: _collections, onBack, onChang
         <span className={`nova-save-state ${dirty ? "is-dirty" : ""}`}>{status}</span>
         <button type="button" className="nova-button nova-button-present" disabled={!presentation.slides.length} onClick={() => setPresenting(true)}><Maximize size={15} /> Present</button>
         <button type="button" className="nova-button" disabled={readOnly || !dirty || busy} onClick={() => void save()}><Save size={15} /> Save</button>
-        {embeddedMode ? <button type="button" className="nova-button nova-button-primary" disabled={readOnly || dirty || busy} onClick={() => notifyStudioFlowPresentation(item.id, title.trim() || "Untitled Presentation")} title={dirty ? "Save your changes before adding this presentation to StudioFlow" : "Keep this presentation in StudioFlow My Scenes while editing it in Nova"}>Add to Production</button> : null}
+        {embeddedMode ? <button type="button" className="nova-button nova-button-primary" disabled={readOnly || dirty || busy} onClick={() => notifyStudioFlowPresentation(item.id, title.trim() || "Untitled Presentation", presentation)} title={dirty ? "Save your changes before adding this presentation to StudioFlow" : "Keep this presentation in StudioFlow My Scenes while editing it in Nova"}>Add to Production</button> : null}
         {item.status === "active" ? <>
           <button type="button" className="nova-button nova-button-small" disabled={busy || dirty} onClick={() => void runItemAction("archive")}><Archive size={14} /> Archive</button>
           <button type="button" className="nova-button nova-button-small nova-button-danger-quiet" disabled={busy || dirty} onClick={() => void runItemAction("trash")}><Trash2 size={14} /> Move to Trash</button>
