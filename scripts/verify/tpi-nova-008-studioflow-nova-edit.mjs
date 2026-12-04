@@ -36,7 +36,7 @@ const contentCssAsset = referencedAsset(contentHtml, "content-editor-nova", "css
 
 const checks = [
   ["StudioFlow exposes Documents and Slides without leaving the workspace", /setSurface\(\"documents\"\)/.test(studioView) && /setSurface\(\"slides\"\)/.test(studioView) && /nova-edit-frame/.test(studioView) && /mode=studioflow&embedded=1/.test(studioView)],
-  ["Nova Edit targets the canonical Nova host in production", /nova.paranormalinitiative.com/.test(studioView) && /studio.paranormalinitiative.com/.test(studioView) && /return \"https:\/\/nova\.paranormalinitiative\.com\"/.test(studioView)],
+  ["Nova Edit targets the canonical Nova host root in production", /nova.paranormalinitiative.com/.test(studioView) && /studio.paranormalinitiative.com/.test(studioView) && /return \"https:\/\/nova\.paranormalinitiative\.com\"/.test(studioView) && /novaEntryPath/.test(studioView) && /origin === \"https:\/\/nova\.paranormalinitiative\.com\" \? \"\/\"/.test(studioView)],
   ["Nova Edit keeps the official localhost Nova route", /return \"http:\/\/127\.0\.0\.1:8787\"/.test(studioView)],
   ["Embedded Nova surfaces have a local return control", /Back to Nova Edit/.test(studioView) && /nova-edit-embedded/.test(studioStyles)],
   ["Nova presentations can be added to persistent StudioFlow My Scenes", /nova-presentation:add-to-production/.test(studioView) && /onPresentationAdded/.test(studioView) && /kind: \"nova-presentation\"/.test(studioApp) && /novaPresentationId/.test(studioApp)],
