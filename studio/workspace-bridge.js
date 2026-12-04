@@ -361,7 +361,14 @@
     // instead of accidentally treating the handoff as browser-local.
     var pendingScenePanelItems = read(CONFIG_KEYS.scenePanelItems, null);
     return refresh().catch(function () { return null; }).then(function () {
-      if (Array.isArray(pendingScenePanelItems)) write(CONFIG_KEYS.scenePanelItems, pendingScenePanelItems);
+      if (Array.isArray(pendingScenePanelItems)) {
+        write(CONFIG_KEYS.scenePanelItems, pendingScenePanelItems);
+        // refresh() hydrates the React scene state from the server snapshot and
+        // dispatches a storage event. Re-emit after restoring the just-written
+        // Nova row so React converges on the pending handoff instead of letting
+        // its queued default-state update overwrite the saved presentation.
+        window.dispatchEvent(new Event("storage"));
+      }
       return saveCurrent(options);
     });
   }
