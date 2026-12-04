@@ -4,7 +4,7 @@
 // remain in place.
 
 import { onRequest as handleApiRequest } from "./functions/api/[[path]].js";
-import { getSessionUser } from "./lib/auth.js";
+import { getSessionUser, hasCreatorStudioAccess } from "./lib/auth.js";
 import { effectiveStaffRole, hasAdministrationCenterRole } from "./lib/staff-roles.js";
 import { CAPABILITY, memberHasCapability } from "./lib/membership-entitlements.js";
 import { applicationPathForRequest, isDelegatedApiPath, isNovaPath } from "./lib/application-boundaries.js";
@@ -23,10 +23,20 @@ const NOVA_ROOT_ASSETS = new Set([
   "/content-editor-nova-convert.js",
 ]);
 
-async function hasNovaAccess(env, user) {
+async function hasEditorialNovaAccess(env, user) {
   if (!user) return false;
   if (hasAdministrationCenterRole(await effectiveStaffRole(env, user))) return true;
   return memberHasCapability(env, user, CAPABILITY.CONTRIBUTOR);
+}
+
+async function hasNovaAccess(env, user, routePath) {
+  if (routePath === "/nova" || routePath.startsWith("/nova/")) {
+    // /nova/ is the creator-facing Nova Edit application embedded by
+    // StudioFlow. Editorial authority remains separately protected by the
+    // /content-editor-nova/ and /paper-editor routes below.
+    return hasCreatorStudioAccess(env, user);
+  }
+  return hasEditorialNovaAccess(env, user);
 }
 
 async function serveAsset(request, env, routePath) {
@@ -52,7 +62,7 @@ export default {
     }
     if (!isNovaPath(routePath) && !NOVA_ROOT_ASSETS.has(routePath)) return gate(404);
     const user = await getSessionUser(request, env);
-    if (!await hasNovaAccess(env, user)) return gate();
+    if (!await hasNovaAccess(env, user, routePath)) return gate();
     return serveAsset(request, env, routePath);
   },
 };
