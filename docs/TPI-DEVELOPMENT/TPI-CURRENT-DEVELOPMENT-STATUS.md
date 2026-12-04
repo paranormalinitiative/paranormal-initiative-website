@@ -1,5 +1,42 @@
 # TPI Current Development Status
 
+## 2026-12-04 — StudioFlow and Nova Edit end-to-end hardening completed
+
+Status: **DEPLOYED AND LIVE VERIFIED.**
+
+StudioFlow and Nova Edit are now complete for the weekend live test. The
+Nova-to-StudioFlow bridge was verified against a populated, server-backed My
+Scenes library: a new presentation can be added, saved, previewed, advanced,
+reopened in Nova for editing, and returned to StudioFlow with its updated
+title. Existing editable Nova presentations remain available; StudioFlow
+stores normalized, bounded snapshots for the compositor while Nova remains
+the editorial source of truth.
+
+The final hardening increased the finite normalized Studio workspace allowance
+to 256 KiB so a realistic library of editable Nova presentations does not stop
+saving after only a handful of entries. The verifier now performs its final
+server read-back on Nova's canonical host, and disposable QA presentations are
+removed after each run. No owner profile, member content, recordings, or
+production data was used or changed.
+
+Release `rel-eb8e95f25d82-657c9e4337dc` deployed website commit
+`eb8e95f25d823ac4fa310a399e164670fa3acb30` and StudioFlow source commit
+`1502847b50f33ea1310e6367576b54de3b18caac`. The certified manifest digest is
+`9e872247ee9cc177b5ce2734ee6cd943ba1b10bd80990366b467bd2d4bcd6fca`.
+
+| Worker | Deployed version | Rollback target |
+| --- | --- | --- |
+| Website/member/Groups (`theparanormalinitiative`) | `471b3ba1-4614-487c-b2fb-937bf0e07086` | `104e4214-2ef8-47a3-9a97-d357e3939afe` |
+| StudioFlow (`tpi-studioflow`) | `9b46d864-f4f6-464b-b0b3-3e104512ca51` | `267fce29-56e1-40ec-99ef-00105815ab8a` |
+| Nova (`tpi-nova`) | `45388cb9-4851-434f-b0c1-529f48301a48` | `b18ccc0c-9bd0-4a2e-907c-1b6d8931241f` |
+
+Verification: full Tier 1 preflight **62 certified gates**, production smoke
+**10/10**, live isolated Firefox **66/66**, and the focused Nova/StudioFlow
+bridge **15/15**. The website front door and both canonical application hosts
+are serving the verified release at 100% traffic.
+
+See [StudioFlow and Nova Edit end-to-end hardening](300-COMPLETED-WORK/2026-12-04-STUDIOFLOW-NOVA-EDIT-END-TO-END-HARDENING.md).
+
 ## 2026-12-03 — StudioFlow Nova Presentation live compositor deployed
 
 Status: **DEPLOYED AND LIVE VERIFIED.**
