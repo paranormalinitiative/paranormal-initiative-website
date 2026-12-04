@@ -82,7 +82,7 @@ const api = (path, init = {}) => driver.executeAsyncScript(`
     .catch(error => done({ status: 0, error: String(error) }));`, path, init);
 const activePresentation = async () => {
   if (!presentationId) return null;
-  const response = await api(`/api/nova/items/${encodeURIComponent(presentationId)}`);
+  const response = await api(`/api/nova/items/${encodeURIComponent(presentationId)}?tpi_verify=${Date.now()}`);
   return response.status === 200 ? response.body?.item : null;
 };
 const switchToNovaFrame = async () => {
@@ -102,6 +102,13 @@ const storedSceneItems = () => driver.executeScript(`
   let raw = localStorage.getItem('studioflow.scenePanelItems');
   try { raw = raw ? JSON.parse(raw) : []; } catch { raw = []; }
   return Array.isArray(raw) ? raw : [];`);
+const waitForNovaSave = async (description) => {
+  await waitFor(`${description} begins`, async () => {
+    const state = await driver.findElement(By.css(".nova-save-state")).getText();
+    return state === "Unsaved changes" || state === "Saving…" || state === "Needs attention";
+  }, 10_000);
+  await waitFor(description, async () => (await driver.findElement(By.css(".nova-save-state")).getText()) === "Saved", 20_000);
+};
 
 try {
   const options = new firefox.Options()
@@ -137,14 +144,14 @@ try {
   const titleInput = await driver.findElement(By.css("input[aria-label='Presentation title']"));
   await titleInput.clear();
   await titleInput.sendKeys(presentationTitle);
-  await waitFor("Nova title save", async () => (await driver.findElement(By.css(".nova-save-state")).getText()) === "Saved", 20_000);
+  await waitForNovaSave("Nova title save");
   const addButton = await driver.findElement(By.xpath("//button[normalize-space()='Add to Production']"));
   check("Nova enables Add to Production after save", await addButton.isEnabled());
   await addButton.click();
   await driver.switchTo().defaultContent();
   await waitFor("StudioFlow receives the Nova presentation", async () => (await driver.findElements(By.css(".nova-edit-notice"))).length === 1);
   const notice = await pageText();
-  check("StudioFlow confirms the presentation is in My Scenes", /was (?:added|updated) in My Scenes/.test(notice), notice);
+  check("StudioFlow confirms the presentation is in My Scenes", /was (?:added|updated) (?:in|to) My Scenes/.test(notice), notice);
   await waitFor("StudioFlow confirms the Nova handoff save", async () => (await driver.executeScript("return window.__tpiStudioWorkspace?.lastStatusMessage?.()?.value || '';")) === "PROJECT SAVED", 30_000);
   check("StudioFlow confirms the Nova handoff save", true);
 
@@ -193,10 +200,10 @@ try {
   await linkedTitle.clear();
   const updatedTitle = `${presentationTitle} Updated`;
   await linkedTitle.sendKeys(updatedTitle);
-  await waitFor("Nova saved linked presentation update", async () => (await driver.findElement(By.css(".nova-save-state")).getText()) === "Saved", 20_000);
+  await waitForNovaSave("Nova saved linked presentation update");
   await driver.switchTo().defaultContent();
   await waitFor("StudioFlow receives the Nova update", async () => (await driver.findElements(By.css(".nova-edit-notice"))).length === 1);
-  check("Nova saved updates return to StudioFlow", (await pageText()).includes("was updated in My Scenes"), await pageText());
+  check("Nova saved updates return to StudioFlow", /was updated (?:in|to) My Scenes/.test(await pageText()), await pageText());
   // The update notice is shown on the Nova Edit sibling route. Re-enter the
   // Studio surface before asserting that the refreshed scene row is visible.
   await driver.get(`${base}/studio/?view=studio`);

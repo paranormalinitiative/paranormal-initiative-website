@@ -420,15 +420,8 @@
       var state = stateForSave();
       if (!state) return false;
       setMessage("SAVING...");
-      return api("/api/studio/workspaces/" + encodeURIComponent(selectedWorkspace.id), {
-        method: "PATCH",
-        body: JSON.stringify({
-          title: state.broadcast.title || selectedWorkspace.title || "Untitled Studio",
-          description: state.broadcast.description || "",
-          state: state,
-          expectedVersion: selectedWorkspace.version
-        })
-      }).then(function (response) {
+      var workspacePath = "/api/studio/workspaces/" + encodeURIComponent(selectedWorkspace.id);
+      var finishSavedWorkspace = function (response) {
         selectedWorkspace = response.workspace || selectedWorkspace;
         lastSavedFingerprint = fingerprint();
         workspaces = workspaces.map(function (item) { return item.id === selectedWorkspace.id ? selectedWorkspace : item; });
@@ -438,6 +431,24 @@
         window.dispatchEvent(new CustomEvent("tpi:workspace-saved", { detail: { workspace: selectedWorkspace, version: selectedWorkspace.version } }));
         void createRecoverySnapshot(selectedWorkspace);
         return true;
+      };
+      var patchBody = function (expectedVersion) { return JSON.stringify({
+        title: state.broadcast.title || selectedWorkspace.title || "Untitled Studio",
+        description: state.broadcast.description || "",
+        state: state,
+        expectedVersion: expectedVersion
+      }); };
+      return api(workspacePath, {
+        method: "PATCH",
+        body: patchBody(selectedWorkspace.version)
+      }).then(finishSavedWorkspace).catch(function (error) {
+        // A background autosave can win the version race after the targeted
+        // refresh above. Retry once with the conflict response's latest
+        // workspace version while retaining the Nova row captured in `state`.
+        var latest = error && error.code === "workspace_conflict" && error.body && error.body.workspace;
+        if (!latest) throw error;
+        selectedWorkspace = latest;
+        return api(workspacePath, { method: "PATCH", body: patchBody(latest.version) }).then(finishSavedWorkspace);
       }).catch(function (error) {
         setMessage("SAVE FAILED — " + describe(error, "The Studio could not be saved."), true);
         keepLocalRecoveryCopy();
