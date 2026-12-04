@@ -355,6 +355,7 @@
   function saveCurrentFromPublic(options) {
     options = Object.assign({ force: true }, options || {});
     var pendingScenePanelItems = read(CONFIG_KEYS.scenePanelItems, null);
+    var publicWorkspaceId = selectedWorkspace && text(selectedWorkspace.id).trim();
     var previousSuppression = suppressAutosave;
     function preservePendingScenePanel() {
       if (Array.isArray(pendingScenePanelItems)) {
@@ -375,10 +376,25 @@
       if (saveInFlight === queuedSave) saveInFlight = null;
     }) : Promise.resolve()).then(function () {
       // The StudioView may have been unmounted while another autosave
-      // advanced the server version. Refresh first, retain the pending Nova
-      // row, then issue a dedicated versioned save instead of entering the
-      // general autosave queue again.
-      return refresh().catch(function () { return null; });
+      // advanced the server version. Refresh only the selected workspace
+      // record. A full list refresh re-runs active-broadcast reconciliation;
+      // while Nova Edit is mounted that reconciliation can temporarily clear
+      // selectedWorkspace and downgrade this handoff to browser-local save.
+      // Keep the explicit workspace identity and issue one dedicated,
+      // versioned save instead of entering the general autosave queue again.
+      if (!publicWorkspaceId) return refresh().catch(function () { return null; });
+      return api("/api/studio/workspaces/" + encodeURIComponent(publicWorkspaceId)).then(function (body) {
+        var latest = body && body.workspace;
+        if (!latest) throw new Error("The selected Studio could not be refreshed before the Nova handoff.");
+        selectedWorkspace = latest;
+        var found = false;
+        workspaces = workspaces.map(function (item) {
+          if (item && item.id === latest.id) { found = true; return latest; }
+          return item;
+        });
+        if (!found) workspaces = workspaces.concat([latest]);
+        return latest;
+      }).catch(function () { return selectedWorkspace; });
     }).then(function () {
       preservePendingScenePanel();
       if (!selectedWorkspace) return saveCurrent(options);
