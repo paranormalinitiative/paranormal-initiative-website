@@ -188,7 +188,16 @@ try {
   const saved = await activePresentation();
   check("the linked Nova update is saved server-side", saved?.title === updatedTitle, JSON.stringify({ expected: updatedTitle, actual: saved?.title }));
 } catch (error) {
-  checks.push({ name: "bridge acceptance completes without an unexpected error", passed: false, detail: safe(error) });
+  let diagnostics = "";
+  if (driver) {
+    try {
+      const state = await driver.executeScript(`return { url: location.href, body: document.body?.innerText?.slice(0, 1200) || "", sceneItems: localStorage.getItem("studioflow.scenePanelItems"), activeBroadcastId: localStorage.getItem("studioflow.activeBroadcastId") };`);
+      diagnostics = `; diagnostics=${JSON.stringify(state)}`;
+    } catch (diagnosticError) {
+      diagnostics = `; diagnosticsError=${safe(diagnosticError)}`;
+    }
+  }
+  checks.push({ name: "bridge acceptance completes without an unexpected error", passed: false, detail: `${safe(error)}${diagnostics}` });
 } finally {
   if (driver && presentationId) {
     try {
