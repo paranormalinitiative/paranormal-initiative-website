@@ -146,6 +146,19 @@ async function workspaceById(id) {
   const response = await serverFetch(`/api/studio/workspaces/${encodeURIComponent(id)}`);
   return response.status === 200 ? response.body?.workspace : null;
 }
+async function patchWorkspaceStateWithRetry(id, buildState) {
+  let lastResponse = { status: 0, body: { error: "workspace unavailable" } };
+  for (let attempt = 0; attempt < 4; attempt += 1) {
+    const current = await workspaceById(id);
+    if (!current) return lastResponse;
+    lastResponse = await serverFetch(`/api/studio/workspaces/${encodeURIComponent(id)}`, {
+      method: "PATCH",
+      body: { state: buildState(current), expectedVersion: current.version }
+    });
+    if (lastResponse.status !== 409 || lastResponse.body?.code !== "workspace_conflict") return lastResponse;
+  }
+  return lastResponse;
+}
 async function workspaceGone(title) {
   for (const query of ["", "?includeArchived=true", "?includeDeleted=true"]) {
     if (await workspaceByTitle(title, query)) return false;
@@ -489,14 +502,20 @@ try {
 
   // ---- Test 7: active production is blocked ------------------------------
   const activeStudio = await createStudioViaHome(activeTitle);
-  const activeBefore = await workspaceById(activeStudio.id);
-  const activeState = { ...activeBefore.state, broadcast: { ...activeBefore.state.broadcast, status: "recording" } };
-  const activePatch = await serverFetch(`/api/studio/workspaces/${encodeURIComponent(activeStudio.id)}`, { method: "PATCH", body: { state: activeState, expectedVersion: activeBefore.version } });
+  const activePatch = await patchWorkspaceStateWithRetry(activeStudio.id, (current) => ({
+    ...current.state,
+    broadcast: { ...current.state.broadcast, status: "recording" }
+  }));
   check("Test 7a: active-production fixture is established", activePatch.status === 200, JSON.stringify(activePatch));
-  const activeReject = await serverFetch(`/api/studio/workspaces/${encodeURIComponent(activeStudio.id)}/purge`, { method: "POST", body: { mode: "with-contents", expectedVersion: activePatch.body?.workspace?.version } });
+  const activeReject = activePatch.status === 200
+    ? await serverFetch(`/api/studio/workspaces/${encodeURIComponent(activeStudio.id)}/purge`, { method: "POST", body: { mode: "with-contents", expectedVersion: activePatch.body?.workspace?.version } })
+    : { status: 0, body: { error: "active-production fixture was not established" } };
   check("Scenario 7b: active production explains why deletion is unavailable", activeReject.status === 409 && activeReject.body?.code === "studio_production_active" && /recording or livestream is active/i.test(activeReject.body?.error || ""), JSON.stringify(activeReject));
   check("Scenario 7c: active production keeps the workspace intact", Boolean(await workspaceById(activeStudio.id)));
-  const activeReset = await serverFetch(`/api/studio/workspaces/${encodeURIComponent(activeStudio.id)}`, { method: "PATCH", body: { state: { ...activeState, broadcast: { ...activeState.broadcast, status: "draft" } }, expectedVersion: (await workspaceById(activeStudio.id)).version } });
+  const activeReset = await patchWorkspaceStateWithRetry(activeStudio.id, (current) => ({
+    ...current.state,
+    broadcast: { ...current.state.broadcast, status: "draft" }
+  }));
   check("Test 7d: active fixture can be safely released for cleanup", activeReset.status === 200, JSON.stringify(activeReset));
   const activeCurrent = await workspaceById(activeStudio.id);
   const activeCleanup = await serverFetch(`/api/studio/workspaces/${encodeURIComponent(activeStudio.id)}/purge`, { method: "POST", body: { mode: "with-contents", expectedVersion: activeCurrent.version } });
