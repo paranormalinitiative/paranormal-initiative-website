@@ -254,14 +254,14 @@ try {
   await driver.manage().window().setRect({ width: 1440, height: 1000, x: 40, y: 40 });
 
   // ---- 1. Isolated disposable Firefox session -----------------------------
-  await driver.get(`${base}/studio/`);
+  await driver.get(`${base}/studio/?view=studio`);
   const login = await driver.executeAsyncScript(`
     var done = arguments[arguments.length - 1];
     fetch('/api/auth/login', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ username: arguments[0], password: arguments[1] }) })
       .then(function (response) { done(response.status); })
       .catch(function (error) { done(String(error)); });`, account.username, account.password);
   check("disposable QA account authenticates", login === 200, `login=${login}`);
-  await driver.navigate().refresh();
+  await driver.get(`${base}/studio/?view=studio`);
   await waitFor("authenticated StudioFlow dashboard", async () => Boolean(await driver.executeScript("return Boolean(document.querySelector('.tpi-studio-selector')) || Boolean(document.querySelector('.nav-return'));")));
   const sessionUser = await api("/api/auth/me");
   check("authenticated session is the disposable QA account", sessionUser.status === 200 && sessionUser.body?.user?.username === account.username, JSON.stringify({ status: sessionUser.status }));
@@ -280,7 +280,7 @@ try {
     list.push({ id: arguments[0], studioId: arguments[1], title: 'TPI 135 Persistence Script', body: arguments[2], updatedAt: 'TPI 135', createdAt: Date.now() });
     localStorage.setItem('studioflow.teleprompterScripts', JSON.stringify(list));
     return list.length;`, scriptId, studioId, scriptBody);
-  await driver.navigate().refresh();
+  await driver.get(`${base}/studio/?view=studio`);
   await waitFor("restored Studio editor", async () => Boolean(await driver.executeScript("return Boolean(document.querySelector('[data-tpi-scenes-panel]'));")));
   await driver.executeScript("var tab=document.querySelector('[data-studio-panel-tab=\"Teleprompter\"]'); if (tab) tab.click(); return Boolean(tab);");
   await waitFor("Teleprompter script card", async () => Boolean(await driver.executeScript("return Boolean(document.querySelector('[data-teleprompter-script-id=\"' + arguments[0] + '\"]'));", scriptId)));
@@ -322,7 +322,7 @@ try {
   check("the server snapshot keeps the Scene association and row order", savedPanel.map((item) => item.kind).join(",") === "intro,teleprompter-script,scene,scene,outro", JSON.stringify(savedPanel.map((item) => item.kind)));
 
   // ---- 5. Genuine reload restores the row ---------------------------------
-  await driver.navigate().refresh();
+  await driver.get(`${base}/studio/?view=studio`);
   await waitFor("restored Scenes panel after reload", async () => (await panelRows()).length === 5);
   const restoredRows = await panelRows();
   const restoredPanel = await storedPanel();
@@ -410,7 +410,7 @@ try {
     "account save without the removed row"
   );
   check("the intentional removal is stored in the account snapshot", (removalSaved.state.configuration.scenePanelItems || []).length === 4, JSON.stringify((removalSaved.state.configuration.scenePanelItems || []).map((item) => item.kind)));
-  await driver.navigate().refresh();
+  await driver.get(`${base}/studio/?view=studio`);
   await waitFor("Scenes panel after removal reload", async () => (await panelRows()).length === 4);
   const afterRemoval = await panelRows();
   check("the removed Scene script stays removed after a reload", !afterRemoval.some((row) => row.kind === "teleprompter-script"), JSON.stringify(afterRemoval.map((row) => row.kind)));
@@ -428,7 +428,7 @@ try {
     body: JSON.stringify({ title: legacy.title, state: legacyState, expectedVersion: legacy.version })
   });
   check("an older snapshot without a stored Scene panel is still accepted", legacyWrite.status === 200, JSON.stringify({ status: legacyWrite.status }));
-  await driver.navigate().refresh();
+  await driver.get(`${base}/studio/?view=studio`);
   // An older snapshot has no stored panel. The released application derives a
   // panel for that case from the Studio's own Scenes (intro, its own Scenes,
   // outro), so the guarantee here is not a fixed row count: the snapshot must
