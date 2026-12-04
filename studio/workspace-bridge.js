@@ -356,6 +356,9 @@
     options = Object.assign({ force: true }, options || {});
     var pendingScenePanelItems = read(CONFIG_KEYS.scenePanelItems, null);
     var publicWorkspaceId = selectedWorkspace && text(selectedWorkspace.id).trim();
+    if (!publicWorkspaceId) {
+      try { publicWorkspaceId = text(localStorage.getItem(KEYS.activeStudio)).trim(); } catch (error) {}
+    }
     var previousSuppression = suppressAutosave;
     function preservePendingScenePanel() {
       if (Array.isArray(pendingScenePanelItems)) {
@@ -382,7 +385,23 @@
       // selectedWorkspace and downgrade this handoff to browser-local save.
       // Keep the explicit workspace identity and issue one dedicated,
       // versioned save instead of entering the general autosave queue again.
-      if (!publicWorkspaceId) return refresh().catch(function () { return null; });
+      if (!publicWorkspaceId) {
+        // The Nova route can be mounted after the bridge has temporarily
+        // cleared its in-memory selection. Resolve the server workspace from
+        // the active host broadcast before allowing a browser-local fallback.
+        return api("/api/studio/workspaces").then(function (body) {
+          var host = activeBroadcast(), hostId = host && text(host.id).trim(), hostTitle = host && text(host.title).trim();
+          var candidates = (body && Array.isArray(body.workspaces) ? body.workspaces : []).filter(function (workspace) {
+            var saved = workspace && workspace.state && workspace.state.broadcast || {};
+            return workspace && ((hostId && (text(workspace.localBroadcastId).trim() === hostId || text(saved.id).trim() === hostId || text(workspace.id).trim() === hostId)) || (hostTitle && sameTitle(hostTitle, saved.title || workspace.title)));
+          });
+          if (candidates.length !== 1) return null;
+          selectedWorkspace = candidates[0];
+          publicWorkspaceId = text(selectedWorkspace.id).trim();
+          workspaces = workspaces.concat([selectedWorkspace]);
+          return selectedWorkspace;
+        }).catch(function () { return null; });
+      }
       return api("/api/studio/workspaces/" + encodeURIComponent(publicWorkspaceId)).then(function (body) {
         var latest = body && body.workspace;
         if (!latest) throw new Error("The selected Studio could not be refreshed before the Nova handoff.");
