@@ -9084,9 +9084,12 @@ function cleanBroadcastId(value) {
 
 // StudioFlow workspaces may retain several normalized Nova presentation
 // snapshots so the compositor can preview them without a second fetch. Keep
-// the bound finite while allowing a realistic Studio to hold multiple
-// editable presentations alongside its existing scene configuration.
-const STUDIO_WORKSPACE_MAX_STATE_BYTES = 64 * 1024;
+// the bound finite while allowing a realistic Studio to hold a working library
+// of editable presentations alongside its existing scene configuration. Nova
+// snapshots remain normalized and individually capped below; this workspace
+// bound prevents unbounded payloads without making My Scenes fail after only a
+// handful of presentations.
+const STUDIO_WORKSPACE_MAX_STATE_BYTES = 256 * 1024;
 
 function workspacePathId(path, suffix = "") {
   const prefix = "/studio/workspaces/";

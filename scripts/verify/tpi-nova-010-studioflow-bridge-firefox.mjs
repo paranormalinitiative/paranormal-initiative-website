@@ -212,6 +212,12 @@ try {
   await waitFor("updated Nova title appears in StudioFlow", async () => Boolean(await findNovaRow(updatedTitle)));
   const updatedRow = await findNovaRow(updatedTitle);
   check("StudioFlow refreshes the linked production title", Boolean(updatedRow));
+  // The StudioFlow route can confirm the refreshed row, but the Nova item API
+  // is owned by nova.paranormalinitiative.com. Switch to Nova's origin before
+  // performing the final server-side read-back so the assertion is checking
+  // the authoritative item rather than a same-path request on StudioFlow.
+  await driver.get(`${novaBase}/nova/`);
+  await waitFor("Nova route for linked presentation read-back", async () => (await driver.getCurrentUrl()).startsWith(`${novaBase}/`));
   await waitFor("linked Nova update persists server-side", async () => (await activePresentation())?.title === updatedTitle, 30_000);
   const saved = await activePresentation();
   check("the linked Nova update is saved server-side", saved?.title === updatedTitle, JSON.stringify({ expected: updatedTitle, actual: saved?.title }));
