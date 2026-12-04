@@ -9090,6 +9090,80 @@ function workspacePathId(path, suffix = "") {
   return clean(decodeURIComponent(raw));
 }
 
+function normalizeNovaPresentation(value) {
+  const source = value && typeof value === "object" && !Array.isArray(value) ? value : null;
+  if (!source) return null;
+  const id = clean(source.id).slice(0, 160);
+  const title = cleanVideoText(source.title || "Nova Presentation", 160);
+  const width = Number(source.width);
+  const height = Number(source.height);
+  if (!id || !title || !Number.isFinite(width) || !Number.isFinite(height) || !Array.isArray(source.slides)) return null;
+  const number = (candidate, fallback = 0) => Number.isFinite(Number(candidate)) ? Number(candidate) : fallback;
+  const text = (candidate, max = 1000) => cleanVideoText(candidate, max);
+  const slides = source.slides.slice(0, 100).map((slide) => {
+    if (!slide || typeof slide !== "object" || Array.isArray(slide)) return null;
+    const slideId = clean(slide.id).slice(0, 160);
+    if (!slideId || !Array.isArray(slide.elements)) return null;
+    const elements = slide.elements.slice(0, 250).map((element) => {
+      if (!element || typeof element !== "object" || Array.isArray(element)) return null;
+      const kind = clean(element.kind);
+      if (!["text", "rect", "line", "image", "table", "chart"].includes(kind)) return null;
+      const elementId = clean(element.id).slice(0, 160);
+      if (!elementId || !["x", "y", "width", "height"].every((key) => Number.isFinite(Number(element[key])))) return null;
+      const normalized = {
+        id: elementId,
+        kind,
+        x: number(element.x),
+        y: number(element.y),
+        width: Math.max(0, number(element.width)),
+        height: Math.max(0, number(element.height))
+      };
+      if (kind === "text") Object.assign(normalized, {
+        text: text(element.text, 4000),
+        fontSize: Math.max(1, number(element.fontSize, 16)),
+        fill: text(element.fill, 80),
+        fontFamily: text(element.fontFamily, 120),
+        fontWeight: number(element.fontWeight, 400),
+        fontStyle: ["normal", "italic"].includes(clean(element.fontStyle)) ? clean(element.fontStyle) : "normal",
+        align: ["left", "center", "right"].includes(clean(element.align)) ? clean(element.align) : "left"
+      });
+      if (kind === "rect") Object.assign(normalized, {
+        fill: text(element.fill, 80),
+        shape: ["rect", "roundRect", "ellipse"].includes(clean(element.shape)) ? clean(element.shape) : "rect"
+      });
+      if (kind === "line") Object.assign(normalized, {
+        stroke: text(element.stroke, 80),
+        strokeWidth: Math.max(0, number(element.strokeWidth, 1))
+      });
+      if (kind === "image") Object.assign(normalized, {
+        placeholder: text(element.placeholder, 300),
+        src: clean(element.src).slice(0, 2000),
+        alt: text(element.alt, 300)
+      });
+      if (kind === "table") Object.assign(normalized, {
+        rows: Array.isArray(element.rows) ? element.rows.slice(0, 100).map((row) => Array.isArray(row) ? row.slice(0, 30).map((cell) => text(cell, 500)) : []) : [],
+        headerFill: text(element.headerFill, 80),
+        cellFill: text(element.cellFill, 80),
+        stroke: text(element.stroke, 80)
+      });
+      if (kind === "chart") Object.assign(normalized, {
+        title: text(element.title, 300),
+        chartType: ["bar", "line", "pie"].includes(clean(element.chartType)) ? clean(element.chartType) : "bar",
+        data: Array.isArray(element.data) ? element.data.slice(0, 100).map((point) => ({ label: text(point?.label, 160), value: number(point?.value) })) : [],
+        accent: text(element.accent, 80)
+      });
+      return normalized;
+    }).filter(Boolean);
+    return {
+      id: slideId,
+      background: text(slide.background, 80),
+      elements,
+      speakerNotes: text(slide.speakerNotes, 4000)
+    };
+  }).filter(Boolean);
+  return slides.length ? { id, title, width: Math.max(1, width), height: Math.max(1, height), slides } : null;
+}
+
 function normalizeStudioConfiguration(value) {
   const source = value && typeof value === "object" && !Array.isArray(value) ? value : {};
   const style = source.styleSettings && typeof source.styleSettings === "object" ? source.styleSettings : {};
@@ -9102,20 +9176,19 @@ function normalizeStudioConfiguration(value) {
     title: cleanVideoText(scene && scene.title || `Scene ${index + 1}`, 120),
     layout: cleanVideoText(scene && scene.layout || "Speaker view", 80)
   })) : [];
-  // TPI-STUDIOFLOW-135: the Scenes panel allow-list must match the kinds the
-  // released application writes. `teleprompter-script` was missing here, so an
-  // account-backed save silently discarded a script row even though the client
-  // sent it, and a reload restored the panel without it. The reference field
-  // (`teleprompterScriptId`) is the item's playback association and must
-  // round-trip with the item; it is required for that kind, exactly as the
-  // client normalizer requires it.
+  // TPI-STUDIOFLOW-135 / Nova Edit bridge: the Scenes panel allow-list must
+  // match the kinds the released application writes. Every actionable row is
+  // normalized here so account-backed saves round-trip exactly as local saves.
   const scenePanelItems = Array.isArray(source.scenePanelItems) ? source.scenePanelItems.slice(0, 100).reduce((items, item) => {
     if (!item || typeof item !== "object" || Array.isArray(item)) return items;
     const id = clean(item.id).slice(0, 120);
     const kind = clean(item.kind).slice(0, 20);
-    if (!id || items.some((candidate) => candidate.id === id) || !["intro", "timer", "scene", "music", "video-clip", "outro", "teleprompter-script"].includes(kind)) return items;
+    if (!id || items.some((candidate) => candidate.id === id) || !["intro", "timer", "scene", "music", "video-clip", "outro", "teleprompter-script", "nova-presentation"].includes(kind)) return items;
     const teleprompterScriptId = clean(item.teleprompterScriptId).slice(0, 160);
     if (kind === "teleprompter-script" && !teleprompterScriptId) return items;
+    const novaPresentationId = clean(item.novaPresentationId).slice(0, 160);
+    if (kind === "nova-presentation" && !novaPresentationId) return items;
+    const novaPresentation = kind === "nova-presentation" ? normalizeNovaPresentation(item.novaPresentation) : null;
     const normalized = {
       id,
       kind,
@@ -9129,6 +9202,10 @@ function normalizeStudioConfiguration(value) {
     if (sceneId) normalized.sceneId = sceneId;
     if (Number.isInteger(slot) && slot >= 4 && slot < 50) normalized.slot = slot;
     if (kind === "teleprompter-script") normalized.teleprompterScriptId = teleprompterScriptId;
+    if (kind === "nova-presentation") {
+      normalized.novaPresentationId = novaPresentationId;
+      if (novaPresentation) normalized.novaPresentation = novaPresentation;
+    }
     items.push(normalized);
     return items;
   }, []) : [];
