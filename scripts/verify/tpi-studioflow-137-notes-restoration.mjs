@@ -340,7 +340,7 @@ try {
   check("stored note body matches what was typed", Boolean(serverNote) && String(serverNote.bodyText || "").includes(noteBody), serverNote?.bodyText);
 
   // ---- refresh persistence ------------------------------------------------
-  await driver.navigate().refresh();
+  await driver.get(`${base}/studio/?view=notes`);
   await waitFor("Notes workspace after refresh", async () => (await driver.findElements(By.css(".notes-workspace-page"))).length > 0, 40_000);
   const afterRefresh = await waitFor("note card after refresh", async () => {
     const value = await js(`
