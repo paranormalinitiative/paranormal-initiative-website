@@ -127,9 +127,9 @@ async function login() {
   await waitFor("authenticated session", async () => Boolean((await authenticatedFetch("/api/auth/me")).body?.user));
 }
 async function openStudio(id) {
-  await driver.get(`${base}/studio/`);
+  await driver.get(`${base}/studio/?view=studio`);
   await js("localStorage.clear(); localStorage.setItem('studioflow.tpiActiveStudioId.v1', arguments[0]); localStorage.setItem('studioflow.route', JSON.stringify('studio'));", id);
-  await driver.navigate().refresh();
+  await driver.get(`${base}/studio/?view=studio`);
   await waitFor("StudioFlow application", async () => (await driver.findElements(By.css(".tpi-studio-selector"))).length > 0 && (await driver.findElements(By.css("[data-tpi-scenes-panel]"))).length > 0);
   await waitFor("selected Studio activation", async () => (await js("return localStorage.getItem('studioflow.tpiActiveStudioId.v1')")) === id);
 }
@@ -312,7 +312,7 @@ try {
   check("Test 9: rapid switching settles on the last selection with its own workspace", ui9.activeStudioId === studioA.id && ui9.selectorText.includes(studioA.title) && ui9.sceneTitles.includes("Isolation Scene A"), JSON.stringify(ui9));
 
   // ---- Test 6: refresh restores the selected Studio ------------------
-  await driver.navigate().refresh();
+  await driver.get(`${base}/studio/?view=studio`);
   await waitFor("StudioFlow application after refresh", async () => (await driver.findElements(By.css(".tpi-studio-selector"))).length > 0);
   await waitFor("refresh restores the active Studio", async () => (await js("return localStorage.getItem('studioflow.tpiActiveStudioId.v1')")) === studioA.id, 25_000);
   const ui6 = await uiState();
@@ -340,7 +340,7 @@ try {
 
   // ---- H2: browser-local Studio without a snapshot --------------------
   await js("localStorage.setItem('studioflow.route', JSON.stringify('studio'));");
-  await driver.navigate().refresh();
+  await driver.get(`${base}/studio/?view=studio`);
   await waitFor("StudioFlow studio for H2", async () => (await driver.findElements(By.css(".tpi-studio-selector"))).length > 0, 25_000);
   const localBroadcastId = `broadcast-lifecycle-${runId}`;
   await js(`var broadcasts = JSON.parse(localStorage.getItem('studioflow.broadcasts') || '[]');

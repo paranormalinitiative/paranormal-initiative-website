@@ -146,7 +146,7 @@ try {
   const notice = await pageText();
   check("StudioFlow confirms the presentation is in My Scenes", /was (?:added|updated) in My Scenes/.test(notice), notice);
 
-  await driver.get(`${base}/studio/`);
+  await driver.get(`${base}/studio/?view=studio`);
   await waitFor("StudioFlow scene panel", async () => (await driver.findElements(By.css("[data-tpi-scenes-panel='true']"))).length === 1);
   const rowSelector = `[data-production-kind='nova-presentation']`;
   await waitFor("Nova presentation persists in My Scenes", async () => (await driver.findElements(By.css(rowSelector))).length === 1, 30_000);
@@ -189,7 +189,7 @@ try {
   check("Nova saved updates return to StudioFlow", (await pageText()).includes("was updated in My Scenes"), await pageText());
   // The update notice is shown on the Nova Edit sibling route. Re-enter the
   // Studio surface before asserting that the refreshed scene row is visible.
-  await driver.get(`${base}/studio/`);
+  await driver.get(`${base}/studio/?view=studio`);
   await waitFor("StudioFlow scene panel after Nova update", async () => (await driver.findElements(By.css("[data-tpi-scenes-panel='true']"))).length === 1);
   await waitFor("updated Nova title appears in StudioFlow", async () => (await driver.findElement(By.css(rowSelector)).getText()).includes(updatedTitle));
   check("StudioFlow refreshes the linked production title", (await driver.findElement(By.css(rowSelector)).getText()).includes(updatedTitle));
