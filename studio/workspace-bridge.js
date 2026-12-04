@@ -367,13 +367,47 @@
       }
     }
     suppressAutosave = true;
-    // Always refresh the selected account workspace before a Nova handoff
-    // save. The StudioView may have been unmounted while another autosave
-    // advanced the server version; refreshing gives the explicit handoff save
-    // the newest expectedVersion while the pending scene list is retained.
-    var request = refresh().catch(function () { return null; }).then(function () {
+    window.clearTimeout(saveTimer);
+    saveTimer = null;
+    var queuedSave = saveInFlight;
+    saveAgain = false;
+    var request = (queuedSave ? queuedSave.catch(function () { return false; }).then(function () {
+      if (saveInFlight === queuedSave) saveInFlight = null;
+    }) : Promise.resolve()).then(function () {
+      // The StudioView may have been unmounted while another autosave
+      // advanced the server version. Refresh first, retain the pending Nova
+      // row, then issue a dedicated versioned save instead of entering the
+      // general autosave queue again.
+      return refresh().catch(function () { return null; });
+    }).then(function () {
       preservePendingScenePanel();
-      return saveCurrent(options);
+      if (!selectedWorkspace) return saveCurrent(options);
+      var state = stateForSave();
+      if (!state) return false;
+      setMessage("SAVING...");
+      return api("/api/studio/workspaces/" + encodeURIComponent(selectedWorkspace.id), {
+        method: "PATCH",
+        body: JSON.stringify({
+          title: state.broadcast.title || selectedWorkspace.title || "Untitled Studio",
+          description: state.broadcast.description || "",
+          state: state,
+          expectedVersion: selectedWorkspace.version
+        })
+      }).then(function (response) {
+        selectedWorkspace = response.workspace || selectedWorkspace;
+        lastSavedFingerprint = fingerprint();
+        workspaces = workspaces.map(function (item) { return item.id === selectedWorkspace.id ? selectedWorkspace : item; });
+        setMessage("PROJECT SAVED");
+        markBackupOutdated(selectedWorkspace);
+        render();
+        window.dispatchEvent(new CustomEvent("tpi:workspace-saved", { detail: { workspace: selectedWorkspace, version: selectedWorkspace.version } }));
+        void createRecoverySnapshot(selectedWorkspace);
+        return true;
+      }).catch(function (error) {
+        setMessage("SAVE FAILED — " + describe(error, "The Studio could not be saved."), true);
+        keepLocalRecoveryCopy();
+        return false;
+      });
     });
     return request.finally(function () { suppressAutosave = previousSuppression; });
   }
