@@ -183,6 +183,10 @@ try {
   await driver.switchTo().defaultContent();
   await waitFor("StudioFlow receives the Nova update", async () => (await driver.findElements(By.css(".nova-edit-notice"))).length === 1);
   check("Nova saved updates return to StudioFlow", (await pageText()).includes("was updated in My Scenes"), await pageText());
+  // The update notice is shown on the Nova Edit sibling route. Re-enter the
+  // Studio surface before asserting that the refreshed scene row is visible.
+  await driver.get(`${base}/studio/`);
+  await waitFor("StudioFlow scene panel after Nova update", async () => (await driver.findElements(By.css("[data-tpi-scenes-panel='true']"))).length === 1);
   await waitFor("updated Nova title appears in StudioFlow", async () => (await driver.findElement(By.css(rowSelector)).getText()).includes(updatedTitle));
   check("StudioFlow refreshes the linked production title", (await driver.findElement(By.css(rowSelector)).getText()).includes(updatedTitle));
   const saved = await activePresentation();

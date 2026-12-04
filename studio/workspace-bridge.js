@@ -41,7 +41,11 @@
   // dropped `teleprompter-script` rows and their `teleprompterScriptId` link,
   // which discarded script items during a workspace restore even when the
   // saved snapshot contained them.
-  var SCENE_PANEL_ITEM_KINDS = ["intro", "timer", "scene", "music", "video-clip", "outro", "teleprompter-script"];
+  // Nova presentations are first-class production items. Keep their stable
+  // presentation link and structured slide snapshot in the workspace
+  // configuration so a server round-trip cannot silently remove the row when
+  // the Studio is reopened after editing in Nova.
+  var SCENE_PANEL_ITEM_KINDS = ["intro", "timer", "scene", "music", "video-clip", "outro", "teleprompter-script", "nova-presentation"];
   function normalizeScenePanelItems(value) {
     if (!Array.isArray(value)) return [];
     var seen = {};
@@ -53,6 +57,11 @@
       if (text(item.sceneId)) normalized.sceneId = text(item.sceneId).slice(0, 100);
       if (Number.isInteger(Number(item.slot)) && Number(item.slot) >= 4 && Number(item.slot) < 50) normalized.slot = Number(item.slot);
       if (text(item.kind) === "teleprompter-script") normalized.teleprompterScriptId = text(item.teleprompterScriptId).slice(0, 160);
+      if (text(item.kind) === "nova-presentation") {
+        if (!text(item.novaPresentationId).trim()) return null;
+        normalized.novaPresentationId = text(item.novaPresentationId).slice(0, 160);
+        if (item.novaPresentation && typeof item.novaPresentation === "object") normalized.novaPresentation = clone(item.novaPresentation);
+      }
       return normalized;
     }).filter(Boolean);
   }
