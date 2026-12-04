@@ -33,13 +33,13 @@ StudioFlow change, including maintenance repairs and the deferred phases below.
 What changed is the *order of work*, not the workflow.
 
 - **Next primary track:** Creator Incentive System + Dual-Member Permissions.
-- **Completed StudioFlow-related work:** StudioFlow Nova Edit — Nova Slides can
-  now add a saved presentation to the active Studio's production plan, and the
-  resulting shortcut reopens the same editable presentation. See the
-  [StudioFlow Nova Presentation production bridge](300-COMPLETED-WORK/2026-12-03-STUDIOFLOW-NOVA-PRESENTATION-PRODUCTION-BRIDGE.md).
-- **Next StudioFlow-related work:** live compositor rendering of Nova
-  presentations remains a separate future track. The next primary track is
-  Creator Incentive System + Dual-Member Permissions.
+- **Completed StudioFlow-related work:** StudioFlow Nova Edit and the live Nova
+  presentation compositor. Saved Nova Slides can be added to the active
+  Studio's production plan, rendered in the program output, and reopened for
+  continued editing. See the [StudioFlow Nova Presentation live compositor](300-COMPLETED-WORK/2026-12-03-STUDIOFLOW-NOVA-PRESENTATION-COMPOSITOR.md).
+- **Next StudioFlow-related work:** no additional Nova compositor work is
+  scheduled in this track. The next primary track is Creator Incentive System
+  + Dual-Member Permissions.
 - **Deferred:** Guest / Invite Connected Studio; hosted livestream destination
   delivery until an approved production relay/provider adapter is configured.
   Local RTMP delivery is maintained as an engineering companion on port 8789;

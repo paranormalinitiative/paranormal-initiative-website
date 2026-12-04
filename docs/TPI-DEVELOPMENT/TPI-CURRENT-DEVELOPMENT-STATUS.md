@@ -1,5 +1,42 @@
 # TPI Current Development Status
 
+## 2026-12-03 — StudioFlow Nova Presentation live compositor deployed
+
+Status: **DEPLOYED AND LIVE VERIFIED.**
+
+StudioFlow now renders a saved Nova Slides presentation in the stage preview
+and the program compositor. A linked presentation is kept as a structured
+snapshot in the active Studio's My Scenes manifest; selecting it shows the
+current slide with Previous/Next controls, and the same renderer feeds local
+recordings and live program capture. Nova remains the editable source of truth:
+saving an embedded Nova presentation sends an updated snapshot to StudioFlow,
+while removing the My Scenes shortcut never deletes the Nova presentation.
+
+The renderer supports Nova slide backgrounds, text, shapes, lines, images,
+tables, and charts. Screen share and ordinary presented media keep their
+existing priority and behavior. No server-side presentation copy, production
+schema change, member-data change, Studio mutation, recording change, R2
+deletion, DNS change, or Crossroads mutation was made.
+
+Release `rel-831b07ce2f11-cf3e0874754e` deployed website commit
+`831b07ce2f11a332a4e616877e06521eaf1c196a` and StudioFlow source commit
+`5366637d6c144c2e2f000fa777e2c80376eeaa6b`. The certified manifest digest is
+`af21bcff7333d9aa09fa89ab417534c7a18a6efb74e33f712cc071f5b5c4955a`.
+
+| Worker | Deployed version | Rollback target |
+| --- | --- | --- |
+| Website/member/Groups (`theparanormalinitiative`) | `463fa2ba-c311-4aa0-9c19-6a778d002b80` | `f6e3a2e0-9943-41f8-8f2c-000a15022c02` |
+| StudioFlow (`tpi-studioflow`) | `2fa4d2db-16f5-4fab-bffc-966a6b91ffad` | `4690efb6-60fa-4a36-80b5-417cd3e97ac9` |
+| Nova (`tpi-nova`) | `8fe14402-3b7e-4d8e-92df-ecbd3e1c8349` | `c9e4a9b6-f54a-44ad-8a10-d8480c8d22ce` |
+
+Verification: focused Nova/StudioFlow compositor contract **21/21**, full
+Tier 1 preflight **62 certified gates**, local isolated Firefox **65/65**,
+live isolated production Firefox **65/65**, anonymous production smoke
+**10/10**, application boundaries **7/7**, and two reproducible builds from
+the approved StudioFlow commit. The front door is at **100% traffic**.
+
+See [StudioFlow Nova Presentation live compositor](300-COMPLETED-WORK/2026-12-03-STUDIOFLOW-NOVA-PRESENTATION-COMPOSITOR.md).
+
 ## 2026-12-03 — StudioFlow Nova Presentation production bridge deployed
 
 Status: **DEPLOYED AND LIVE VERIFIED.**
