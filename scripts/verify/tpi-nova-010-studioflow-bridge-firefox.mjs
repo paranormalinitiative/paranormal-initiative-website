@@ -145,8 +145,8 @@ try {
   await waitFor("StudioFlow receives the Nova presentation", async () => (await driver.findElements(By.css(".nova-edit-notice"))).length === 1);
   const notice = await pageText();
   check("StudioFlow confirms the presentation is in My Scenes", /was (?:added|updated) in My Scenes/.test(notice), notice);
-  const handoffStatus = await driver.executeScript("return window.__tpiStudioWorkspace?.lastStatusMessage?.() || null;");
-  check("StudioFlow confirms the Nova handoff save", handoffStatus?.value === "PROJECT SAVED", JSON.stringify(handoffStatus));
+  await waitFor("StudioFlow confirms the Nova handoff save", async () => (await driver.executeScript("return window.__tpiStudioWorkspace?.lastStatusMessage?.()?.value || '';")) === "PROJECT SAVED", 30_000);
+  check("StudioFlow confirms the Nova handoff save", true);
 
   await driver.get(`${base}/studio/?view=studio`);
   await waitFor("StudioFlow scene panel", async () => (await driver.findElements(By.css("[data-tpi-scenes-panel='true']"))).length === 1);

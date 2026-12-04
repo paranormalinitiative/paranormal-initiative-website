@@ -367,13 +367,14 @@
       }
     }
     suppressAutosave = true;
-    preservePendingScenePanel();
-    var request = selectedWorkspace || !activeBroadcast()
-      ? saveCurrent(options)
-      : refresh().catch(function () { return null; }).then(function () {
-        preservePendingScenePanel();
-        return saveCurrent(options);
-      });
+    // Always refresh the selected account workspace before a Nova handoff
+    // save. The StudioView may have been unmounted while another autosave
+    // advanced the server version; refreshing gives the explicit handoff save
+    // the newest expectedVersion while the pending scene list is retained.
+    var request = refresh().catch(function () { return null; }).then(function () {
+      preservePendingScenePanel();
+      return saveCurrent(options);
+    });
     return request.finally(function () { suppressAutosave = previousSuppression; });
   }
   // TPI-STUDIOFLOW-087 Studio collection API for the homepage My Studios
