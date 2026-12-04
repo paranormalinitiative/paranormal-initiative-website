@@ -9082,7 +9082,11 @@ function cleanBroadcastId(value) {
   return /^[A-Za-z0-9][A-Za-z0-9._:-]{0,159}$/.test(id) ? id : "";
 }
 
-const STUDIO_WORKSPACE_MAX_STATE_BYTES = 32768;
+// StudioFlow workspaces may retain several normalized Nova presentation
+// snapshots so the compositor can preview them without a second fetch. Keep
+// the bound finite while allowing a realistic Studio to hold multiple
+// editable presentations alongside its existing scene configuration.
+const STUDIO_WORKSPACE_MAX_STATE_BYTES = 64 * 1024;
 
 function workspacePathId(path, suffix = "") {
   const prefix = "/studio/workspaces/";

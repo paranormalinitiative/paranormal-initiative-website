@@ -219,7 +219,10 @@ try {
           url: location.href,
           body: document.body?.innerText?.slice(0, 1200) || "",
           novaSceneItems: Array.isArray(sceneItems) ? sceneItems.filter(item => item && item.kind === "nova-presentation").map(item => ({ title: item.title, novaPresentationId: item.novaPresentationId })) : [],
-          activeBroadcastId: localStorage.getItem("studioflow.activeBroadcastId")
+          activeBroadcastId: localStorage.getItem("studioflow.activeBroadcastId"),
+          activeStudioId: localStorage.getItem("studioflow.tpiActiveStudioId.v1"),
+          bridgeStatus: window.__tpiStudioWorkspace?.lastStatusMessage?.() || null,
+          bridgeStudios: window.__tpiStudioWorkspace?.listStudios?.() || []
         };`);
       diagnostics = `; diagnostics=${JSON.stringify(state)}`;
     } catch (diagnosticError) {
