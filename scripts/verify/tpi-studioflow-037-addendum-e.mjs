@@ -193,6 +193,12 @@ try {
   await addShortcut("Background Music", '[data-tpi-scene-music-for="after-intro"]');
   await upload('[data-tpi-video-card="0"] [data-tpi-video-action="upload"]', "video/", videoFile);
   await waitFor("Intro Video assignment", async () => (await count('[data-tpi-video-card="0"].assigned')) === 1);
+  await waitFor("Intro card preview source", async () => Boolean(await js("var video=document.querySelector('[data-tpi-video-card=\\\"0\\\"] video[data-tpi-preview]'); return video && !video.hidden && video.src;")));
+  check("Intro card exposes a playable preview", await js("var video=document.querySelector('[data-tpi-video-card=\\\"0\\\"] video[data-tpi-preview]'); return Boolean(video && !video.hidden && video.src);"));
+  await click('[data-tpi-video-card="0"] [data-tpi-video-menu-toggle]');
+  check("Intro card offers Preview action", await count('[data-tpi-video-card="0"] [data-tpi-video-action="preview"]') === 1);
+  await click('[data-tpi-video-card="0"] [data-tpi-video-action="preview"]');
+  await waitFor("Intro card preview playback", async () => Boolean(await js("var video=document.querySelector('[data-tpi-video-card=\\\"0\\\"] video[data-tpi-preview]'); return video && !video.paused && video.currentTime > 0;")), 10_000);
   await upload('[data-tpi-audio-board="music"] .tpi-audio-upload', "audio/", musicFile);
   await waitFor("Background Music assignment", async () => (await count('[data-tpi-audio-board="music"] .tpi-audio-slot.assigned')) === 1);
   await click('[data-tpi-scene-music-for="after-intro"] .scene-item-menu-trigger');
@@ -201,6 +207,10 @@ try {
   await waitFor("After Intro assignment", async () => Boolean(await js("return JSON.parse(localStorage.getItem('studioflow.sceneMusicAssignments')||'{}')['after-intro'];")));
   await click('[data-tpi-scene-panel-item="intro"] .scene-panel-item-button');
   await waitFor("Intro preview starts", async () => Boolean(await js("var node=document.querySelector('.program-stage > video.stage-video:not(.tpi-video-clip-stage-video)'); return node && !node.paused && node.currentTime > 0.05;")), 10_000);
+  await waitFor("Intro preview naturally completes", async () => (await count('.program-stage > video.stage-video:not(.tpi-video-clip-stage-video)')) === 0, 10_000);
+  check("Intro scene returns after natural video completion", await js("return JSON.parse(localStorage.getItem('studioflow.activeSceneId')||'\\\"\\\"') !== 'intro';"));
+  await click('[data-tpi-scene-panel-item="intro"] .scene-panel-item-button');
+  await waitFor("Intro preview restarts", async () => Boolean(await js("var node=document.querySelector('.program-stage > video.stage-video:not(.tpi-video-clip-stage-video)'); return node && !node.paused && node.currentTime > 0.05;")), 10_000);
   await click('[data-tpi-scene-panel-item="intro"] .scene-panel-item-button');
   await waitFor("Intro preview stops", async () => (await js("var node=document.querySelector('.program-stage > video.stage-video:not(.tpi-video-clip-stage-video)'); return !node || node.paused;")), 10_000);
   await sleep(600);

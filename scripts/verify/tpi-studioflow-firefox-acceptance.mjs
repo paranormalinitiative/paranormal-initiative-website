@@ -385,7 +385,16 @@ try {
   check("Intro and Outro assignments are independent", await count('[data-tpi-video-card="0"].assigned') === 1 && await count('[data-tpi-video-card="1"].assigned') === 1);
   await waitFor("Intro visible preview", async () => count('[data-tpi-video-card="0"] img, [data-tpi-video-card="0"] video[data-tpi-preview]:not([hidden])'));
   await waitFor("Outro visible preview", async () => count('[data-tpi-video-card="1"] img, [data-tpi-video-card="1"] video[data-tpi-preview]:not([hidden])'));
-  check("Intro and Outro display visible previews", await count('[data-tpi-video-card="0"] img, [data-tpi-video-card="0"] video[data-tpi-preview]:not([hidden])') === 1 && await count('[data-tpi-video-card="1"] img, [data-tpi-video-card="1"] video[data-tpi-preview]:not([hidden])') === 1 && await count('[data-tpi-video-card="0"] .tpi-video-card-fallback, [data-tpi-video-card="1"] .tpi-video-card-fallback') === 0);
+  check("Intro and Outro display visible previews", await count('[data-tpi-video-card="0"] img, [data-tpi-video-card="0"] video[data-tpi-preview]:not([hidden])') >= 1 && await count('[data-tpi-video-card="1"] img, [data-tpi-video-card="1"] video[data-tpi-preview]:not([hidden])') >= 1 && await count('[data-tpi-video-card="0"] .tpi-video-card-fallback, [data-tpi-video-card="1"] .tpi-video-card-fallback') === 0);
+
+  // Manual Intro/Outro previews are transient scene moments. Verify that a
+  // late workspace hydration pass does not switch back to the demo scene and
+  // unmount the playing clip before its natural end.
+  await click('[data-tpi-scene-panel-item="intro"] .scene-panel-item-button');
+  await waitFor("Intro scene playback", async () => Boolean(await js("var video=document.querySelector('.program-stage > video.stage-video:not(.tpi-video-clip-stage-video)'); return video && !video.paused && video.currentTime > 0.05;")), 10_000);
+  const introDuration = Number(await js("var video=document.querySelector('.program-stage > video.stage-video:not(.tpi-video-clip-stage-video)'); return video ? video.duration : 0;"));
+  await waitFor("Intro scene natural completion", async () => (await count('.program-stage > video.stage-video:not(.tpi-video-clip-stage-video)')) === 0, Math.max(15_000, Math.min(90_000, (introDuration > 0 ? introDuration * 1000 : 15_000) + 10_000)));
+  check("Intro scene plays through and returns after natural completion", await js("return JSON.parse(localStorage.getItem('studioflow.activeSceneId')||'\\\"\\\"') !== 'intro';"));
 
   await uploadByDynamicInput('[data-tpi-audio-board="sound"] .tpi-audio-upload', "audio/", soundFile);
   await waitFor("sound assignment", async () => count('[data-tpi-audio-board="sound"] .tpi-audio-slot.assigned'));

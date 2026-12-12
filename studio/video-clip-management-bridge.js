@@ -61,7 +61,13 @@
     var fallback = slot === 0 ? "media-video-intro" : slot === 1 ? "media-video-outro" : "";
     var keys = [text(asset && asset.blobKey), fallback].filter(function (key, index, all) { return key && all.indexOf(key) === index; });
     function readNext(index) { if (index >= keys.length) return Promise.resolve(null); return getBlob(keys[index]).then(function (blob) { return blob || readNext(index + 1); }); }
-    return readNext(0);
+    return readNext(0).then(function (blob) {
+      if (blob || !text(asset && asset.serverUrl)) return blob;
+      return fetch(text(asset.serverUrl), { credentials: "same-origin" }).then(function (response) {
+        if (!response.ok) return null;
+        return response.blob();
+      }).catch(function () { return null; });
+    });
   }
   function deleteBlob(key) { if (!key) return Promise.resolve(true); return openMediaDb().then(function (db) { return new Promise(function (resolve, reject) { var transaction; try { transaction = db.transaction("recordingBlobs", "readwrite"); } catch (error) { db.close(); reject(error); return; } transaction.objectStore("recordingBlobs").delete(key); transaction.oncomplete = function () { db.close(); resolve(true); }; transaction.onerror = function () { db.close(); reject(transaction.error || new Error("Video could not be removed.")); }; }); }); }
   function slotArray(value) { var slots = new Array(SLOT_COUNT).fill(null); if (!Array.isArray(value)) return slots; value.forEach(function (asset, index) { if (!asset || typeof asset !== "object") return; var slot = Number.isInteger(asset.slot) && asset.slot >= 0 && asset.slot < SLOT_COUNT ? asset.slot : index; if (slot >= 0 && slot < SLOT_COUNT && !slots[slot]) slots[slot] = Object.assign({}, asset, { slot: slot }); }); return slots; }
@@ -90,7 +96,7 @@
     document.body.appendChild(input); input.click();
   }
   function removeAsset(slot) { var slots = videoSlots(), asset = slots[slot]; if (!asset) return; if (!requestSlotChange(slot, "remove")) return; slots[slot] = null; saveSlots(slots); updateReactClip(slot, null); restoreSceneAssignments(slot, null); dispatchChange(); deleteBlob(asset.blobKey).catch(function () {}).then(function () { setStatus(labelFor(slot) + " removed."); render(); }); }
-  function previewAsset(card, asset) { if (!asset) return; var video = card.querySelector("video[data-tpi-preview]"); if (!video) return; if (!video.src) { setStatus("Loading " + asset.fileName + "…"); getBlob(asset.blobKey).then(function (blob) { if (!blob) throw new Error("The video file is no longer available."); var url = URL.createObjectURL(blob); previewUrls[asset.blobKey] = url; video.src = url; video.hidden = false; return video.play(); }).then(function () { setStatus("Playing " + asset.fileName + "."); }).catch(function (error) { setStatus(error.message || "Video playback failed.", true); }); return; } video.hidden = false; var playback = video.paused ? video.play() : video.pause(); if (playback && typeof playback.catch === "function") playback.catch(function () {}); }
+  function previewAsset(card, asset) { if (!asset) return; var video = card.querySelector("video[data-tpi-preview]"); if (!video) return; var slot = Number(asset.slot); if (!video.src) { setStatus("Loading " + asset.fileName + "…"); getVideoBlob(asset, Number.isInteger(slot) ? slot : -1).then(function (blob) { if (!blob) throw new Error("The video file is no longer available."); var media = blob && typeof blob.arrayBuffer === "function" && typeof blob.size === "number" ? blob : new Blob([blob], { type: asset.mediaType || "video/mp4" }); var url = URL.createObjectURL(media); previewUrls[asset.blobKey] = url; video.src = url; video.hidden = false; video.load(); return video.play(); }).then(function () { setStatus("Playing " + asset.fileName + "."); }).catch(function (error) { setStatus(error.message || "Video playback failed.", true); }); return; } video.hidden = false; var playback = video.paused ? video.play() : video.pause(); if (playback && typeof playback.catch === "function") playback.catch(function () {}); }
   function preloadPreview(card, asset, slot) {
     if (!asset) return;
     var video = card.querySelector("video[data-tpi-preview]");
@@ -118,7 +124,7 @@
         }
       }, { once: true });
       return thumbnail(media).then(function (thumb) {
-        if (thumb && preview) {
+        if (thumb && preview && !preview.querySelector("img")) {
           var image = document.createElement("img");
           image.src = thumb;
           image.alt = (asset.title || asset.fileName || "Assigned video") + " thumbnail";
@@ -159,11 +165,11 @@
     var actionToggle = null, actionMenu = null;
     if (asset) {
       actionToggle = document.createElement("button"); actionToggle.type = "button"; actionToggle.className = "outline-button tpi-video-card-menu-toggle"; actionToggle.dataset.tpiVideoMenuToggle = "true"; actionToggle.setAttribute("aria-label", labelFor(slot) + " video actions"); actionToggle.setAttribute("aria-expanded", "false"); actionToggle.textContent = "•••";
-      actionMenu = document.createElement("div"); actionMenu.className = "tpi-video-card-action-menu"; actionMenu.hidden = true; actionMenu.setAttribute("role", "group"); if (slot >= 4) actionMenu.append(makeButton("Play in stage", "stage-play", false), makeButton("Preview", "preview", false)); actionMenu.append(makeButton("Replace", "replace", false), makeButton("Remove", "remove", false)); actions.append(actionToggle, actionMenu);
+      actionMenu = document.createElement("div"); actionMenu.className = "tpi-video-card-action-menu"; actionMenu.hidden = true; actionMenu.setAttribute("role", "group"); if (slot >= 4) actionMenu.append(makeButton("Play in stage", "stage-play", false)); actionMenu.append(makeButton("Preview", "preview", false), makeButton("Replace", "replace", false), makeButton("Remove", "remove", false)); actions.append(actionToggle, actionMenu);
     } else {
       actions.appendChild(makeButton("Upload", "upload", false));
     }
-    card.append(preview, body, actions); if (asset && !asset.thumbnailDataUrl) preloadPreview(card, asset, slot);
+    card.append(preview, body, actions); if (asset) preloadPreview(card, asset, slot);
 
     card.addEventListener("click", function (event) { var toggle = event.target.closest("button[data-tpi-video-menu-toggle]"); if (toggle && actionMenu && actionToggle) { var opening = actionMenu.hidden; actionMenu.hidden = !opening; toggle.setAttribute("aria-expanded", String(opening)); return; } var target = event.target.closest("button[data-tpi-video-action]"); if (!target) { if (asset && slot >= 4) playAssetOnStage(asset); else if (!asset) chooseFile(slot); return; } var action = target.dataset.tpiVideoAction; if (action === "stage-play") playAssetOnStage(asset); if (action === "preview") previewAsset(card, asset); if (action === "replace" && requestSlotChange(slot, "replace")) chooseFile(slot); if (action === "upload") chooseFile(slot); if (action === "remove") removeAsset(slot); if (actionMenu && actionToggle) { actionMenu.hidden = true; actionToggle.setAttribute("aria-expanded", "false"); } });
     return card;
