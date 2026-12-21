@@ -35,6 +35,16 @@ check("extracts bounded Open Graph metadata", () => {
   assert.equal(result.image, "https://example.com/cover.jpg");
 });
 
+check("falls back to a published site icon when og:image is absent", () => {
+  const result = parsePreviewHtml(`<!doctype html><title>ShadowNode Labs</title><meta name="description" content="Research software"><link rel="icon" type="image/png" href="images/logo-128.png">`, "https://shadownodelabs.com/");
+  assert.equal(result.image, "https://shadownodelabs.com/images/logo-128.png");
+});
+
+check("falls back to a meaningful content image when no metadata image exists", () => {
+  const result = parsePreviewHtml(`<!doctype html><title>Research Tools</title><main><img src="images/logo.png" alt="Research Tools logo" width="512" height="512"><img src="tracking.gif" width="1" height="1"></main>`, "https://example.com/research");
+  assert.equal(result.image, "https://example.com/images/logo.png");
+});
+
 check("extracts safe external video metadata from a linked page", () => {
   const result = parsePreviewHtml(`<!doctype html><title>Battery Drain Experiment</title><meta property="og:image" content="/cover.jpg"><meta property="og:video:secure_url" content="/media/experiment.mp4"><meta property="og:video:type" content="video/mp4">`, "https://example.com/story");
   assert.equal(result.provider, "external-video");
