@@ -159,7 +159,14 @@ async function buttonState() { return await js("const button = document.querySel
 async function confirmationInput() { return (await driver.findElements(By.css('[data-testid="studio-delete-confirmation"]')))[0]; }
 async function typeName(title) {
   const input = await confirmationInput();
-  await input.clear();
+  // Chrome can leave the previous controlled-input value in place when a
+  // second WebDriver clear/sendKeys sequence happens quickly. Use the same
+  // real keyboard path as a creator replacing text, then let React observe
+  // the cleared value before typing the replacement.
+  await input.click();
+  await input.sendKeys(Key.COMMAND, "a");
+  await input.sendKeys(Key.BACK_SPACE);
+  await waitFor("cleared Studio name", async () => (await js("return document.querySelector('[data-testid=studio-delete-confirmation]')?.value || '';")) === "");
   await input.sendKeys(title);
   await waitFor("typed Studio name", async () => (await js("return document.querySelector('[data-testid=studio-delete-confirmation]')?.value || '';")) === title, 5_000);
 }
