@@ -14295,7 +14295,10 @@ async function handleListEvents(request, env) {
   const type = clean(url.searchParams.get("type") || "");
   const category = clean(url.searchParams.get("category") || "");
 
-  let query = "SELECT * FROM events WHERE status = 'approved'";
+  // The public directory is an upcoming-events surface. Exclude legacy rows
+  // with no usable timestamp and events that have already ended so stale
+  // listings cannot displace current events in the first page of results.
+  let query = "SELECT * FROM events WHERE status = 'approved' AND datetime(start_date) >= datetime('now')";
   const binds = [];
 
   if (type) {
@@ -14307,7 +14310,7 @@ async function handleListEvents(request, env) {
     binds.push(category);
   }
 
-  query += " ORDER BY start_date ASC, created_at DESC LIMIT ? OFFSET ?";
+  query += " ORDER BY datetime(start_date) ASC, created_at DESC LIMIT ? OFFSET ?";
   binds.push(limit, offset);
 
   const { results } = await env.TPI_DB.prepare(query).bind(...binds).all();

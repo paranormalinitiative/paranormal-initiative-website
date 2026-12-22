@@ -705,38 +705,30 @@
     </div>
 </section>
 
-<!-- FEATURED EVENT -->
+<!-- FEATURED EVENT (populated from the current upcoming-events feed) -->
 <section class="home-section">
-    <div class="event-featured">
+    <div class="event-featured" data-featured-event hidden>
         <div class="event-featured-content">
             <div class="event-featured-info">
                 <span class="event-featured-badge">★ Featured Event</span>
-                <h3 class="event-featured-title">Paranormal Research Symposium 2026</h3>
-                <p class="event-featured-description">
-                    Join investigators, researchers, and educators for a three-day conference on paranormal methodology, 
-                    evidence analysis, EVP/ITC research, and field investigation techniques.
-                </p>
+                <h3 class="event-featured-title" data-featured-title></h3>
+                <p class="event-featured-description" data-featured-description></p>
                 <div class="event-featured-details">
-                    <div class="event-featured-detail">
-                        <span>📅</span> October 24-26, 2026
-                    </div>
-                    <div class="event-featured-detail">
-                        <span>📍</span> Louisville, KY
-                    </div>
-                    <div class="event-featured-detail">
-                        <span>👥</span> 250+ attending
-                    </div>
+                    <div class="event-featured-detail" data-featured-date></div>
+                    <div class="event-featured-detail" data-featured-location></div>
+                    <div class="event-featured-detail" data-featured-source></div>
                 </div>
                 <div class="event-featured-actions">
-                    <a class="portal-button" href="#">RSVP Now</a>
-                    <a class="portal-button portal-button-secondary" href="#">Share Event</a>
+                    <a class="portal-button" data-featured-link target="_blank" rel="noopener">View Event</a>
+                    <a class="portal-button portal-button-secondary" data-featured-share target="_blank" rel="noopener">Open Source</a>
                 </div>
             </div>
             <div class="event-featured-image">
-                <img src="https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=800&h=400&fit=crop" alt="Paranormal Research Symposium" loading="lazy">
+                <img data-featured-image alt="" loading="lazy">
             </div>
         </div>
     </div>
+    <p data-featured-empty hidden style="text-align:center;padding:24px;color:var(--text-secondary);">No upcoming featured event is available right now.</p>
 </section>
 
 <!-- MAP SECTION -->
@@ -1047,6 +1039,7 @@ async function loadEvents() {
                     organizerUrl: e.organizer_url,
                     url: e.source_url,
                     source: e.source,
+                    featured: e.featured === 1,
                     status: e.status
                 }));
             }
@@ -1132,6 +1125,61 @@ function renderEventCard(event) {
     `;
 }
 
+function getValidEventStartDate(event) {
+    const parsed = event?.startDate ? new Date(event.startDate) : null;
+    return parsed && !Number.isNaN(parsed.getTime()) ? parsed : null;
+}
+
+function renderFeaturedEvent(event) {
+    const featured = document.querySelector('[data-featured-event]');
+    const empty = document.querySelector('[data-featured-empty]');
+    if (!featured || !empty) return;
+    if (!event) {
+        featured.hidden = true;
+        empty.hidden = false;
+        return;
+    }
+
+    const startDate = getValidEventStartDate(event);
+    const title = featured.querySelector('[data-featured-title]');
+    const description = featured.querySelector('[data-featured-description]');
+    const date = featured.querySelector('[data-featured-date]');
+    const location = featured.querySelector('[data-featured-location]');
+    const source = featured.querySelector('[data-featured-source]');
+    const image = featured.querySelector('[data-featured-image]');
+    const links = featured.querySelectorAll('[data-featured-link], [data-featured-share]');
+    const eventLocation = event.isVirtual
+        ? 'Online (Virtual)'
+        : [event.locationName, event.city, event.state].filter(Boolean).join(', ') || 'Location TBD';
+
+    title.textContent = event.title || 'Upcoming Event';
+    description.textContent = event.description || 'Explore this upcoming paranormal event and find registration details from the event organizer.';
+    date.textContent = `📅 ${startDate ? startDate.toLocaleString('en-US', { dateStyle: 'long', timeStyle: 'short' }) : 'Date to be announced'}`;
+    location.textContent = `📍 ${eventLocation}`;
+    source.textContent = `🔗 ${event.source === 'eventbrite' ? 'Eventbrite' : event.source || 'TPI Events'}`;
+
+    if (event.imageUrl) {
+        image.src = event.imageUrl;
+        image.alt = event.title || 'Featured event';
+        image.hidden = false;
+    } else {
+        image.removeAttribute('src');
+        image.alt = '';
+        image.hidden = true;
+    }
+    for (const link of links) {
+        if (event.url) {
+            link.href = event.url;
+            link.hidden = false;
+        } else {
+            link.removeAttribute('href');
+            link.hidden = true;
+        }
+    }
+    featured.hidden = false;
+    empty.hidden = true;
+}
+
 // Initialize events
 async function initEvents() {
     // Check for stale events and refresh if needed
@@ -1146,8 +1194,17 @@ async function initEvents() {
     let userLat = null;
     let userLon = null;
     
-    // Sort events: events with dates and locations first
-    const sortedEvents = events.sort((a, b) => {
+    // Keep the public directory focused on upcoming events even when the
+    // fallback JSON contains legacy or already-past records.
+    const upcomingEvents = events.filter(event => {
+        const startDate = getValidEventStartDate(event);
+        return startDate && startDate.getTime() >= Date.now();
+    });
+    const featuredEvent = upcomingEvents.find(event => event.featured) || upcomingEvents[0] || null;
+    renderFeaturedEvent(featuredEvent);
+
+    // Sort events: events with locations first, then by their actual date.
+    const sortedEvents = upcomingEvents.sort((a, b) => {
         const aParsedDate = a.startDate ? new Date(a.startDate) : null;
         const bParsedDate = b.startDate ? new Date(b.startDate) : null;
         const aHasDate = aParsedDate && !Number.isNaN(aParsedDate.getTime()) ? 1 : 0;
@@ -1159,7 +1216,8 @@ async function initEvents() {
         const aScore = aHasDate * 2 + aHasLocation;
         const bScore = bHasDate * 2 + bHasLocation;
         
-        return bScore - aScore;
+        if (bScore !== aScore) return bScore - aScore;
+        return aParsedDate.getTime() - bParsedDate.getTime();
     });
     
     let allEvents = sortedEvents;
