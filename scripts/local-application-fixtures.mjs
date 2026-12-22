@@ -177,7 +177,7 @@ INSERT INTO events (external_id, title, description, type, category, start_date,
 VALUES (
   'local-ops011-event', 'Local OPS-011 Synthetic Community Event',
   'Fictional local-only event fixture for member dashboard verification.', 'workshop', 'general',
-  '2026-11-17T19:00:00.000Z', '2026-11-17T20:00:00.000Z', 'Tue, Nov 17, 7:00 PM',
+  '2099-11-17T19:00:00.000Z', '2099-11-17T20:00:00.000Z', 'Tue, Nov 17, 7:00 PM',
   'TPI Local Test Hall', 'Localville', 'NY', 'United States', 0, '',
   'TPI Local Fixture', 'https://example.test/local-ops011-event', 'manual', 'https://example.test/local-ops011-event', 'approved', 0
 );
