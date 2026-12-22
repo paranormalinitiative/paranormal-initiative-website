@@ -1020,7 +1020,7 @@
 async function loadEvents() {
     try {
         // Try API first (D1 database)
-        const apiResponse = await fetch('/api/events?limit=100');
+        const apiResponse = await fetch('/api/events?limit=100', { cache: 'no-store' });
         if (apiResponse.ok) {
             const apiData = await apiResponse.json();
             if (apiData.events && apiData.events.length > 0) {
@@ -1031,7 +1031,10 @@ async function loadEvents() {
                     description: e.description,
                     type: e.type,
                     category: e.category,
-                    startDate: e.date_display || e.start_date,
+                    // start_date is the canonical ISO timestamp. date_display is
+                    // intentionally human-readable (for example, "Today at
+                    // 8:45 AM MST") and is not reliably parseable by Date().
+                    startDate: e.start_date || e.date_display,
                     endDate: e.end_date,
                     locationName: e.location_name,
                     address: e.address,
@@ -1054,7 +1057,7 @@ async function loadEvents() {
 
     // Fallback to JSON file
     try {
-        const response = await fetch('events-data.json');
+        const response = await fetch(`events-data.json?refresh=${Date.now()}`, { cache: 'no-store' });
         const data = await response.json();
         console.log(`Loaded ${data.events?.length || 0} events from JSON`);
         return data.events || [];
@@ -1067,7 +1070,7 @@ async function loadEvents() {
 // Auto-refresh events if stale (older than 24 hours)
 async function checkAndRefresh() {
     try {
-        const response = await fetch('/api/events?limit=1');
+        const response = await fetch('/api/events?limit=1', { cache: 'no-store' });
         if (response.ok) {
             const data = await response.json();
             // If no events or very few, trigger refresh
@@ -1086,7 +1089,8 @@ async function checkAndRefresh() {
 
 // Render event card
 function renderEventCard(event) {
-    const startDate = event.startDate ? new Date(event.startDate) : null;
+    const parsedStartDate = event.startDate ? new Date(event.startDate) : null;
+    const startDate = parsedStartDate && !Number.isNaN(parsedStartDate.getTime()) ? parsedStartDate : null;
     const month = startDate ? startDate.toLocaleString('default', { month: 'short' }).toUpperCase() : 'TBD';
     const day = startDate ? startDate.getDate() : '?';
     const time = startDate ? startDate.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) : '';
@@ -1144,8 +1148,10 @@ async function initEvents() {
     
     // Sort events: events with dates and locations first
     const sortedEvents = events.sort((a, b) => {
-        const aHasDate = a.startDate ? 1 : 0;
-        const bHasDate = b.startDate ? 1 : 0;
+        const aParsedDate = a.startDate ? new Date(a.startDate) : null;
+        const bParsedDate = b.startDate ? new Date(b.startDate) : null;
+        const aHasDate = aParsedDate && !Number.isNaN(aParsedDate.getTime()) ? 1 : 0;
+        const bHasDate = bParsedDate && !Number.isNaN(bParsedDate.getTime()) ? 1 : 0;
         const aHasLocation = (a.city || (a.locationName && a.locationName !== 'online')) ? 1 : 0;
         const bHasLocation = (b.city || (b.locationName && b.locationName !== 'online')) ? 1 : 0;
         
