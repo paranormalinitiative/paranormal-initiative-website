@@ -1,16 +1,16 @@
 {
   "schemaVersion": 1,
   "recordedDirective": "2026-12-03-STUDIOFLOW-NOVA-PRESENTATION-COMPOSITOR",
-  "description": "Release baseline for the StudioFlow operating-system-default microphone selection, explicit device persistence, stale-device fallback, RØDE virtual-route guidance, quiet external microphone meter repairs, suspended Firefox microphone-meter recovery on the existing analyser context, post-volume host meter behavior and theme-independent green signal fill; permanent-deletion acknowledgement repair; Voice FX worklet path repair; Nova Edit entrypoint, saved-presentation Add to Production bridge, and structured Nova presentation production compositor; protected destination workflow; connected YouTube/Facebook Live destination creation; canonical TPI website navigation from independent-host exits; and relay readiness preflight before provider live-ingest creation. Device diagnostics remain silent; host program meters and program mix follow Mic volume; deletion safety gates remain enforced; provider credentials remain server-side; provider live ingests are not created when the approved RTMP relay is unavailable.",
+  "description": "Release baseline for the StudioFlow operating-system-default microphone selection, explicit device persistence, stale-device fallback, RØDE virtual-route guidance, quiet external microphone meter repairs, suspended Firefox microphone-meter recovery on the existing analyser context, post-volume host meter behavior and theme-independent green signal fill; permanent-deletion acknowledgement repair; Voice FX worklet readiness and processed-track validation; functional Visual Effects preview/compositor controls; Add Destination manual fallback when provider OAuth is not configured; Nova Edit entrypoint, saved-presentation Add to Production bridge, and structured Nova presentation production compositor; protected destination workflow; connected YouTube/Facebook Live destination creation; canonical TPI website navigation from independent-host exits; and relay readiness preflight before provider live-ingest creation. Device diagnostics remain silent; host program meters and program mix follow Mic volume; deletion safety gates remain enforced; provider credentials remain server-side; provider live ingests are not created when the approved RTMP relay is unavailable.",
   "source": {
     "repository": "/Users/toddknipple/Documents/StudioFlow/web",
-    "approvedCommit": "dc5abcfce5fc1c72a72a81c69c35dd2bc932a511",
-    "previousApprovedCommit": "05e4e232e0957bdc46350d794a809cfb9bbb0bdf"
+    "approvedCommit": "2b0a8d1b4b2889de44367f103a8fa52f66cd2483",
+    "previousApprovedCommit": "dc5abcfce5fc1c72a72a81c69c35dd2bc932a511"
   },
   "expectedAssets": {
     "javaScript": {
-      "name": "index-Bg9XgdXk.js",
-      "sha256": "ab8203363fff3da6c714e829b19bc3a2037a77087e5f8d546f79f267b08f633c"
+      "name": "index-BzudA0S5.js",
+      "sha256": "016600e70c13738f0f1fd36596a7184e429bece02fccfb2ee72963de9661684b"
     },
     "css": {
       "name": "index-Dgk1L5oe.css",
