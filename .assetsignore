@@ -21,6 +21,10 @@ experiments/**
 # TPI-NOVA-004: Nova application source. Only the built /nova/ assets publish.
 nova-app
 nova-app/**
+# Creator Studio source and local build workspace are authoritative Git inputs;
+# only the generated /studio/ package is published.
+creator-studio
+creator-studio/**
 .DS_Store
 **/.DS_Store
 wrangler.jsonc
