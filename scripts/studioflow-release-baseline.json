@@ -1,21 +1,21 @@
 {
   "schemaVersion": 1,
   "recordedDirective": "2026-12-24-STUDIOFLOW-VOICE-FX-AND-LAYOUT-REPAIR",
-  "description": "Release baseline for the StudioFlow Voice FX activation, video layout editor, single-participant layout framing repair, and custom drag-resize layout editor. Voice FX resolves mounted worklet assets at runtime, survives suspended Firefox startup until a user gesture activates the processor, applies output gain to the processed graph, and exposes explicit activation feedback. The video layout editor remains usable when a clip row is selected, scene-menu editing focuses the live layout controls, and custom video rows expose the same edit action. Single-participant stages preserve the selected split, grid, spotlight, news, or cinema framing instead of being flattened by the generic count-1 reset. The custom layout editor lets creators add camera, dynamic guest-grid, and media slots, drag and resize them, use snapping and keyboard nudging, save the resulting geometry into the scene and compositor, and keeps the real program stage visible instead of covering it with a dark edit-mode layer. Existing microphone, destination, scene, Nova, deletion, and protected runtime behavior remains covered by the preceding baseline.",
+  "description": "Release baseline for the StudioFlow Voice FX activation, video layout editor, single-participant layout framing repair, saved custom-layout catalog, and transparent stage editor. Voice FX resolves mounted worklet assets at runtime, survives suspended Firefox startup until a user gesture activates the processor, applies output gain to the processed graph, and exposes explicit activation feedback. The video layout editor remains usable when a clip row is selected, scene-menu editing focuses the live layout controls, and custom video rows expose the same edit action. Single-participant stages preserve the selected split, grid, spotlight, news, or cinema framing instead of being flattened by the generic count-1 reset, and Cinema leaves the real stage background visible without a dark gradient. The custom layout editor lets creators add camera, dynamic guest-grid, and media slots, drag and resize them, use snapping and keyboard nudging, save the resulting geometry into the scene and compositor, keeps the real program stage visible instead of covering it with a dark edit-mode layer, and restores saved custom layouts into the tray during workspace hydration. Existing microphone, destination, scene, Nova, deletion, and protected runtime behavior remains covered by the preceding baseline.",
   "source": {
     "repository": "/Users/toddknipple/Documents/GitHub/paranormal-initiative-website",
     "directory": "creator-studio",
-    "approvedCommit": "a8a32463589af9ebde9f073edc7b1ffc637d956f",
-    "previousApprovedCommit": "214b24a69e473eba8cc07856a2d2277049ed6e1f"
+    "approvedCommit": "4688e8bdb1f6953b2ea22c58319402aae5fda05c",
+    "previousApprovedCommit": "c50e7b267155f1cd200b74c595a3d78845b1cf9e"
   },
   "expectedAssets": {
     "javaScript": {
-      "name": "index-BSn9B-I-.js",
-      "sha256": "114b4ca5c3136d0ad150f4670894fd99837fb5ed7dbca5c3c7f827f57782443a"
+      "name": "index-gHmGYW3s.js",
+      "sha256": "aef9a46c9941eb0902e537ec1dff26458c4774934c155f419b151f91d356fcd6"
     },
     "css": {
-      "name": "index-Ckov1eJR.css",
-      "sha256": "6df7651dd698c164fa92ae5769e1e0e47b43418d508edc97f978c12ef4b9fc5d"
+      "name": "index-kmSFspS3.css",
+      "sha256": "e0ec949e624ccb8b8c50c5a6fda254311698e57b9ed02d2453da8747dfc920e5"
     }
   },
   "productionSchemaRequirements": {
