@@ -4,6 +4,30 @@ Status: ACTIVE / CANONICAL
 
 Last verified: 2026-12-24
 
+## Latest verified StudioFlow saved custom layout catalog release — 2026-12-24
+
+Saved custom layouts are live in release `rel-7343559ea5e7-e68e3cd4918c`.
+The authoritative source commit is
+`a8a32463589af9ebde9f073edc7b1ffc637d956f`; the website release commit is
+`7343559ea5e71d94c220f030c0003d82c1172339`; and the staged StudioFlow bundle
+uses `studio/assets/index-BSn9B-I-.js` and
+`studio/assets/index-Ckov1eJR.css`.
+
+`Save as new` now upserts a named custom layout into the browser-local
+`studioflow.customLayouts` catalog, renders it in the layout tray with a
+custom-layout marker, and selects it by applying cloned normalized geometry
+to the active Scene. Catalog hydration also imports legacy custom geometry
+that was previously stored only on Scenes. The tray and catalog remain
+available after refresh and Studio switching.
+
+The website Worker is `a4e46ccd-ac21-4ef9-9877-f65ec44a8582`, StudioFlow is
+`7f9196e8-4ec0-408e-96a1-4bed6eabf1b3`, and Nova is
+`cc0e717f-66a0-4512-b836-a3eb378912dd`. Preflight completed 40 certified
+gates; the focused Firefox custom-layout regression was 34/34; production
+smoke was 10/10; and live isolated Firefox acceptance was 67/67. The detailed
+completion record is
+`300-COMPLETED-WORK/2026-12-24-STUDIOFLOW-SAVED-CUSTOM-LAYOUT-CATALOG.md`.
+
 ## Latest verified StudioFlow editor stage visibility release — 2026-12-24
 
 The editor visibility repair is live in release

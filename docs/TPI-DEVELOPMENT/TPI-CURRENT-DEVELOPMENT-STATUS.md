@@ -1,5 +1,28 @@
 # TPI Current Development Status
 
+## 2026-12-24 — StudioFlow saved custom layout catalog repair
+
+Status: **DEPLOYED AND LIVE VERIFIED.**
+
+Saving a custom layout as new now adds the named layout to the layout tray
+instead of attaching it only to the current Scene. Custom layouts are stored
+in the browser-local Studio configuration under `studioflow.customLayouts`,
+survive refresh and Studio switching, remain selectable beside the built-in
+layouts, and apply their saved normalized geometry to the active Scene. Older
+custom geometry already attached to Scenes is migrated into the catalog when
+the catalog is hydrated.
+
+Release `rel-7343559ea5e7-e68e3cd4918c` deployed website Worker
+`a4e46ccd-ac21-4ef9-9877-f65ec44a8582`, StudioFlow Worker
+`7f9196e8-4ec0-408e-96a1-4bed6eabf1b3`, and Nova Worker
+`cc0e717f-66a0-4512-b836-a3eb378912dd`. The authoritative StudioFlow source
+commit is `a8a32463589af9ebde9f073edc7b1ffc637d956f`, with website release
+commit `7343559ea5e71d94c220f030c0003d82c1172339`. Full StudioFlow preflight
+passed 40 certified gates; the focused Firefox custom-layout regression passed
+34/34; production smoke passed 10/10; and live isolated Firefox acceptance
+passed 67/67. See
+[StudioFlow saved custom layout catalog repair](300-COMPLETED-WORK/2026-12-24-STUDIOFLOW-SAVED-CUSTOM-LAYOUT-CATALOG.md).
+
 ## 2026-12-24 — StudioFlow editor stage visibility repair
 
 Status: **DEPLOYED AND LIVE VERIFIED.**

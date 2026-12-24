@@ -67,6 +67,23 @@ finish with `READY`. `release:production` must finish with
 ## Latest verified release record
 
 The latest verified release is website source commit
+`7343559ea5e71d94c220f030c0003d82c1172339` with Creator Studio source commit
+`a8a32463589af9ebde9f073edc7b1ffc637d956f`. Release
+`rel-7343559ea5e7-e68e3cd4918c` deployed on 2026-12-24. The independent
+`tpi-studioflow` service is version `7f9196e8-4ec0-408e-96a1-4bed6eabf1b3`,
+`tpi-nova` is version `cc0e717f-66a0-4512-b836-a3eb378912dd`, and the website
+Worker is version `a4e46ccd-ac21-4ef9-9877-f65ec44a8582` at 100% traffic. The
+rollback target for the website Worker is
+`48d72f8a-2088-4780-9a91-a427ffe0ce4f`.
+
+This release passed 40 certified preflight gates, anonymous production smoke
+10/10, and isolated live Firefox Developer Edition acceptance 67/67. The
+focused custom-layout interaction regression passed 34/34. It made no
+production schema migration, R2 deletion, Crossroads mutation, or owner
+browser-storage change. The detailed record is
+`300-COMPLETED-WORK/2026-12-24-STUDIOFLOW-SAVED-CUSTOM-LAYOUT-CATALOG.md`.
+
+The previous verified release was website source commit
 `1aa756ae88d41cb942af31bc6859a47e24bcd59b` with Creator Studio source commit
 `214b24a69e473eba8cc07856a2d2277049ed6e1f`. Release
 `rel-1aa756ae88d4-412b23b000e1` deployed on 2026-12-24. The independent
