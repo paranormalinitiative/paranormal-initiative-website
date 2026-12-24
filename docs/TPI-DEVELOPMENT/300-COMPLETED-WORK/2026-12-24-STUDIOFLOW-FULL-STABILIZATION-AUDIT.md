@@ -7,10 +7,10 @@ authoritative source is `/Users/toddknipple/Documents/StudioFlow/web`; the
 website repository is only the staged/integrated release surface.
 
 The candidate source commit is `9ea82ee79a94d8e3db8c1bb6d50d571f71cd891b`.
-The candidate includes a Voice FX retry path, a viewport-safe host editing
-menu, working stage-layout selection, and restored on-stage widget placement
-controls. Production deployment remains pending until the guarded release
-preflight and live acceptance complete.
+The release includes a Voice FX retry path, a viewport-safe host editing menu,
+working stage-layout selection, and restored on-stage widget placement
+controls. It is live and verified under release
+`rel-b4ff20922c4b-03b832ecc883`.
 
 ## Findings and repairs
 
@@ -71,12 +71,15 @@ Official local Worker:
 - The 25 checks include Voice FX readiness, host-menu visibility, active-scene
   layout persistence, and widget placement persistence.
 
-Current production baseline before this candidate:
+Production release evidence:
 
-- Existing isolated Firefox acceptance: 67/67 passed.
-- Existing production Voice FX asset routes and synthetic Voice FX path passed.
-- This candidate still requires the guarded release preflight, production
-  deployment, and a fresh live Firefox acceptance before it can be called live.
+- Guarded preflight: Tier 1 / StudioFlow profile, 37 certified gates passed.
+- Anonymous production smoke: 10/10 passed.
+- Fresh live isolated Firefox Developer Edition acceptance: 67/67 passed.
+- Front-door Worker version: `6fc961aa-139c-48d6-a7eb-b7d040f9d0da`.
+- StudioFlow service version: `a59d52b5-5aa0-42d6-855d-aa8b08938fbb`.
+- Nova service version: `422e1af3-45ed-4c47-9242-1b2376f0e1ec`.
+- Rollback version: `4e20c196-9180-450c-909d-725509ea7cdb`.
 
 ## Remaining boundary
 

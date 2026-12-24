@@ -18,9 +18,9 @@
 The current Voice FX, host-menu, stage-layout, and on-stage placement work is
 recorded in
 [`2026-12-24-STUDIOFLOW-FULL-STABILIZATION-AUDIT.md`](300-COMPLETED-WORK/2026-12-24-STUDIOFLOW-FULL-STABILIZATION-AUDIT.md).
-That record supersedes older “complete audit” language for these controls. It
-does not call the candidate live until guarded preflight, deployment, and fresh
-Firefox acceptance have passed.
+That record supersedes older “complete audit” language for these controls. The
+candidate is live-verified: release `rel-b4ff20922c4b-03b832ecc883`, production
+smoke 10/10, and fresh isolated Firefox acceptance 67/67.
 
 ## Current production baseline — microphone volume repair (2026-11-28)
 
