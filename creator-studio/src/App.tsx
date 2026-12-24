@@ -6791,7 +6791,12 @@ function StudioView({
   }));
   const activeScene = scenes.find((scene) => scene.id === activeSceneId) ?? scenes.find((scene) => scene.kind === "demo");
   const activeCustomLayout = layoutEditorDraft ?? activeScene?.customLayout;
-  const customLayoutOptions = customLayouts.map(customLayoutLabel);
+  // Derive the visible catalog from both the dedicated key and Scene geometry.
+  // Workspace hydration can update browser storage before React receives its
+  // storage event; Scene fallback keeps a saved custom layout visible during
+  // that narrow convergence window and migrates older saved layouts naturally.
+  const availableCustomLayouts = customLayoutsFromStorage(scenes);
+  const customLayoutOptions = availableCustomLayouts.map(customLayoutLabel);
   const allLayoutOptions = [...layoutOptions, ...customLayoutOptions];
 
   useEffect(() => {
@@ -9340,7 +9345,7 @@ function StudioView({
   }
 
   function updateActiveSceneLayout(layout: string) {
-    const selectedCustomLayout = customLayouts.find((item) => customLayoutLabel(item) === layout);
+    const selectedCustomLayout = availableCustomLayouts.find((item) => customLayoutLabel(item) === layout);
     const targetScene = scenes.find((scene) => scene.id === activeSceneId && scene.kind === "demo")
       ?? scenes.find((scene) => scene.id === lastLiveSceneIdRef.current && scene.kind === "demo")
       ?? scenes.find((scene) => scene.kind === "demo");
@@ -13008,7 +13013,7 @@ function drawProgramFrame(
         <div className="layout-controls-row">
           <div ref={layoutStripRef} className="layout-strip" aria-label="Video layout editor" data-tpi-layout-editor="true" tabIndex={-1}>
             {allLayoutOptions.map((layout) => {
-              const customLayout = customLayouts.find((item) => customLayoutLabel(item) === layout);
+              const customLayout = availableCustomLayouts.find((item) => customLayoutLabel(item) === layout);
               return (
                 <button
                   aria-label={layout}

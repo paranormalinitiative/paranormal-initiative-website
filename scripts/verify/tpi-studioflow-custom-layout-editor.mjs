@@ -53,6 +53,7 @@ check("saved custom layouts are cataloged beside the built-in layouts", () => {
   assert.match(app, /const allLayoutOptions = \[\.\.\.layoutOptions, \.\.\.customLayoutOptions\]/);
   assert.match(app, /setCustomLayouts\(nextCustomLayouts\)/);
   assert.match(app, /allLayoutOptions\.map\(\(layout\)/);
+  assert.match(app, /const availableCustomLayouts = customLayoutsFromStorage\(scenes\)/);
 });
 check("workspace hydration restores saved custom layouts into the tray", () => {
   assert.match(app, /const restoredScenes = readStoredValue<StudioScene\[\]>\(storageKeys\.studioScenes/);
