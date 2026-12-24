@@ -327,16 +327,20 @@ try {
     await js("Array.from(document.querySelectorAll('.layout-editor-add-menu button')).find(function(button){return button.textContent.includes('Media slot')})?.click();");
     const editorWithMedia = await wait('custom layout media slot', async () => js("return document.querySelectorAll('.layout-editor-slot.kind-media').length"), 5000);
     check('custom layout editor adds a media slot', editorWithMedia > 0, String(editorWithMedia));
-    await js("Array.from(document.querySelectorAll('.layout-editor-button')).find(function(button){return button.textContent.trim()==='Save'})?.click();");
+    await js("window.__tpiLayoutPrompt=window.prompt;window.prompt=function(){return 'TPI custom layout';};Array.from(document.querySelectorAll('.layout-editor-button')).find(function(button){return button.textContent.includes('Save as new')})?.click();");
     await wait('custom layout save', async () => (await driver.findElements(By.css('.layout-editor-overlay'))).length === 0, 5000);
+    await js("window.prompt=window.__tpiLayoutPrompt;delete window.__tpiLayoutPrompt;return true;");
     const savedCustomLayout = await js("var scenes=JSON.parse(localStorage.getItem('studioflow.studioScenes')||'[]');var active=JSON.parse(localStorage.getItem('studioflow.activeSceneId')||'\"\"');return scenes.find(function(scene){return scene.id===active;})?.customLayout||null;");
+    const customLayoutCatalog = await js("var layouts=JSON.parse(localStorage.getItem('studioflow.customLayouts')||'[]');var button=document.querySelector('.layout-strip .layout-button[aria-label=\"Custom: TPI custom layout\"]');return {saved:layouts.some(function(layout){return layout.name==='TPI custom layout'&&layout.slots.some(function(slot){return slot.kind==='media';});}),button:!!button,pressed:button?.getAttribute('aria-pressed')||null};");
     check('custom layout editor saves geometry into the active scene', Boolean(savedCustomLayout) && savedCustomLayout.slots.some((slot) => slot.kind === 'media'), JSON.stringify(savedCustomLayout));
+    check('Save as new adds the custom layout to the layout tray', customLayoutCatalog.saved && customLayoutCatalog.button && customLayoutCatalog.pressed === 'true', JSON.stringify(customLayoutCatalog));
   } else {
     check('custom layout editor opens with drag and resize controls', false, 'Edit layout button missing');
     check('custom layout editor keeps the main program stage visible', false, 'Edit layout button missing');
     check('custom layout editor nudges a camera slot with the keyboard', false, 'Edit layout button missing');
     check('custom layout editor adds a media slot', false, 'Edit layout button missing');
     check('custom layout editor saves geometry into the active scene', false, 'Edit layout button missing');
+    check('Save as new adds the custom layout to the layout tray', false, 'Edit layout button missing');
   }
   const sceneOptions = await driver.findElements(By.css('.my-scenes-row button[aria-label="Scene options"]'));
   if (sceneOptions.length) {

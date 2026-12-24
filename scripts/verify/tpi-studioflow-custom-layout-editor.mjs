@@ -48,6 +48,12 @@ check("custom geometry is shared with the compositor", () => {
   assert.match(app, /className=\{`program-live-grid layout-\$\{getLayoutKey\(activeScene\?\.layout\)\} count-/);
   assert.match(styles, /\.program-live-grid\.custom-layout/);
 });
+check("saved custom layouts are cataloged beside the built-in layouts", () => {
+  assert.match(app, /customLayouts: "studioflow\.customLayouts"/);
+  assert.match(app, /const allLayoutOptions = \[\.\.\.layoutOptions, \.\.\.customLayoutOptions\]/);
+  assert.match(app, /setCustomLayouts\(nextCustomLayouts\)/);
+  assert.match(app, /allLayoutOptions\.map\(\(layout\)/);
+});
 
 const failed = checks.filter((item) => !item.passed);
 console.log(JSON.stringify({ suite: "TPI-STUDIOFLOW-CUSTOM-LAYOUT-EDITOR", status: failed.length ? "FAIL" : "PASS", passed: checks.length - failed.length, total: checks.length, failed: failed.length }, null, 2));

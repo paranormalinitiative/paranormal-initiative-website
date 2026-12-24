@@ -992,6 +992,7 @@ const storageKeys = {
   teleprompterScripts: "studioflow.teleprompterScripts",
   videoClips: "studioflow.videoClips",
   scenePanelItems: "studioflow.scenePanelItems",
+  customLayouts: "studioflow.customLayouts",
   videoTimerTheme: "studioflow.videoTimerTheme",
   videoTimerDuration: "studioflow.videoTimerDuration",
   recordingStorage: "studioflow.recordingStorage.v1"
@@ -1014,6 +1015,36 @@ const layoutOptions = [
   "News layout",
   "Cinema layout"
 ];
+
+function customLayoutLabel(layout: StudioCustomLayout) {
+  return `Custom: ${layout.name}`;
+}
+
+function normalizeCustomLayouts(value: unknown): StudioCustomLayout[] {
+  if (!Array.isArray(value)) return [];
+  return value.filter((layout): layout is StudioCustomLayout => Boolean(
+    layout &&
+    typeof layout === "object" &&
+    typeof (layout as StudioCustomLayout).id === "string" &&
+    typeof (layout as StudioCustomLayout).name === "string" &&
+    Array.isArray((layout as StudioCustomLayout).slots)
+  )).map((layout) => ({
+    ...layout,
+    id: layout.id.slice(0, 120),
+    name: layout.name.trim().slice(0, 80) || "Custom layout",
+    slots: layout.slots.filter((slot) => slot && typeof slot === "object" && typeof slot.id === "string")
+  }));
+}
+
+function customLayoutsFromStorage(fallbackScenes: StudioScene[] = []): StudioCustomLayout[] {
+  const stored = normalizeCustomLayouts(readStoredValue(storageKeys.customLayouts, []));
+  const fromScenes = fallbackScenes
+    .map((scene) => scene.customLayout)
+    .filter((layout): layout is StudioCustomLayout => Boolean(layout));
+  const merged = new Map<string, StudioCustomLayout>();
+  [...stored, ...fromScenes].forEach((layout) => merged.set(layout.id, layout));
+  return [...merged.values()];
+}
 
 function getLayoutKey(layout?: string): StageLayoutKey {
   switch (layout) {
@@ -2759,6 +2790,7 @@ export function App() {
       soundVolume: storageKeys.soundVolume,
       studioScenes: storageKeys.studioScenes,
       scenePanelItems: storageKeys.scenePanelItems,
+      customLayouts: storageKeys.customLayouts,
       bannerScrollTicker: storageKeys.bannerScrollTicker
     };
     const cleanValues: Record<string, unknown> = {
@@ -2785,6 +2817,7 @@ export function App() {
       soundVolume: 0.72,
       studioScenes: cleanScenes,
       scenePanelItems: normalizeScenePanelItems(null, cleanScenes),
+      customLayouts: [],
       bannerScrollTicker: false
     };
     Object.keys(cleanKeys).forEach((name) => {
@@ -6253,6 +6286,9 @@ function StudioView({
   const [scenes, setScenes] = useState<StudioScene[]>(() =>
     readStoredValue(storageKeys.studioScenes, defaultStudioScenes)
   );
+  const [customLayouts, setCustomLayouts] = useState<StudioCustomLayout[]>(() =>
+    customLayoutsFromStorage(readStoredValue(storageKeys.studioScenes, defaultStudioScenes))
+  );
   const [scenePanelItems, setScenePanelItems] = useState<ScenePanelItem[]>(() =>
     normalizeScenePanelItems(readStoredValue(storageKeys.scenePanelItems, null), readStoredValue(storageKeys.studioScenes, defaultStudioScenes))
   );
@@ -6315,6 +6351,7 @@ function StudioView({
     const hydrateScenes = () => {
       const restoredScenes = readStoredValue<StudioScene[]>(storageKeys.studioScenes, defaultStudioScenes);
       setScenes(restoredScenes);
+      setCustomLayouts(customLayoutsFromStorage(restoredScenes));
       setScenePanelItems(normalizeScenePanelItems(readStoredValue(storageKeys.scenePanelItems, null), restoredScenes));
     };
     window.addEventListener("storage", hydrateScenes);
@@ -6748,6 +6785,8 @@ function StudioView({
   }));
   const activeScene = scenes.find((scene) => scene.id === activeSceneId) ?? scenes.find((scene) => scene.kind === "demo");
   const activeCustomLayout = layoutEditorDraft ?? activeScene?.customLayout;
+  const customLayoutOptions = customLayouts.map(customLayoutLabel);
+  const allLayoutOptions = [...layoutOptions, ...customLayoutOptions];
 
   useEffect(() => {
     if (!extraCameraOpen) return;
@@ -7114,6 +7153,13 @@ function StudioView({
   }, [scenes]);
 
   useEffect(() => {
+    const serialized = JSON.stringify(customLayouts);
+    if (window.localStorage.getItem(storageKeys.customLayouts) === serialized) return;
+    window.localStorage.setItem(storageKeys.customLayouts, serialized);
+    window.dispatchEvent(new CustomEvent("studioflow:configuration-changed", { detail: { source: "custom-layouts" } }));
+  }, [customLayouts]);
+
+  useEffect(() => {
     setScenePanelItems((current) => {
       const normalized = normalizeScenePanelItems(current, scenes);
       return JSON.stringify(normalized) === JSON.stringify(current) ? current : normalized;
@@ -7214,8 +7260,8 @@ function StudioView({
       if (!meta && !event.shiftKey && code === "KeyL") {
         event.preventDefault();
         const currentLayout = activeScene?.layout ?? "Speaker view";
-        const currentIndex = layoutOptions.indexOf(currentLayout);
-        const nextLayout = layoutOptions[(currentIndex + 1) % layoutOptions.length];
+        const currentIndex = allLayoutOptions.indexOf(currentLayout);
+        const nextLayout = allLayoutOptions[(currentIndex + 1) % allLayoutOptions.length];
         updateActiveSceneLayout(nextLayout);
         return;
       }
@@ -9288,6 +9334,7 @@ function StudioView({
   }
 
   function updateActiveSceneLayout(layout: string) {
+    const selectedCustomLayout = customLayouts.find((item) => customLayoutLabel(item) === layout);
     const targetScene = scenes.find((scene) => scene.id === activeSceneId && scene.kind === "demo")
       ?? scenes.find((scene) => scene.id === lastLiveSceneIdRef.current && scene.kind === "demo")
       ?? scenes.find((scene) => scene.kind === "demo");
@@ -9296,7 +9343,12 @@ function StudioView({
     setScenes((items) =>
       items.map((scene) =>
         scene.id === targetScene.id && scene.kind === "demo"
-          ? { ...scene, layout, title: scene.title.startsWith("Demo scene") ? layout : scene.title }
+          ? {
+              ...scene,
+              layout,
+              customLayout: selectedCustomLayout ? { ...selectedCustomLayout, slots: selectedCustomLayout.slots.map((slot) => ({ ...slot })) } : undefined,
+              title: scene.title.startsWith("Demo scene") ? layout : scene.title
+            }
           : scene
       )
     );
@@ -9331,6 +9383,9 @@ function StudioView({
       id: asNew ? `custom-layout-${Date.now()}` : layoutEditorDraft.id,
       name: (name || "Custom layout").slice(0, 80)
     };
+    const nextCustomLayouts = [...customLayouts.filter((item) => item.id !== nextLayout.id), nextLayout];
+    setCustomLayouts(nextCustomLayouts);
+    writeStoredValue(storageKeys.customLayouts, nextCustomLayouts);
     setScenes((items) => items.map((scene) => (
       scene.id === activeSceneId && scene.kind === "demo"
         ? { ...scene, layout: `Custom: ${nextLayout.name}`, customLayout: nextLayout }
@@ -12933,18 +12988,19 @@ function drawProgramFrame(
         </div>
         <div className="layout-controls-row">
           <div ref={layoutStripRef} className="layout-strip" aria-label="Video layout editor" data-tpi-layout-editor="true" tabIndex={-1}>
-            {layoutOptions.map((layout) => {
+            {allLayoutOptions.map((layout) => {
+              const customLayout = customLayouts.find((item) => customLayoutLabel(item) === layout);
               return (
                 <button
                   aria-label={layout}
                   aria-pressed={activeScene?.layout === layout}
-                  className={`layout-button ${activeScene?.layout === layout ? "selected" : ""}`}
+                  className={`layout-button ${customLayout ? "custom-layout-button" : ""} ${activeScene?.layout === layout ? "selected" : ""}`}
                   key={layout}
                   onClick={() => updateActiveSceneLayout(layout)}
                   title={layout}
                   type="button"
                 >
-                  <span className={`layout-button-preview ${getLayoutKey(layout)}`} aria-hidden="true">
+                  <span className={`layout-button-preview ${customLayout ? "custom" : getLayoutKey(layout)}`} aria-hidden="true">
                     <span />
                     <span />
                     <span />
