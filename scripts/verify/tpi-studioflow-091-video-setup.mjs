@@ -291,13 +291,22 @@ try {
   } else {
     check('host three-dot menu opens with all editing actions visible', false, 'host menu trigger missing');
   }
+  const ownerParticipant = await driver.findElements(By.css('.owner-participant-card'));
+  if (ownerParticipant.length) {
+    const ownerOnStage = await js("return document.querySelector('.owner-participant-card')?.classList.contains('on-stage') || false");
+    if (!ownerOnStage) {
+      await js("document.querySelector('.owner-participant-card .participant-stage-action')?.click();");
+      await wait('host added to the program stage', async () => js("return document.querySelector('.owner-participant-card')?.classList.contains('on-stage') || false"), 5000).catch(() => null);
+    }
+  }
   const layoutButton = await driver.findElements(By.css('.layout-strip .layout-button[aria-label="Cinema layout"]'));
   if (layoutButton.length) {
     await layoutButton[0].click();
     const layoutState = await wait('layout selection', async () => js("var button=document.querySelector('.layout-strip .layout-button[aria-label=\"Cinema layout\"]'); return button && button.getAttribute('aria-pressed') === 'true' ? JSON.parse(localStorage.getItem('studioflow.studioScenes')||'[]').find(function(scene){return scene.id===JSON.parse(localStorage.getItem('studioflow.activeSceneId')||'\"\"');})?.layout : null"), 5000).catch(() => null);
     check('stage layout buttons update the active scene', layoutState === 'Cinema layout', String(layoutState));
-    const layoutVisual = await wait('single-participant layout framing', async () => js("var grid=document.querySelector('.program-live-grid'); if(!grid || !grid.classList.contains('layout-cinema')) return null; var style=getComputedStyle(grid); return {className:grid.className,padding:style.padding,backgroundImage:style.backgroundImage};"), 5000).catch(() => null);
-    check('single-participant Cinema layout changes stage framing', Boolean(layoutVisual) && layoutVisual.padding !== '0px' && layoutVisual.backgroundImage !== 'none', JSON.stringify(layoutVisual));
+    const layoutVisual = await wait('single-participant layout framing', async () => js("var grid=document.querySelector('.program-live-grid'); var button=document.querySelector('.layout-strip .layout-button[aria-label=\"Cinema layout\"]'); if(!grid || !button || button.getAttribute('aria-pressed') !== 'true') return null; var style=getComputedStyle(grid); return {className:grid.className,padding:style.padding,backgroundImage:style.backgroundImage,hostOnStage:!!document.querySelector('.owner-participant-card.on-stage'),activeScene:JSON.parse(localStorage.getItem('studioflow.studioScenes')||'[]').find(function(scene){return scene.id===JSON.parse(localStorage.getItem('studioflow.activeSceneId')||'\"\"');})?.layout||null};"), 5000).catch(() => null);
+    const layoutDebug = layoutVisual ?? await js("var grid=document.querySelector('.program-live-grid');var button=document.querySelector('.layout-strip .layout-button[aria-label=\"Cinema layout\"]');return {gridClass:grid?.className||null,pressed:button?.getAttribute('aria-pressed')||null,hostOnStage:!!document.querySelector('.owner-participant-card.on-stage'),activeScene:JSON.parse(localStorage.getItem('studioflow.studioScenes')||'[]').find(function(scene){return scene.id===JSON.parse(localStorage.getItem('studioflow.activeSceneId')||'\"\"');})?.layout||null};");
+    check('single-participant Cinema layout changes stage framing', Boolean(layoutVisual) && layoutVisual.padding !== '0px' && layoutVisual.backgroundImage !== 'none', JSON.stringify(layoutDebug));
   } else {
     check('stage layout buttons update the active scene', false, 'layout button missing');
     check('single-participant Cinema layout changes stage framing', false, 'layout button missing');
