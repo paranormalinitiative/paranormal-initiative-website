@@ -3802,7 +3802,8 @@ textarea {
   display: flex;
   flex-direction: column;
   padding: 12px;
-  background: rgba(5, 9, 17, 0.72);
+  /* Keep the real program stage visible while the geometry guides sit above it. */
+  background: transparent;
   border: 2px solid #b67cff;
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1), 0 0 0 2px rgba(182, 124, 255, 0.28);
 }
@@ -3911,7 +3912,7 @@ textarea {
   aspect-ratio: 16 / 9;
   max-height: calc(100% - 104px);
   border: 1px dashed rgba(182, 124, 255, 0.72);
-  background: linear-gradient(90deg, rgba(182, 124, 255, 0.11) 1px, transparent 1px), linear-gradient(rgba(182, 124, 255, 0.11) 1px, transparent 1px), rgba(6, 11, 20, 0.56);
+  background: linear-gradient(90deg, rgba(182, 124, 255, 0.12) 1px, transparent 1px), linear-gradient(rgba(182, 124, 255, 0.12) 1px, transparent 1px), transparent;
   background-size: 10% 10%;
   overflow: visible;
 }

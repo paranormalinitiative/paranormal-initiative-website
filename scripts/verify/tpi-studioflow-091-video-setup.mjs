@@ -315,8 +315,9 @@ try {
   if (editLayoutButton.length) {
     await editLayoutButton[0].click();
     await wait('custom layout editor', async () => (await driver.findElements(By.css('.layout-editor-overlay[role="dialog"]'))).length === 1, 5000);
-    const editorControls = await js("return {slots:document.querySelectorAll('.layout-editor-slot').length,handles:document.querySelectorAll('.layout-editor-handle').length,save:!!Array.from(document.querySelectorAll('.layout-editor-button')).find(function(button){return button.textContent.trim()==='Save'}),saveAsNew:!!Array.from(document.querySelectorAll('.layout-editor-button')).find(function(button){return button.textContent.includes('Save as new')})};");
+    const editorControls = await js("var overlay=document.querySelector('.layout-editor-overlay[role=dialog]');var style=overlay&&getComputedStyle(overlay);var canvas=overlay&&overlay.querySelector('.layout-editor-canvas');var canvasStyle=canvas&&getComputedStyle(canvas);return {slots:document.querySelectorAll('.layout-editor-slot').length,handles:document.querySelectorAll('.layout-editor-handle').length,save:!!Array.from(document.querySelectorAll('.layout-editor-button')).find(function(button){return button.textContent.trim()==='Save'}),saveAsNew:!!Array.from(document.querySelectorAll('.layout-editor-button')).find(function(button){return button.textContent.includes('Save as new')}),overlayBackground:style&&style.backgroundColor,canvasBackground:canvasStyle&&canvasStyle.backgroundColor};");
     check('custom layout editor opens with drag and resize controls', editorControls.slots > 0 && editorControls.handles >= 8 && editorControls.save && editorControls.saveAsNew, JSON.stringify(editorControls));
+    check('custom layout editor keeps the main program stage visible', editorControls.overlayBackground === 'rgba(0, 0, 0, 0)' && editorControls.canvasBackground === 'rgba(0, 0, 0, 0)', JSON.stringify(editorControls));
     const editorPositionBefore = await js("return document.querySelector('.layout-editor-slot.kind-camera')?.style.left || ''");
     await js("var slot=document.querySelector('.layout-editor-slot.kind-camera');if(slot){slot.focus();slot.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}));}");
     const editorPositionAfter = await wait('custom layout keyboard nudge', async () => js("return document.querySelector('.layout-editor-slot.kind-camera')?.style.left || ''"), 5000);
@@ -332,6 +333,7 @@ try {
     check('custom layout editor saves geometry into the active scene', Boolean(savedCustomLayout) && savedCustomLayout.slots.some((slot) => slot.kind === 'media'), JSON.stringify(savedCustomLayout));
   } else {
     check('custom layout editor opens with drag and resize controls', false, 'Edit layout button missing');
+    check('custom layout editor keeps the main program stage visible', false, 'Edit layout button missing');
     check('custom layout editor nudges a camera slot with the keyboard', false, 'Edit layout button missing');
     check('custom layout editor adds a media slot', false, 'Edit layout button missing');
     check('custom layout editor saves geometry into the active scene', false, 'Edit layout button missing');
