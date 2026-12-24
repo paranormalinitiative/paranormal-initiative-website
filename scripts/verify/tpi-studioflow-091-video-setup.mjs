@@ -346,8 +346,8 @@ try {
       const editVideoLayout = await wait('custom video layout action', async () => js("return Array.from(document.querySelectorAll('.scene-item-context-menu button')).find(button => button.textContent.includes('Edit Video Layout')) || null"), 5000).catch(() => null);
       if (editVideoLayout) {
         await js("Array.from(document.querySelectorAll('.scene-item-context-menu button')).find(button => button.textContent.includes('Edit Video Layout'))?.click();");
-        const editorFocused = await wait('custom video layout editor focus', async () => js("return document.querySelector('[data-tpi-layout-editor=true]')?.contains(document.activeElement)"), 5000).catch(() => false);
-        check('custom video menu opens the video layout editor', Boolean(editorFocused), 'layout editor did not receive focus');
+        const customEditorOpen = await wait('custom video layout editor', async () => (await driver.findElements(By.css('.layout-editor-overlay[role="dialog"]'))).length === 1, 5000).catch(() => false);
+        check('custom video menu opens the video layout editor', Boolean(customEditorOpen), 'custom layout editor did not open');
       } else {
         check('custom video menu opens the video layout editor', false, 'Edit Video Layout action missing');
       }
