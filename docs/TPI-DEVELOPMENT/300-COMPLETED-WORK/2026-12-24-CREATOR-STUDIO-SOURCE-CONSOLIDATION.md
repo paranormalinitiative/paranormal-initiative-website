@@ -1,7 +1,7 @@
 # Creator Studio source consolidation
 
 Date: 2026-12-24  
-Status: IMPLEMENTED / GITHUB-ONLY VERIFICATION PASSED / EXTERNAL COPY PENDING REMOVAL
+Status: IMPLEMENTED / DEPLOYED / LIVE VERIFIED
 
 ## Result
 
@@ -40,6 +40,10 @@ compatibility; owner-facing source labels now use Creator Studio where changed.
 - Source provenance regression: 20/20 PASS.
 - TPI launch/destination contract: 12/12 PASS.
 
-The external folder will be removed only after the consolidated branch is
-pushed and the guarded release preflight completes. No production data,
-recordings, credentials, or unrelated project folders are part of this cleanup.
+The external folder was removed after the consolidated branch was pushed,
+preflight completed, production smoke passed 10/10, and live Firefox passed
+67/67. Release `rel-8a75687a3beb-55ae53b149d4` is live at 100% traffic with
+website Worker `13202489-b1a0-4063-99a9-ce4cf6ddf0e2`, StudioFlow service
+`741a07d4-d7f9-4d05-9f3b-b68e20771973`, and Nova service
+`ff0f36d1-f89f-4d1a-badf-f8134ecf59d5`. No production data, recordings,
+credentials, or unrelated project folders were part of this cleanup.

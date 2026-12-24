@@ -8,16 +8,28 @@ Last verified: 2026-12-24
 
 Creator Studio source is now checked into the only maintained project folder:
 `/Users/toddknipple/Documents/GitHub/paranormal-initiative-website/creator-studio`.
-The former external `/Users/toddknipple/Documents/StudioFlow` checkout is not a
-source of truth and is scheduled for removal after the GitHub-only build and
-release gates pass. Historical path references below remain historical evidence;
-new work must not create or use another Creator Studio checkout.
+The former external `/Users/toddknipple/Documents/StudioFlow` checkout has been
+removed after the GitHub-only build, release, and live acceptance gates passed.
+Historical path references below remain historical evidence; new work must not
+create or use another Creator Studio checkout.
 
 This document is the single operational explanation of how StudioFlow moves
 from source code to the live website. It supplements the mandatory
 `TPI-LOCAL-TO-PRODUCTION-RUNBOOK.md`; it does not create a second release path.
 
-## Current development status (2026-11-29)
+## Current development status (2026-12-24)
+
+**CREATOR STUDIO SOURCE CONSOLIDATION — DEPLOYED / LIVE VERIFIED.** The single
+canonical source is `creator-studio/` in website commit
+`8a75687a3bebab3c9ceec1fafe4b49ce21a8519c`; the approved source checkpoint is
+`6d4f162e34302f82b1f30f10eaa96df70a3822cd`. Release
+`rel-8a75687a3beb-55ae53b149d4` deployed the independent application services
+and website Worker. Preflight passed 62 gates, production smoke passed 10/10,
+and live isolated Firefox passed 67/67. The former external project folder was
+removed only after those checks. Existing internal `studioflow` route,
+storage, API, and bridge identifiers remain for compatibility.
+
+### Historical 2026-11-29 status
 
 **STUDIOFLOW CORE — STABLE / INDEPENDENT SERVICE DEPLOYED.** The current
 production application source is authoritative StudioFlow commit

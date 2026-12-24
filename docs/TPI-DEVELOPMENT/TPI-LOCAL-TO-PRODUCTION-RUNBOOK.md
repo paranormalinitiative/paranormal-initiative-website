@@ -66,28 +66,20 @@ finish with `READY`. `release:production` must finish with
 
 ## Latest verified release record
 
-The latest successful application-service deployment used website source commit
-`ea9f5d2dc29ac5d5366e115e133a68db76f977e1` and authoritative StudioFlow source
-commit `9c43543776331bf59db7a5188731c2c200176e28`. Release
-`rel-ea9f5d2dc29a-21d148364dad` deployed the independent application packages
-and website front door on 2026-11-29. The detailed record is
-`300-COMPLETED-WORK/2026-11-29-NOVA-CANONICAL-EDITORIAL-WORKSPACE-RESTORATION.md`.
+The latest verified release is website source commit
+`8a75687a3bebab3c9ceec1fafe4b49ce21a8519c` with Creator Studio source commit
+`6d4f162e34302f82b1f30f10eaa96df70a3822cd`. Release
+`rel-8a75687a3beb-55ae53b149d4` deployed on 2026-12-24. The independent
+`tpi-studioflow` service is version `741a07d4-d7f9-4d05-9f3b-b68e20771973`,
+`tpi-nova` is version `ff0f36d1-f89f-4d1a-badf-f8134ecf59d5`, and the website
+Worker is version `13202489-b1a0-4063-99a9-ce4cf6ddf0e2` at 100% traffic. The
+rollback target for the website Worker is `4f087a53-f2e0-4fa4-b3fa-58e2633467e6`.
 
-Live versions are: `tpi-studioflow`
-`59661ea4-2e59-421e-bf87-5bfdefb159aa`, `tpi-nova`
-`aaccdbe3-8f45-4aa2-934e-a7c578d3cc67`, and website Worker
-`1316cafc-cf66-43b1-8a3a-da10cf32fab6`. Rollback targets are StudioFlow
-`44e8c745-bf3e-4363-8665-d3c006fdda8f`, Nova
-`513990e3-0b54-41a0-910e-27cf22a01583`, and website
-`20140e34-3158-4c51-ae70-1885bc295287`.
-
-That Tier-1 full-platform release passed 61 certified preflight gates,
-including the complete protected-application, StudioFlow, Nova, permissions,
-package-boundary, rollback, and guarded Wrangler checks. Production then passed
-anonymous smoke 10/10 and isolated Firefox Developer Edition acceptance 65/65;
-the new website Worker was confirmed at 100% traffic. It made no production
-schema migration, R2 deletion, Crossroads mutation, or owner-browser storage
-change. Every future release must execute the commands above again.
+This release passed 62 certified preflight gates, anonymous production smoke
+10/10, and isolated live Firefox Developer Edition acceptance 67/67. It made
+no production schema migration, R2 deletion, Crossroads mutation, or owner
+browser-storage change. The detailed consolidation record is
+`300-COMPLETED-WORK/2026-12-24-CREATOR-STUDIO-SOURCE-CONSOLIDATION.md`.
 
 The production command opens a new isolated Firefox Developer Edition profile
 and authenticates with the dedicated synthetic `qa-studioflow-*` member account
