@@ -273,6 +273,39 @@ try {
   check('Voice FX remains available inside Studio', (await driver.findElements(By.css('.voice-fx-panel'))).length > 0);
   const fxReady = await wait('Voice FX processor becomes ready', async () => js("return document.querySelector('.voice-fx-status.ready')?.textContent || ''"), 25000).catch(() => '');
   check('in-Studio Voice FX initializes with synthetic microphone', Boolean(fxReady), fxReady);
+  const hostOptions = await driver.findElements(By.css('.owner-participant-card .scene-menu-trigger'));
+  if (hostOptions.length) {
+    await hostOptions[0].click();
+    const hostMenu = await wait('host options menu', async () => js("var menu=document.querySelector('.owner-participant-card .host-participant-action-menu'); return menu && getComputedStyle(menu).display !== 'none' ? menu : null"), 5000).catch(() => null);
+    const hostMenuLayout = await js("var menu=document.querySelector('.owner-participant-card .host-participant-action-menu'), card=document.querySelector('.owner-participant-card'), mr=menu&&menu.getBoundingClientRect(), cr=card&&card.getBoundingClientRect(); return {visible:!!(menu&&mr&&mr.width&&mr.height),buttons:menu?menu.querySelectorAll('button').length:0,belowCard:!!(mr&&cr&&mr.bottom>cr.bottom),withinViewport:!!(mr&&mr.left>=0&&mr.right<=innerWidth+1&&mr.bottom<=innerHeight+1)};");
+    check('host three-dot menu opens with all editing actions visible', Boolean(hostMenu) && hostMenuLayout.visible && hostMenuLayout.buttons >= 6 && hostMenuLayout.withinViewport, JSON.stringify(hostMenuLayout));
+    await js("document.body.click();");
+  } else {
+    check('host three-dot menu opens with all editing actions visible', false, 'host menu trigger missing');
+  }
+  const layoutButton = await driver.findElements(By.css('.layout-strip .layout-button[aria-label="Cinema layout"]'));
+  if (layoutButton.length) {
+    await layoutButton[0].click();
+    const layoutState = await wait('layout selection', async () => js("var button=document.querySelector('.layout-strip .layout-button[aria-label=\"Cinema layout\"]'); return button && button.getAttribute('aria-pressed') === 'true' ? JSON.parse(localStorage.getItem('studioflow.studioScenes')||'[]').find(function(scene){return scene.id===JSON.parse(localStorage.getItem('studioflow.activeSceneId')||'\"\"');})?.layout : null"), 5000).catch(() => null);
+    check('stage layout buttons update the active scene', layoutState === 'Cinema layout', String(layoutState));
+  } else {
+    check('stage layout buttons update the active scene', false, 'layout button missing');
+  }
+  const bannersTab = await driver.findElements(By.css('[data-studio-panel-tab="Banners"]'));
+  if (bannersTab.length) {
+    await bannersTab[0].click();
+    const widgetSection = await driver.findElements(By.xpath("//section[h3[normalize-space()='On-stage widgets']]") );
+    if (widgetSection.length) {
+      const topLeft = await widgetSection[0].findElements(By.xpath(".//button[normalize-space()='top left']"));
+      if (topLeft.length) await topLeft[0].click();
+      const widgetState = await js("return JSON.parse(localStorage.getItem('studioflow.widgetSettings')||'{}');");
+      check('on-stage widget placement controls persist a selected position', widgetState.placement === 'top-left', JSON.stringify(widgetState));
+    } else {
+      check('on-stage widget placement controls persist a selected position', false, 'widget controls missing');
+    }
+  } else {
+    check('on-stage widget placement controls persist a selected position', false, 'Banners tab missing');
+  }
 } catch (error) { check('suite completed', false, error.message); }
 finally { await driver.quit(); }
 console.log(JSON.stringify({ suite:'TPI-STUDIOFLOW-091-VIDEO-SETUP', base, checks, passed:checks.filter(x=>x.passed).length, failed:checks.filter(x=>!x.passed).length }, null, 2));

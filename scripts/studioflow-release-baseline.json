@@ -4,17 +4,17 @@
   "description": "Release baseline for the StudioFlow operating-system-default microphone selection, explicit device persistence, stale-device fallback, RØDE virtual-route guidance, quiet external microphone meter repairs, suspended Firefox microphone-meter recovery on the existing analyser context, post-volume host meter behavior and theme-independent green signal fill; permanent-deletion acknowledgement repair; Voice FX worklet readiness and processed-track validation; functional Visual Effects preview/compositor controls with presenter segmentation, background blur, and stage replacement; Add Destination manual fallback when provider OAuth is not configured; Nova Edit entrypoint, saved-presentation Add to Production bridge, and structured Nova presentation production compositor; protected destination workflow; connected YouTube/Facebook Live destination creation; canonical TPI website navigation from independent-host exits; and relay readiness preflight before provider live-ingest creation. Device diagnostics remain silent; host program meters and program mix follow Mic volume; deletion safety gates remain enforced; provider credentials remain server-side; provider live ingests are not created when the approved RTMP relay is unavailable.",
   "source": {
     "repository": "/Users/toddknipple/Documents/StudioFlow/web",
-    "approvedCommit": "fb17461356e54b5fd37dab51589fcdfc41d721cb",
-    "previousApprovedCommit": "51d084c6b0744efa30337b65138511e6a32821ae"
+    "approvedCommit": "9ea82ee79a94d8e3db8c1bb6d50d571f71cd891b",
+    "previousApprovedCommit": "50d1d17c5d05c020f7e1aa1fbda3ad1acfe22042"
   },
   "expectedAssets": {
     "javaScript": {
-      "name": "index-DtohZhyz.js",
-      "sha256": "d843b20553b26ca7716c39a5d8025eb6c870418df83623bf46c793499f7418a5"
+      "name": "index-Zr47S7Ca.js",
+      "sha256": "e6614d8f962a02512d44cff043ae3648d21f3b7703cc43376b2f5cca7072ea78"
     },
     "css": {
-      "name": "index-Dgk1L5oe.css",
-      "sha256": "ed303949f49ffe6ac15c2d3287d35727986a2ceb5ec54f8b0e09e2159464b802"
+      "name": "index-DNUNZpYH.css",
+      "sha256": "30528a044b49b0dc1bd065a1173bb3de9620e554ff2e361f964c31f778a761b5"
     }
   },
   "productionSchemaRequirements": {

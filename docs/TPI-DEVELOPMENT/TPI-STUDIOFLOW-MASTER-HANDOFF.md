@@ -13,6 +13,15 @@
 > push, deployment, and Firefox verification. Older revisions and status rows
 > below are historical unless the current-status record confirms them.
 
+## Current stabilization record — 2026-12-24
+
+The current Voice FX, host-menu, stage-layout, and on-stage placement work is
+recorded in
+[`2026-12-24-STUDIOFLOW-FULL-STABILIZATION-AUDIT.md`](300-COMPLETED-WORK/2026-12-24-STUDIOFLOW-FULL-STABILIZATION-AUDIT.md).
+That record supersedes older “complete audit” language for these controls. It
+does not call the candidate live until guarded preflight, deployment, and fresh
+Firefox acceptance have passed.
+
 ## Current production baseline — microphone volume repair (2026-11-28)
 
 The approved StudioFlow release is deployed and verified in production. Website
