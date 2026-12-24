@@ -1490,6 +1490,58 @@ details summary {
   box-shadow: none;
 }
 
+/* A one-person stage is the normal setup state. Keep its layout choice
+   visible instead of letting the generic count-1 reset erase every layout's
+   framing. Split and grid leave room for the participants that will be added;
+   spotlight, news, and cinema retain their actual composition immediately. */
+.program-live-grid.count-1.layout-split {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  padding: 0 1.25%;
+}
+
+.program-live-grid.count-1.layout-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  padding: 1.25%;
+}
+
+.program-live-grid.count-1.layout-spotlight {
+  grid-template-columns: minmax(120px, 0.42fr) minmax(0, 1.58fr);
+  grid-template-rows: minmax(0, 1fr);
+  gap: 24px;
+  padding: 0 1.25%;
+}
+
+.program-live-grid.count-1.layout-spotlight .program-live-tile:first-child {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.program-live-grid.count-1.layout-news {
+  grid-template-columns: minmax(180px, 0.56fr) minmax(0, 1.44fr);
+  grid-template-rows: minmax(0, 1fr);
+  gap: 24px;
+  padding: 0 1.25%;
+}
+
+.program-live-grid.count-1.layout-news .program-live-tile:first-child {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.program-live-grid.count-1.layout-cinema {
+  display: block;
+  padding: 7% 9%;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.78) 0 11%, transparent 11% 89%, rgba(0, 0, 0, 0.78) 89% 100%);
+}
+
+.program-live-grid.count-1.layout-cinema .program-live-tile:first-child {
+  width: 100%;
+  height: 100%;
+}
+
 .program-live-video {
   position: absolute;
   inset: 0;

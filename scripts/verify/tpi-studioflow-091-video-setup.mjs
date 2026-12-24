@@ -296,8 +296,11 @@ try {
     await layoutButton[0].click();
     const layoutState = await wait('layout selection', async () => js("var button=document.querySelector('.layout-strip .layout-button[aria-label=\"Cinema layout\"]'); return button && button.getAttribute('aria-pressed') === 'true' ? JSON.parse(localStorage.getItem('studioflow.studioScenes')||'[]').find(function(scene){return scene.id===JSON.parse(localStorage.getItem('studioflow.activeSceneId')||'\"\"');})?.layout : null"), 5000).catch(() => null);
     check('stage layout buttons update the active scene', layoutState === 'Cinema layout', String(layoutState));
+    const layoutVisual = await wait('single-participant layout framing', async () => js("var grid=document.querySelector('.program-live-grid'); if(!grid || !grid.classList.contains('layout-cinema')) return null; var style=getComputedStyle(grid); return {className:grid.className,padding:style.padding,backgroundImage:style.backgroundImage};"), 5000).catch(() => null);
+    check('single-participant Cinema layout changes stage framing', Boolean(layoutVisual) && layoutVisual.padding !== '0px' && layoutVisual.backgroundImage !== 'none', JSON.stringify(layoutVisual));
   } else {
     check('stage layout buttons update the active scene', false, 'layout button missing');
+    check('single-participant Cinema layout changes stage framing', false, 'layout button missing');
   }
   const sceneOptions = await driver.findElements(By.css('.my-scenes-row button[aria-label="Scene options"]'));
   if (sceneOptions.length) {
