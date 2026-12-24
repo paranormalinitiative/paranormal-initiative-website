@@ -517,6 +517,7 @@ async function preflight() {
     timing: { bucket: "certification", browser: true },
   });
   if (protectedApplicationVerificationRequired(impact.changedFiles)) {
+    run("StudioFlow custom-host Voice FX asset contract", process.execPath, ["scripts/verify/tpi-studioflow-custom-host-voicefx.mjs"], { timing: { bucket: "certification" } });
     run("Firefox Developer Edition release acceptance", process.execPath, ["scripts/verify/tpi-studioflow-firefox-acceptance.mjs"], {
       env: { TPI_FIREFOX_ACCOUNT: "test_admin", TPI_FIREFOX_BASE_URL: "http://127.0.0.1:8787" },
       timing: { bucket: "certification", browser: true },

@@ -7,10 +7,11 @@ type VoiceFxPanelProps = { controller: VoiceFxController; compact?: boolean; onO
 export function VoiceFxPanel({ controller, compact = false, onOpenSettings }: VoiceFxPanelProps) {
   const { settings, status, error, monitorError, privacySensitive, levels } = controller;
   const statusLabel = status === "ready" ? "Ready in this browser" : status === "starting" ? "Starting processor…" : status === "error" ? "Needs attention" : "Connect a microphone";
+  const effectActive = settings.enabled && status === "ready";
   return (
     <section className={`voice-fx-panel${compact ? " compact" : ""}`} aria-label="Voice FX live voice disguise" onPointerDown={controller.activate}>
       <div className="voice-fx-heading"><div><span className="voice-fx-eyebrow"><Mic2 size={14} /> Live audio</span><h2>Voice FX</h2><p>Choose a voice and start speaking. Your advanced controls stay available when you need them.</p></div><span className={`voice-fx-status ${status}`}>{statusLabel}</span></div>
-      <div className="voice-fx-quick-status"><span><strong>Voice FX</strong><small>{settings.enabled ? "Active" : "Off"}</small></span><label className="toggle-switch voice-fx-toggle"><input aria-label="Voice FX on" type="checkbox" checked={settings.enabled} onChange={(event) => controller.setEnabled(event.currentTarget.checked)} /><span className="toggle-slider" /></label></div>
+      <div className="voice-fx-quick-status"><span><strong>Voice FX</strong><small>{status === "error" ? "Unavailable" : effectActive ? "Active" : "Off"}</small></span><label className="toggle-switch voice-fx-toggle"><input aria-label="Voice FX on" type="checkbox" checked={settings.enabled} disabled={status === "error" || status === "idle"} onChange={(event) => controller.setEnabled(event.currentTarget.checked)} /><span className="toggle-slider" /></label></div>
       <div className="voice-fx-section-label">Choose your voice</div>
       <div className="voice-fx-pad-grid">
         {VOICE_FX_PRESETS.map((preset) => { const selected = settings.effect === preset.id && (settings.enabled || preset.id === "natural"); return <button className={`voice-fx-pad${selected ? " active" : ""}`} key={preset.id} type="button" aria-pressed={selected} onClick={() => controller.setEffect(preset.id)} title={preset.description}><span className="voice-fx-pad-icon">{preset.id === "natural" ? "○" : "◈"}</span><strong>{preset.label}</strong><small>{preset.description}</small></button>; })}

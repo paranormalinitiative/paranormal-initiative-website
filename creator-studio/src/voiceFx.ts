@@ -101,10 +101,16 @@ type VoiceFxWorkletMessage =
 
 function studioFlowPublicAssetUrl(fileName: string): string {
   // The authoritative app runs at the Vite root during source development but
-  // is mounted at /studio/ by the TPI Worker. Keep worklet requests on the
-  // same route as the published application; an absolute root URL works in
-  // development but 404s behind the production /studio/ mount.
-  const prefix = typeof window !== "undefined" && window.location.pathname.startsWith("/studio/") ? "/studio/" : "/";
+  // is mounted at /studio/ by the TPI Worker. The production custom Studio
+  // host serves that same application at its root, so pathname-only detection
+  // would request /voice-fx-worklet.js there even though the service owns the
+  // asset at /studio/voice-fx-worklet.js. Keep both published entrypoints on
+  // the application asset route while leaving the Vite root usable in local
+  // source development.
+  const hostname = typeof window !== "undefined" ? window.location.hostname.toLowerCase() : "";
+  const mountedStudioPath = typeof window !== "undefined" && window.location.pathname.startsWith("/studio/");
+  const customStudioHost = hostname === "studio.paranormalinitiative.com";
+  const prefix = mountedStudioPath || customStudioHost ? "/studio/" : "/";
   return `${prefix}${fileName}`;
 }
 
