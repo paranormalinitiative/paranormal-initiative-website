@@ -4,6 +4,31 @@ Status: ACTIVE / CANONICAL
 
 Last verified: 2026-12-24
 
+## Latest verified StudioFlow layout release — 2026-12-24
+
+The single-participant layout visibility repair is live in release
+`rel-e404dac4b5f7-56c7bf648c39`. The authoritative source commit is
+`e7973b0b44e33bf58f6a358e1f221deafc1e1329`; the website release commit is
+`e404dac4b5f708074102902cdb57bc1f85632ae0`; and the staged StudioFlow bundle
+uses `studio/assets/index-BTAnST4Z.js` and
+`studio/assets/index-K9nX5bhv.css`.
+
+The repair keeps the selected split, grid, spotlight, news, and cinema
+framing on the normal one-person stage instead of allowing the later generic
+`.count-1` reset to flatten the layout. Live Firefox verified the scene
+three-line menu, the scene and custom-video `Edit Video Layout` actions, the
+Cinema stage class, computed `padding: 7% 9%`, and the letterbox gradient. The
+same live audit verified Voice FX Ready, FX activation, and Hear my voice
+monitoring on the custom host.
+
+The website Worker is `b65ff26f-6ec5-475b-b0be-d98bafa03741`, StudioFlow is
+`8e78caf7-1938-4321-82e0-d5a09512f56b`, and Nova is
+`b34d85f4-9008-47c7-aa52-e04171c48938`. Preflight completed 64 certified
+gates; production smoke was 10/10; local and live Firefox acceptance were
+67/67; the focused layout/Voice FX regression was 28/28; and the custom-host
+audit was 13/13. The detailed completion record is
+`300-COMPLETED-WORK/2026-12-24-STUDIOFLOW-LAYOUT-VISIBILITY-REPAIR.md`.
+
 ## Latest verified Voice FX release — 2026-12-24
 
 The custom Studio host Voice FX repair is live in release

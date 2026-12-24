@@ -1,5 +1,29 @@
 # TPI Current Development Status
 
+## 2026-12-24 — StudioFlow single-participant layout visibility repair
+
+Status: **DEPLOYED AND LIVE VERIFIED.**
+
+The eight screen-setup layout controls now produce visible stage framing when
+one participant is on stage. The root cause was a generic `.count-1` CSS reset
+declared after the layout-specific rules; it erased the selected split, grid,
+spotlight, news, and cinema composition even though the scene layout state and
+`aria-pressed` button state changed. The repair keeps the one-person stage
+usable while preserving the selected composition, including Cinema letterbox
+framing. The scene three-line menu and custom-video menu continue to focus the
+same layout editor.
+
+Release `rel-e404dac4b5f7-56c7bf648c39` deployed website Worker
+`b65ff26f-6ec5-475b-b0be-d98bafa03741`, StudioFlow Worker
+`8e78caf7-1938-4321-82e0-d5a09512f56b`, and Nova Worker
+`b34d85f4-9008-47c7-aa52-e04171c48938`. The authoritative StudioFlow source
+commit is `e7973b0b44e33bf58f6a358e1f221deafc1e1329`, with website release
+commit `e404dac4b5f708074102902cdb57bc1f85632ae0`. Full Tier 1 preflight
+passed 64 certified gates, including Firefox layout/Voice FX regression 28/28;
+production smoke passed 10/10; live Firefox release acceptance passed 67/67;
+and the live custom-host audit passed 13/13. See
+[StudioFlow single-participant layout visibility repair](300-COMPLETED-WORK/2026-12-24-STUDIOFLOW-LAYOUT-VISIBILITY-REPAIR.md).
+
 ## 2026-12-24 — StudioFlow Voice FX custom-host repair
 
 Status: **DEPLOYED AND LIVE VERIFIED.**

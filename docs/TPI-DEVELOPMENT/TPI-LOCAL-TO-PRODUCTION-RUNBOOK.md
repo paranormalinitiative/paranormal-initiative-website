@@ -67,19 +67,21 @@ finish with `READY`. `release:production` must finish with
 ## Latest verified release record
 
 The latest verified release is website source commit
-`42845d452efcb847e638e78b44cb662009453d50` with Creator Studio source commit
-`10d00ff160b48b57a791348960acf5830ada8235`. Release
-`rel-42845d452efc-e7a7ebf5b068` deployed on 2026-12-24. The independent
-`tpi-studioflow` service is version `3c3b1498-15a8-4a14-937b-1d82040fada4`,
-`tpi-nova` is version `e059a6e3-26a2-4b83-90d4-4cb2803222fa`, and the website
-Worker is version `5accef88-fbde-4b6c-91f9-8c18f7346bf2` at 100% traffic. The
-rollback target for the website Worker is `42230fb9-9e6c-45bc-b562-673314518152`.
+`e404dac4b5f708074102902cdb57bc1f85632ae0` with Creator Studio source commit
+`e7973b0b44e33bf58f6a358e1f221deafc1e1329`. Release
+`rel-e404dac4b5f7-56c7bf648c39` deployed on 2026-12-24. The independent
+`tpi-studioflow` service is version `8e78caf7-1938-4321-82e0-d5a09512f56b`,
+`tpi-nova` is version `b34d85f4-9008-47c7-aa52-e04171c48938`, and the website
+Worker is version `b65ff26f-6ec5-475b-b0be-d98bafa03741` at 100% traffic. The
+rollback target for the website Worker is `5accef88-fbde-4b6c-91f9-8c18f7346bf2`.
 
-This release passed 38 certified preflight gates, anonymous production smoke
-10/10, and isolated live Firefox Developer Edition acceptance 67/67. It made
+This release passed 64 certified preflight gates, anonymous production smoke
+10/10, and isolated live Firefox Developer Edition acceptance 67/67. The
+focused StudioFlow layout/Voice FX regression passed 28/28 and the custom-host
+live audit passed 13/13. It made
 no production schema migration, R2 deletion, Crossroads mutation, or owner
-browser-storage change. The detailed consolidation record is
-`300-COMPLETED-WORK/2026-12-24-STUDIOFLOW-VOICE-FX-CUSTOM-HOST-REPAIR.md`.
+browser-storage change. The detailed layout record is
+`300-COMPLETED-WORK/2026-12-24-STUDIOFLOW-LAYOUT-VISIBILITY-REPAIR.md`.
 
 The production command opens a new isolated Firefox Developer Edition profile
 and authenticates with the dedicated synthetic `qa-studioflow-*` member account
