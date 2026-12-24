@@ -311,6 +311,31 @@ try {
     check('stage layout buttons update the active scene', false, 'layout button missing');
     check('single-participant Cinema layout changes stage framing', false, 'layout button missing');
   }
+  const editLayoutButton = await driver.findElements(By.css('.layout-edit-button[aria-label="Edit custom video layout"]'));
+  if (editLayoutButton.length) {
+    await editLayoutButton[0].click();
+    await wait('custom layout editor', async () => (await driver.findElements(By.css('.layout-editor-overlay[role="dialog"]'))).length === 1, 5000);
+    const editorControls = await js("return {slots:document.querySelectorAll('.layout-editor-slot').length,handles:document.querySelectorAll('.layout-editor-handle').length,save:!!Array.from(document.querySelectorAll('.layout-editor-button')).find(function(button){return button.textContent.trim()==='Save'}),saveAsNew:!!Array.from(document.querySelectorAll('.layout-editor-button')).find(function(button){return button.textContent.includes('Save as new')})};");
+    check('custom layout editor opens with drag and resize controls', editorControls.slots > 0 && editorControls.handles >= 8 && editorControls.save && editorControls.saveAsNew, JSON.stringify(editorControls));
+    const editorPositionBefore = await js("return document.querySelector('.layout-editor-slot.kind-camera')?.style.left || ''");
+    await js("var slot=document.querySelector('.layout-editor-slot.kind-camera');if(slot){slot.focus();slot.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}));}");
+    const editorPositionAfter = await wait('custom layout keyboard nudge', async () => js("return document.querySelector('.layout-editor-slot.kind-camera')?.style.left || ''"), 5000);
+    check('custom layout editor nudges a camera slot with the keyboard', editorPositionAfter !== editorPositionBefore, JSON.stringify({before:editorPositionBefore,after:editorPositionAfter}));
+    await js("document.querySelector('.layout-editor-add-wrap > button')?.click();");
+    await wait('custom layout add menu', async () => (await driver.findElements(By.css('.layout-editor-add-menu.open'))).length === 1, 5000);
+    await js("Array.from(document.querySelectorAll('.layout-editor-add-menu button')).find(function(button){return button.textContent.includes('Media slot')})?.click();");
+    const editorWithMedia = await wait('custom layout media slot', async () => js("return document.querySelectorAll('.layout-editor-slot.kind-media').length"), 5000);
+    check('custom layout editor adds a media slot', editorWithMedia > 0, String(editorWithMedia));
+    await js("Array.from(document.querySelectorAll('.layout-editor-button')).find(function(button){return button.textContent.trim()==='Save'})?.click();");
+    await wait('custom layout save', async () => (await driver.findElements(By.css('.layout-editor-overlay'))).length === 0, 5000);
+    const savedCustomLayout = await js("var scenes=JSON.parse(localStorage.getItem('studioflow.studioScenes')||'[]');var active=JSON.parse(localStorage.getItem('studioflow.activeSceneId')||'\"\"');return scenes.find(function(scene){return scene.id===active;})?.customLayout||null;");
+    check('custom layout editor saves geometry into the active scene', Boolean(savedCustomLayout) && savedCustomLayout.slots.some((slot) => slot.kind === 'media'), JSON.stringify(savedCustomLayout));
+  } else {
+    check('custom layout editor opens with drag and resize controls', false, 'Edit layout button missing');
+    check('custom layout editor nudges a camera slot with the keyboard', false, 'Edit layout button missing');
+    check('custom layout editor adds a media slot', false, 'Edit layout button missing');
+    check('custom layout editor saves geometry into the active scene', false, 'Edit layout button missing');
+  }
   const sceneOptions = await driver.findElements(By.css('.my-scenes-row button[aria-label="Scene options"]'));
   if (sceneOptions.length) {
     await sceneOptions[0].click();
