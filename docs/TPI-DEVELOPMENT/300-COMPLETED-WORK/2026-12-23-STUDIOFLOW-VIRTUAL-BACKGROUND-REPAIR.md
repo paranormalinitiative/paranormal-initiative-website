@@ -11,11 +11,12 @@ The previous implementation applied a CSS blur to the entire camera element. Sta
 ## Implementation
 
 - Added the pinned `@mediapipe/selfie_segmentation` runtime to the authoritative StudioFlow source.
-- Added the MediaPipe model and WASM runtime assets under `/studio/mediapipe/`.
+- Added the MediaPipe model, loader JavaScript, and WASM runtime assets under `/studio/mediapipe/`.
 - Added a processed camera canvas that uses the segmentation mask to keep the presenter sharp.
 - `Blur camera` now draws a blurred copy of the camera outside the presenter mask.
 - Built-in stage backgrounds now draw outside the presenter mask in the visible preview, live stage, and program compositor.
 - The compositor falls back to the raw camera frame until the processed canvas is ready.
+- Selected MediaPipe CPU inference for Firefox compatibility; the WebGL graph could initialize without returning a mask for a MediaStream-backed camera.
 - Added source checks that reject the old whole-camera CSS blur shortcut.
 
 ## Verification

@@ -4,13 +4,13 @@
   "description": "Release baseline for the StudioFlow operating-system-default microphone selection, explicit device persistence, stale-device fallback, RØDE virtual-route guidance, quiet external microphone meter repairs, suspended Firefox microphone-meter recovery on the existing analyser context, post-volume host meter behavior and theme-independent green signal fill; permanent-deletion acknowledgement repair; Voice FX worklet readiness and processed-track validation; functional Visual Effects preview/compositor controls with presenter segmentation, background blur, and stage replacement; Add Destination manual fallback when provider OAuth is not configured; Nova Edit entrypoint, saved-presentation Add to Production bridge, and structured Nova presentation production compositor; protected destination workflow; connected YouTube/Facebook Live destination creation; canonical TPI website navigation from independent-host exits; and relay readiness preflight before provider live-ingest creation. Device diagnostics remain silent; host program meters and program mix follow Mic volume; deletion safety gates remain enforced; provider credentials remain server-side; provider live ingests are not created when the approved RTMP relay is unavailable.",
   "source": {
     "repository": "/Users/toddknipple/Documents/StudioFlow/web",
-    "approvedCommit": "a1ed8520241651dc65ad6c312227631d4cc969d2",
+    "approvedCommit": "51d084c6b0744efa30337b65138511e6a32821ae",
     "previousApprovedCommit": "2b0a8d1b4b2889de44367f103a8fa52f66cd2483"
   },
   "expectedAssets": {
     "javaScript": {
-      "name": "index-CzEph3yF.js",
-      "sha256": "be7753ddb7b39f8878ac07ecddcc54a10b7c6cf2b14a4b3b42c5ada886c2d057"
+      "name": "index-Cz5t9LDP.js",
+      "sha256": "a67fb992ea2224f98fe8416743804333dcd7c7a5a397436ffdcd82a5fb977268"
     },
     "css": {
       "name": "index-Dgk1L5oe.css",
