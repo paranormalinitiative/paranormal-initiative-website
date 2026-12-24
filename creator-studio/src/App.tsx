@@ -69,6 +69,7 @@ import type { SelfieSegmentation as SelfieSegmentationType } from "@mediapipe/se
 import { StudioMedia, useMediaDevices } from "./useMediaDevices";
 import type { AudioProcessingSettings, CameraResolution } from "./useMediaDevices";
 import { VoiceFxPanel, VoiceFxSettingsPanel } from "./VoiceFxPanel";
+import { createDefaultCustomLayout, LayoutEditor, type StudioCustomLayout, type StudioLayoutSlot, type LayoutSlotKind } from "./LayoutEditor";
 import { NovaEditView } from "./NovaEditView";
 import { drawNovaPresentationSlide, parseStudioNovaPresentation, type StudioNovaPresentation } from "./novaPresentationRenderer";
 import { NotesView } from "./NotesView";
@@ -634,6 +635,7 @@ type StudioScene = {
   kind: SceneKind;
   title: string;
   layout?: string;
+  customLayout?: StudioCustomLayout;
 };
 
 type ScenePanelItemKind = "intro" | "timer" | "scene" | "music" | "video-clip" | "outro" | "teleprompter-script" | "nova-presentation";
@@ -783,6 +785,7 @@ type PresentedMedia = {
 
 type StudioCompositeState = {
   activeScene?: StudioScene;
+  customLayout?: StudioCustomLayout;
   activeVideoClipUrl?: string;
   presentedMediaKind?: PresentedMedia["kind"];
   presentedMediaUrl?: string;
@@ -1034,6 +1037,38 @@ function getLayoutKey(layout?: string): StageLayoutKey {
     default:
       return "speaker";
   }
+}
+
+function customLayoutSlot(layout: StudioCustomLayout | undefined, kind: LayoutSlotKind) {
+  return layout?.slots.find((slot) => slot.kind === kind);
+}
+
+function customLayoutSlotStyle(layout: StudioCustomLayout | undefined, kind: LayoutSlotKind, index = 0, total = 1): CSSProperties | undefined {
+  const slot = customLayoutSlot(layout, kind);
+  if (!slot) return undefined;
+  if (kind === "guest-grid" && total > 1) {
+    const columns = total <= 2 ? total : Math.ceil(Math.sqrt(total));
+    const rows = Math.ceil(total / columns);
+    const gap = 1.5;
+    const width = (slot.width - gap * (columns - 1)) / columns;
+    const height = (slot.height - gap * (rows - 1)) / rows;
+    return {
+      position: "absolute",
+      left: `${slot.x + (index % columns) * (width + gap)}%`,
+      top: `${slot.y + Math.floor(index / columns) * (height + gap)}%`,
+      width: `${width}%`,
+      height: `${height}%`,
+      zIndex: slot.zIndex
+    };
+  }
+  return {
+    position: "absolute",
+    left: `${slot.x}%`,
+    top: `${slot.y}%`,
+    width: `${slot.width}%`,
+    height: `${slot.height}%`,
+    zIndex: slot.zIndex
+  };
 }
 
 const defaultProfile: StudioProfile = {
@@ -6111,6 +6146,8 @@ function StudioView({
   // and only appears in the program after clicking "Add to stage". That keeps
   // the stage clean for backgrounds, lower thirds, and branding until then.
   const [hostOnStage, setHostOnStage] = useState(false);
+  const [layoutEditorOpen, setLayoutEditorOpen] = useState(false);
+  const [layoutEditorDraft, setLayoutEditorDraft] = useState<StudioCustomLayout | null>(null);
   // Layout name badge flashes briefly when the layout changes, then fades out.
   const [layoutLabelVisibleUntil, setLayoutLabelVisibleUntil] = useState(0);
   // Golden seven-segment countdown ring (StreamYard-style rundown timer):
@@ -6710,6 +6747,7 @@ function StudioView({
     stream: remoteGuestStreams[guest.id] ?? null
   }));
   const activeScene = scenes.find((scene) => scene.id === activeSceneId) ?? scenes.find((scene) => scene.kind === "demo");
+  const activeCustomLayout = layoutEditorDraft ?? activeScene?.customLayout;
 
   useEffect(() => {
     if (!extraCameraOpen) return;
@@ -7937,6 +7975,7 @@ function StudioView({
       activeComment,
       activeOverlayUrl: activeOverlay?.previewUrl,
       activeScene,
+      customLayout: activeCustomLayout,
       activeVideoClipUrl,
       presentedMediaKind: presentedMedia?.kind,
       presentedMediaUrl: presentedMedia?.url,
@@ -7971,7 +8010,7 @@ function StudioView({
       stagedGuests: stagedGuestComposites,
       userStream: media.userStream
     };
-  }, [activeBanner, activeComment, activeNovaPresentation, activeNovaSlideIndex, activeOverlay?.previewUrl, activeScene, activeVideoClipUrl, cameraMirrored, customBackground?.previewUrl, customBackgroundIsVideo, customLogo?.previewUrl, extraCameraOnStage, generalSettings.showAudioAvatars, generalSettings.showInformativeMessages, generalSettings.shiftVideosForOverlays, hostOnStage, layoutLabelVisibleUntil, logoPlacement, media.cameraEnabled, media.extraCameraStream, media.screenStream, media.userStream, preRecordedVideoUrl, presentedMedia, presentedPdfCanvas, profile, ringTimer.duration, ringTimer.theme, scrollAcrossTicker, selectedBackground, showLogo, stagedGuestComposites, styleSettings, visualEffects, widgetNow, widgetSettings]);
+  }, [activeBanner, activeComment, activeCustomLayout, activeNovaPresentation, activeNovaSlideIndex, activeOverlay?.previewUrl, activeScene, activeVideoClipUrl, cameraMirrored, customBackground?.previewUrl, customBackgroundIsVideo, customLogo?.previewUrl, extraCameraOnStage, generalSettings.showAudioAvatars, generalSettings.showInformativeMessages, generalSettings.shiftVideosForOverlays, hostOnStage, layoutLabelVisibleUntil, logoPlacement, media.cameraEnabled, media.extraCameraStream, media.screenStream, media.userStream, preRecordedVideoUrl, presentedMedia, presentedPdfCanvas, profile, ringTimer.duration, ringTimer.theme, scrollAcrossTicker, selectedBackground, showLogo, stagedGuestComposites, styleSettings, visualEffects, widgetNow, widgetSettings]);
 
   // Ring timer lifecycle: the canvas draws its own fade-out after zero, then
   // the timer returns to idle.
@@ -9263,15 +9302,51 @@ function StudioView({
     );
   }
 
+  function openLayoutEditor() {
+    const scene = scenes.find((item) => item.id === activeSceneId && item.kind === "demo")
+      ?? scenes.find((item) => item.kind === "demo");
+    if (!scene) return;
+    if (scene.id !== activeSceneId) setActiveSceneId(scene.id);
+    setLayoutEditorDraft(scene.customLayout ?? createDefaultCustomLayout());
+    setLayoutEditorOpen(true);
+  }
+
+  function closeLayoutEditor() {
+    setLayoutEditorDraft(null);
+    setLayoutEditorOpen(false);
+  }
+
+  function resetLayoutEditor() {
+    setLayoutEditorDraft(createDefaultCustomLayout());
+  }
+
+  function saveLayoutEditor(asNew = false) {
+    if (!layoutEditorDraft) return;
+    const name = asNew
+      ? window.prompt("Name this custom layout", layoutEditorDraft.name || "Custom layout")?.trim()
+      : layoutEditorDraft.name;
+    if (asNew && !name) return;
+    const nextLayout: StudioCustomLayout = {
+      ...layoutEditorDraft,
+      id: asNew ? `custom-layout-${Date.now()}` : layoutEditorDraft.id,
+      name: (name || "Custom layout").slice(0, 80)
+    };
+    setScenes((items) => items.map((scene) => (
+      scene.id === activeSceneId && scene.kind === "demo"
+        ? { ...scene, layout: `Custom: ${nextLayout.name}`, customLayout: nextLayout }
+        : scene
+    )));
+    setLayoutEditorDraft(null);
+    setLayoutEditorOpen(false);
+  }
+
   function editSceneLayout(item: ScenePanelItem) {
     const scene = panelScene(item) ?? scenes.find((candidate) => candidate.kind === "demo");
     if (!scene || scene.kind !== "demo") return;
     setScenePanelMenuId(null);
     selectScene(scene);
-    window.requestAnimationFrame(() => {
-      layoutStripRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
-      layoutStripRef.current?.querySelector<HTMLButtonElement>(".layout-button")?.focus();
-    });
+    setLayoutEditorDraft(scene.customLayout ?? createDefaultCustomLayout());
+    setLayoutEditorOpen(true);
   }
 
   function getAudioContext() {
@@ -10269,7 +10344,32 @@ function StudioView({
     context.restore();
   }
 
-  function getProgramParticipantRects(count: number, width: number, height: number, layout: StageLayoutKey) {
+  function getProgramParticipantRects(count: number, width: number, height: number, layout: StageLayoutKey, customLayout?: StudioCustomLayout) {
+    if (customLayout?.slots.length) {
+      const camera = customLayoutSlot(customLayout, "camera") ?? customLayout.slots[0];
+      const guestGrid = customLayoutSlot(customLayout, "guest-grid") ?? camera;
+      const toPixels = (slot: StudioLayoutSlot) => ({
+        x: width * slot.x / 100,
+        y: height * slot.y / 100,
+        width: width * slot.width / 100,
+        height: height * slot.height / 100
+      });
+      const cameraRect = camera ? toPixels(camera) : { x: 0, y: 0, width, height };
+      const guestRect = guestGrid ? toPixels(guestGrid) : cameraRect;
+      if (count <= 1) return [cameraRect];
+      const guestCount = count - 1;
+      const columns = guestCount <= 2 ? guestCount : Math.ceil(Math.sqrt(guestCount));
+      const rows = Math.ceil(guestCount / columns);
+      const gap = Math.min(16, guestRect.width * 0.02);
+      const tileWidth = (guestRect.width - gap * (columns - 1)) / columns;
+      const tileHeight = (guestRect.height - gap * (rows - 1)) / rows;
+      return [cameraRect, ...Array.from({ length: guestCount }, (_, index) => ({
+        x: guestRect.x + (index % columns) * (tileWidth + gap),
+        y: guestRect.y + Math.floor(index / columns) * (tileHeight + gap),
+        width: tileWidth,
+        height: tileHeight
+      }))];
+    }
     // StreamYard parity: landscape split/grid frames are 16:9 tiles,
     // letterboxed and centered with the background visible around them.
     // Portrait canvases stack full-width frames edge to edge instead.
@@ -10428,7 +10528,7 @@ function StudioView({
     height: number,
     layout: StageLayoutKey
   ) {
-    const rects = getProgramParticipantRects(participants.length, width, height, layout);
+    const rects = getProgramParticipantRects(participants.length, width, height, layout, compositeStateRef.current.customLayout);
     participants.forEach((participant, index) => {
       const rect = rects[index];
       if (rect) drawParticipantTile(context, participant, rect);
@@ -12706,9 +12806,9 @@ function drawProgramFrame(
               )}
             </div>
           ) : activeScene?.kind === "demo" && (stageHasHost || stageHasRemoteGuests || extraCameraOnStage) ? (
-            <div className={`program-live-grid layout-${getLayoutKey(activeScene?.layout)} count-${(stageHasHost ? 1 : 0) + stagedGuests.length + (extraCameraOnStage ? 1 : 0)}`}>
+            <div className={`program-live-grid layout-${getLayoutKey(activeScene?.layout)} count-${(stageHasHost ? 1 : 0) + stagedGuests.length + (extraCameraOnStage ? 1 : 0)}${activeCustomLayout ? " custom-layout" : ""}`}>
               {stageHasHost && (
-                <div className="program-live-tile">
+                <div className="program-live-tile" style={customLayoutSlotStyle(activeCustomLayout, "camera")}>
                   {virtualBackgroundActive ? (
                     <VirtualBackgroundCanvas ref={virtualBackgroundCanvasRef} stream={media.cameraEnabled ? media.userStream : null} backgroundId={visualEffects.backgroundId} className="program-live-video" mirrored={cameraMirrored} />
                   ) : (
@@ -12723,10 +12823,10 @@ function drawProgramFrame(
                   )}
                 </div>
               )}
-              {stagedGuests.map((guest) => {
+              {stagedGuests.map((guest, guestIndex) => {
                 const remoteStream = remoteGuestStreams[guest.id] ?? null;
                 return (
-                  <div className="program-live-tile" key={guest.id}>
+                  <div className="program-live-tile" key={guest.id} style={customLayoutSlotStyle(activeCustomLayout, "guest-grid", guestIndex, stagedGuests.length)}>
                     <StreamVideo stream={guest.cameraEnabled ? remoteStream : null} className="program-live-video" />
                     {generalSettings.showAudioAvatars && (!remoteStream || !guest.cameraEnabled) && <div className={`program-live-avatar ${styleSettings.cameraFallbackStyle}`}>{getInitials(guest.displayName)}</div>}
                     {styleSettings.showDisplayNames && (
@@ -12739,7 +12839,7 @@ function drawProgramFrame(
                 );
               })}
               {extraCameraOnStage && (
-                <div className="program-live-tile">
+                <div className="program-live-tile" style={customLayoutSlotStyle(activeCustomLayout, "camera")}>
                   <StreamVideo stream={media.extraCameraStream} className="program-live-video" />
                   <div className={`program-live-nameplate theme-${styleSettings.theme} ${styleSettings.roundedCorners ? "" : "square"}`} style={getStyleCssVariables(styleSettings)}>Extra camera</div>
                 </div>
@@ -12820,27 +12920,43 @@ function drawProgramFrame(
             </div>
           )}
           {streamingState === "error" && streamingError && <div className="stage-error live-error">{streamingError}</div>}
+          {layoutEditorOpen && layoutEditorDraft && (
+            <LayoutEditor
+              layout={layoutEditorDraft}
+              onChange={setLayoutEditorDraft}
+              onSave={() => saveLayoutEditor(false)}
+              onSaveAsNew={() => saveLayoutEditor(true)}
+              onCancel={closeLayoutEditor}
+              onReset={resetLayoutEditor}
+            />
+          )}
         </div>
-        <div ref={layoutStripRef} className="layout-strip" aria-label="Video layout editor" data-tpi-layout-editor="true" tabIndex={-1}>
-          {layoutOptions.map((layout) => {
-            return (
-              <button
-                aria-label={layout}
-                aria-pressed={activeScene?.layout === layout}
-                className={`layout-button ${activeScene?.layout === layout ? "selected" : ""}`}
-                key={layout}
-                onClick={() => updateActiveSceneLayout(layout)}
-                title={layout}
-              >
-                <span className={`layout-button-preview ${getLayoutKey(layout)}`} aria-hidden="true">
-                  <span />
-                  <span />
-                  <span />
-                  <span />
-                </span>
-              </button>
-            );
-          })}
+        <div className="layout-controls-row">
+          <div ref={layoutStripRef} className="layout-strip" aria-label="Video layout editor" data-tpi-layout-editor="true" tabIndex={-1}>
+            {layoutOptions.map((layout) => {
+              return (
+                <button
+                  aria-label={layout}
+                  aria-pressed={activeScene?.layout === layout}
+                  className={`layout-button ${activeScene?.layout === layout ? "selected" : ""}`}
+                  key={layout}
+                  onClick={() => updateActiveSceneLayout(layout)}
+                  title={layout}
+                  type="button"
+                >
+                  <span className={`layout-button-preview ${getLayoutKey(layout)}`} aria-hidden="true">
+                    <span />
+                    <span />
+                    <span />
+                    <span />
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+          <button className={`layout-edit-button ${layoutEditorOpen ? "active" : ""}`} onClick={openLayoutEditor} type="button" aria-label="Edit custom video layout">
+            <Pencil size={15} /> Edit layout
+          </button>
         </div>
         <div className="participants">
           <div
