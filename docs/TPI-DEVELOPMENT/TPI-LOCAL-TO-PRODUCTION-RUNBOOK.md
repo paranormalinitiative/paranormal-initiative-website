@@ -67,6 +67,24 @@ finish with `READY`. `release:production` must finish with
 ## Latest verified release record
 
 The latest verified release is website source commit
+`6c897fa10c8c9a48652cb68bf62fe2ea5c54acc1` with Creator Studio source commit
+`4688e8bdb1f6953b2ea22c58319402aae5fda05c`. Release
+`rel-6c897fa10c8c-84f8f531c2cc` deployed on 2026-12-24. The independent
+`tpi-studioflow` service is version `0b82f143-134f-4efa-8af3-48f39245aba0`,
+`tpi-nova` is version `cbc3c33f-9241-4d91-9480-5ee0fb400b51`, and the website
+Worker is version `f44fe32e-617b-415d-9be8-c0425e521a88` at 100% traffic. The
+rollback target for the website Worker is
+`a4e46ccd-ac21-4ef9-9877-f65ec44a8582`.
+
+This release passed 40 certified preflight gates, anonymous production smoke
+10/10, and isolated live Firefox Developer Edition acceptance 67/67. The
+custom-layout source contract passed 9/9 and the official local Firefox
+interaction regression passed 36/36. It made no production schema migration,
+R2 deletion, Crossroads mutation, or owner browser-storage change. The
+detailed record is
+`300-COMPLETED-WORK/2026-12-24-STUDIOFLOW-CINEMA-LAYOUT-AND-CUSTOM-TRAY-REPAIR.md`.
+
+The latest verified release is website source commit
 `7343559ea5e71d94c220f030c0003d82c1172339` with Creator Studio source commit
 `a8a32463589af9ebde9f073edc7b1ffc637d956f`. Release
 `rel-7343559ea5e7-e68e3cd4918c` deployed on 2026-12-24. The independent

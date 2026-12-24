@@ -4,6 +4,27 @@ Status: ACTIVE / CANONICAL
 
 Last verified: 2026-12-24
 
+## Latest verified StudioFlow Cinema and custom layout tray repair release — 2026-12-24
+
+Cinema is live without the dark overlay that was covering the real program
+background. Saved custom layouts are also restored into the layout tray during
+workspace hydration, including layouts represented by older Scene-only
+geometry. `Save as new` persists the custom-layout catalog and active Scene
+synchronously, then forces the workspace save before the editor closes.
+
+Release `rel-6c897fa10c8c-84f8f531c2cc` is live. The authoritative StudioFlow
+source commit is `4688e8bdb1f6953b2ea22c58319402aae5fda05c`; the website release
+commit is `6c897fa10c8c9a48652cb68bf62fe2ea5c54acc1`; and the staged bundle uses
+`studio/assets/index-gHmGYW3s.js` and `studio/assets/index-kmSFspS3.css`.
+
+The website Worker is `f44fe32e-617b-415d-9be8-c0425e521a88`, StudioFlow is
+`0b82f143-134f-4efa-8af3-48f39245aba0`, and Nova is
+`cbc3c33f-9241-4d91-9480-5ee0fb400b51`. Tier 1 preflight passed 40 certified
+gates; the custom-layout source contract passed 9/9; official local Firefox
+acceptance passed 36/36; production smoke passed 10/10; and live isolated
+Firefox acceptance passed 67/67. The detailed completion record is
+`300-COMPLETED-WORK/2026-12-24-STUDIOFLOW-CINEMA-LAYOUT-AND-CUSTOM-TRAY-REPAIR.md`.
+
 ## Latest verified StudioFlow saved custom layout catalog release — 2026-12-24
 
 Saved custom layouts are live in release `rel-7343559ea5e7-e68e3cd4918c`.

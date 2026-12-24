@@ -1,5 +1,27 @@
 # TPI Current Development Status
 
+## 2026-12-24 — StudioFlow Cinema background and custom layout tray repair
+
+Status: **DEPLOYED AND LIVE VERIFIED.**
+
+Cinema no longer paints an opaque dark overlay over the real program
+background. The custom-layout tray also remains available after workspace
+hydration and refresh: it now derives saved layouts from both the dedicated
+`studioflow.customLayouts` catalog and legacy Scene geometry. `Save as new`
+writes the catalog and Scene slices before closing the editor and forces the
+workspace save, so a refresh cannot race the debounced save.
+
+Release `rel-6c897fa10c8c-84f8f531c2cc` deployed website Worker
+`f44fe32e-617b-415d-9be8-c0425e521a88`, StudioFlow Worker
+`0b82f143-134f-4efa-8af3-48f39245aba0`, and Nova Worker
+`cbc3c33f-9241-4d91-9480-5ee0fb400b51`. The authoritative StudioFlow source
+commit is `4688e8bdb1f6953b2ea22c58319402aae5fda05c`, with website release
+commit `6c897fa10c8c9a48652cb68bf62fe2ea5c54acc1`. Tier 1 preflight passed 40
+certified gates; the custom-layout source contract passed 9/9; official local
+Firefox acceptance passed 36/36; production smoke passed 10/10; and live
+isolated Firefox acceptance passed 67/67. See
+[StudioFlow Cinema and custom layout tray repair](300-COMPLETED-WORK/2026-12-24-STUDIOFLOW-CINEMA-LAYOUT-AND-CUSTOM-TRAY-REPAIR.md).
+
 ## 2026-12-24 — StudioFlow saved custom layout catalog repair
 
 Status: **DEPLOYED AND LIVE VERIFIED.**
