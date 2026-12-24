@@ -306,10 +306,10 @@ try {
     check('stage layout buttons update the active scene', layoutState === 'Cinema layout', String(layoutState));
     const layoutVisual = await wait('single-participant layout framing', async () => js("var grid=document.querySelector('.program-live-grid'); var button=document.querySelector('.layout-strip .layout-button[aria-label=\"Cinema layout\"]'); if(!grid || !button || button.getAttribute('aria-pressed') !== 'true') return null; var style=getComputedStyle(grid); return {className:grid.className,padding:style.padding,backgroundImage:style.backgroundImage,hostOnStage:!!document.querySelector('.owner-participant-card.on-stage'),activeScene:JSON.parse(localStorage.getItem('studioflow.studioScenes')||'[]').find(function(scene){return scene.id===JSON.parse(localStorage.getItem('studioflow.activeSceneId')||'\"\"');})?.layout||null};"), 5000).catch(() => null);
     const layoutDebug = layoutVisual ?? await js("var grid=document.querySelector('.program-live-grid');var button=document.querySelector('.layout-strip .layout-button[aria-label=\"Cinema layout\"]');return {gridClass:grid?.className||null,pressed:button?.getAttribute('aria-pressed')||null,hostOnStage:!!document.querySelector('.owner-participant-card.on-stage'),activeScene:JSON.parse(localStorage.getItem('studioflow.studioScenes')||'[]').find(function(scene){return scene.id===JSON.parse(localStorage.getItem('studioflow.activeSceneId')||'\"\"');})?.layout||null};");
-    check('single-participant Cinema layout changes stage framing', Boolean(layoutVisual) && layoutVisual.padding !== '0px' && layoutVisual.backgroundImage !== 'none', JSON.stringify(layoutDebug));
+    check('single-participant Cinema layout changes stage framing without a dark overlay', Boolean(layoutVisual) && layoutVisual.padding !== '0px' && layoutVisual.backgroundImage === 'none' && layoutVisual.backgroundColor === 'rgba(0, 0, 0, 0)', JSON.stringify(layoutDebug));
   } else {
     check('stage layout buttons update the active scene', false, 'layout button missing');
-    check('single-participant Cinema layout changes stage framing', false, 'layout button missing');
+    check('single-participant Cinema layout changes stage framing without a dark overlay', false, 'layout button missing');
   }
   const editLayoutButton = await driver.findElements(By.css('.layout-edit-button[aria-label="Edit custom video layout"]'));
   if (editLayoutButton.length) {
@@ -334,6 +334,10 @@ try {
     const customLayoutCatalog = await js("var layouts=JSON.parse(localStorage.getItem('studioflow.customLayouts')||'[]');var button=document.querySelector('.layout-strip .layout-button[aria-label=\"Custom: TPI custom layout\"]');return {saved:layouts.some(function(layout){return layout.name==='TPI custom layout'&&layout.slots.some(function(slot){return slot.kind==='media';});}),button:!!button,pressed:button?.getAttribute('aria-pressed')||null};");
     check('custom layout editor saves geometry into the active scene', Boolean(savedCustomLayout) && savedCustomLayout.slots.some((slot) => slot.kind === 'media'), JSON.stringify(savedCustomLayout));
     check('Save as new adds the custom layout to the layout tray', customLayoutCatalog.saved && customLayoutCatalog.button && customLayoutCatalog.pressed === 'true', JSON.stringify(customLayoutCatalog));
+    await driver.navigate().refresh();
+    await wait('custom layout tray after refresh', async () => (await driver.findElements(By.css('.layout-strip .layout-button[aria-label="Custom: TPI custom layout"]'))).length === 1, 10000);
+    const refreshedCustomLayout = await js("var layouts=JSON.parse(localStorage.getItem('studioflow.customLayouts')||'[]');var button=document.querySelector('.layout-strip .layout-button[aria-label=\"Custom: TPI custom layout\"]');return {stored:layouts.some(function(layout){return layout.name==='TPI custom layout';}),visible:!!button,pressed:button?.getAttribute('aria-pressed')||null};");
+    check('saved custom layout remains in the layout tray after refresh', refreshedCustomLayout.stored && refreshedCustomLayout.visible && refreshedCustomLayout.pressed === 'true', JSON.stringify(refreshedCustomLayout));
   } else {
     check('custom layout editor opens with drag and resize controls', false, 'Edit layout button missing');
     check('custom layout editor keeps the main program stage visible', false, 'Edit layout button missing');

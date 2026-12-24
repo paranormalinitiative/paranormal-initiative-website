@@ -6375,6 +6375,12 @@ function StudioView({
       // keys are co-owned by the maintained media bridges, which write them
       // directly; a dispatch-time snapshot could otherwise be written back over
       // a newer bridge write and silently discard assigned sounds.
+      const restoredScenes = readStoredValue<StudioScene[]>(storageKeys.studioScenes, defaultStudioScenes);
+      setScenes((current) => sameStoredValue(current, restoredScenes) ? current : restoredScenes);
+      setCustomLayouts((current) => {
+        const next = customLayoutsFromStorage(restoredScenes);
+        return sameStoredValue(current, next) ? current : next;
+      });
       setActiveSceneId((current) => {
         // Intro and Outro are transient manual previews. Their scene ID is
         // intentionally written while the preview is active so the rest of

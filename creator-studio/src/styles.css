@@ -1452,7 +1452,7 @@ details summary {
 .program-live-grid.layout-cinema {
   display: block;
   padding: 7% 9%;
-  background: linear-gradient(180deg, rgba(0, 0, 0, 0.78) 0 11%, transparent 11% 89%, rgba(0, 0, 0, 0.78) 89% 100%);
+  background: transparent;
 }
 
 .program-live-grid.layout-cinema .program-live-tile:first-child {
@@ -1534,7 +1534,7 @@ details summary {
 .program-live-grid.count-1.layout-cinema {
   display: block;
   padding: 7% 9%;
-  background: linear-gradient(180deg, rgba(0, 0, 0, 0.78) 0 11%, transparent 11% 89%, rgba(0, 0, 0, 0.78) 89% 100%);
+  background: transparent;
 }
 
 .program-live-grid.count-1.layout-cinema .program-live-tile:first-child {

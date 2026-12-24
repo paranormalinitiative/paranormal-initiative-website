@@ -54,6 +54,16 @@ check("saved custom layouts are cataloged beside the built-in layouts", () => {
   assert.match(app, /setCustomLayouts\(nextCustomLayouts\)/);
   assert.match(app, /allLayoutOptions\.map\(\(layout\)/);
 });
+check("workspace hydration restores saved custom layouts into the tray", () => {
+  assert.match(app, /const restoredScenes = readStoredValue<StudioScene\[\]>\(storageKeys\.studioScenes/);
+  assert.match(app, /setCustomLayouts\(\(current\) => \{/);
+  assert.match(app, /customLayoutsFromStorage\(restoredScenes\)/);
+});
+check("Cinema layout leaves the real stage background visible", () => {
+  assert.match(styles, /\.program-live-grid\.layout-cinema[\s\S]*?background: transparent;/);
+  assert.match(styles, /\.program-live-grid\.count-1\.layout-cinema[\s\S]*?background: transparent;/);
+  assert.doesNotMatch(styles, /rgba\(0, 0, 0, 0\.78\)/);
+});
 
 const failed = checks.filter((item) => !item.passed);
 console.log(JSON.stringify({ suite: "TPI-STUDIOFLOW-CUSTOM-LAYOUT-EDITOR", status: failed.length ? "FAIL" : "PASS", passed: checks.length - failed.length, total: checks.length, failed: failed.length }, null, 2));
