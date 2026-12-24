@@ -273,6 +273,14 @@ try {
   check('Voice FX remains available inside Studio', (await driver.findElements(By.css('.voice-fx-panel'))).length > 0);
   const fxReady = await wait('Voice FX processor becomes ready', async () => js("return document.querySelector('.voice-fx-status.ready')?.textContent || ''"), 25000).catch(() => '');
   check('in-Studio Voice FX initializes with synthetic microphone', Boolean(fxReady), fxReady);
+  const robot = await js("return Array.from(document.querySelectorAll('.voice-fx-pad')).find(button => button.textContent.includes('Robot')) || null");
+  if (robot) {
+    await js("Array.from(document.querySelectorAll('.voice-fx-pad')).find(button => button.textContent.includes('Robot'))?.click();");
+    const fxActive = await wait('Voice FX effect activation', async () => js("var panel=document.querySelector('.voice-fx-panel');return panel && panel.querySelector('.voice-fx-quick-status small')?.textContent==='Active' && panel.querySelector('.voice-fx-status.ready')"), 10000).catch(() => false);
+    check('Voice FX effect can be enabled after processor startup', Boolean(fxActive) && !(await js("return !!document.querySelector('.voice-fx-error')")), await js("return document.querySelector('.voice-fx-error')?.textContent || document.querySelector('.voice-fx-status')?.textContent || ''"));
+  } else {
+    check('Voice FX effect can be enabled after processor startup', false, 'Robot Voice FX preset missing');
+  }
   const hostOptions = await driver.findElements(By.css('.owner-participant-card .scene-menu-trigger'));
   if (hostOptions.length) {
     await hostOptions[0].click();
@@ -290,6 +298,27 @@ try {
     check('stage layout buttons update the active scene', layoutState === 'Cinema layout', String(layoutState));
   } else {
     check('stage layout buttons update the active scene', false, 'layout button missing');
+  }
+  const sceneOptions = await driver.findElements(By.css('.my-scenes-row button[aria-label="Scene options"]'));
+  if (sceneOptions.length) {
+    await sceneOptions[0].click();
+    await button('Video Clip');
+    const videoClipRow = await wait('custom video scene row', async () => js("return document.querySelector('[data-production-kind=video-clip]')"), 5000).catch(() => null);
+    if (videoClipRow) {
+      await js("document.querySelector('[data-production-kind=video-clip] .scene-item-menu-trigger')?.click();");
+      const editVideoLayout = await wait('custom video layout action', async () => js("return Array.from(document.querySelectorAll('.scene-item-context-menu button')).find(button => button.textContent.includes('Edit Video Layout')) || null"), 5000).catch(() => null);
+      if (editVideoLayout) {
+        await js("Array.from(document.querySelectorAll('.scene-item-context-menu button')).find(button => button.textContent.includes('Edit Video Layout'))?.click();");
+        const editorFocused = await wait('custom video layout editor focus', async () => js("return document.querySelector('[data-tpi-layout-editor=true]')?.contains(document.activeElement)"), 5000).catch(() => false);
+        check('custom video menu opens the video layout editor', Boolean(editorFocused), 'layout editor did not receive focus');
+      } else {
+        check('custom video menu opens the video layout editor', false, 'Edit Video Layout action missing');
+      }
+    } else {
+      check('custom video menu opens the video layout editor', false, 'custom video row missing');
+    }
+  } else {
+    check('custom video menu opens the video layout editor', false, 'Scene options button missing');
   }
   const bannersTab = await driver.findElements(By.css('[data-studio-panel-tab="Banners"]'));
   if (bannersTab.length) {

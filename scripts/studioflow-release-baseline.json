@@ -1,16 +1,16 @@
 {
   "schemaVersion": 1,
-  "recordedDirective": "2026-12-03-STUDIOFLOW-NOVA-PRESENTATION-COMPOSITOR",
-  "description": "Release baseline for the StudioFlow operating-system-default microphone selection, explicit device persistence, stale-device fallback, RØDE virtual-route guidance, quiet external microphone meter repairs, suspended Firefox microphone-meter recovery on the existing analyser context, post-volume host meter behavior and theme-independent green signal fill; permanent-deletion acknowledgement repair; Voice FX worklet readiness and processed-track validation; functional Visual Effects preview/compositor controls with presenter segmentation, background blur, and stage replacement; Add Destination manual fallback when provider OAuth is not configured; Nova Edit entrypoint, saved-presentation Add to Production bridge, and structured Nova presentation production compositor; protected destination workflow; connected YouTube/Facebook Live destination creation; canonical TPI website navigation from independent-host exits; and relay readiness preflight before provider live-ingest creation. Device diagnostics remain silent; host program meters and program mix follow Mic volume; deletion safety gates remain enforced; provider credentials remain server-side; provider live ingests are not created when the approved RTMP relay is unavailable.",
+  "recordedDirective": "2026-12-24-STUDIOFLOW-VOICE-FX-AND-LAYOUT-REPAIR",
+  "description": "Release baseline for the StudioFlow Voice FX activation and video layout editor repair. Voice FX resolves mounted worklet assets at runtime, survives suspended Firefox startup until a user gesture activates the processor, applies output gain to the processed graph, and exposes explicit activation feedback. The video layout editor remains usable when a clip row is selected, scene-menu editing focuses the live layout controls, and custom video rows expose the same edit action. Existing microphone, destination, scene, Nova, deletion, and protected runtime behavior remains covered by the preceding baseline.",
   "source": {
     "repository": "/Users/toddknipple/Documents/StudioFlow/web",
-    "approvedCommit": "9ea82ee79a94d8e3db8c1bb6d50d571f71cd891b",
-    "previousApprovedCommit": "50d1d17c5d05c020f7e1aa1fbda3ad1acfe22042"
+    "approvedCommit": "ed5c65be01bae86eb9d2f6cf10fa4c60c0340cab",
+    "previousApprovedCommit": "9ea82ee79a94d8e3db8c1bb6d50d571f71cd891b"
   },
   "expectedAssets": {
     "javaScript": {
-      "name": "index-Zr47S7Ca.js",
-      "sha256": "e6614d8f962a02512d44cff043ae3648d21f3b7703cc43376b2f5cca7072ea78"
+      "name": "index-rGFsPS5j.js",
+      "sha256": "126f62cd762b5a929d5e5d07dab9f02fab53895d45516902e93f508f37258bd5"
     },
     "css": {
       "name": "index-DNUNZpYH.css",
