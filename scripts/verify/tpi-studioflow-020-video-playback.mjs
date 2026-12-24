@@ -1,8 +1,9 @@
 import { readFileSync } from "node:fs";
+import { creatorStudioFile } from "./creator-studio-source.mjs";
 
 const index = readFileSync("studio/index.html", "utf8");
 const bridge = readFileSync("studio/video-playback-reset-bridge.js", "utf8");
-const source = readFileSync(process.env.STUDIOFLOW_SOURCE ?? "/Users/toddknipple/Documents/StudioFlow/web/src/App.tsx", "utf8");
+const source = readFileSync(process.env.STUDIOFLOW_SOURCE ?? creatorStudioFile("src/App.tsx"), "utf8");
 const moduleMatch = index.match(/<script type="module" crossorigin src="([^"]+\.js)"><\/script>/);
 if (!moduleMatch) throw new Error("StudioFlow module asset is missing from studio/index.html");
 const moduleReference = moduleMatch[1];

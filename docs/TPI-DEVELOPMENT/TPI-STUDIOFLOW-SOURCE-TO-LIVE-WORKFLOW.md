@@ -2,7 +2,16 @@
 
 Status: ACTIVE / CANONICAL
 
-Last verified: 2026-11-29
+Last verified: 2026-12-24
+
+## Canonical project-folder consolidation
+
+Creator Studio source is now checked into the only maintained project folder:
+`/Users/toddknipple/Documents/GitHub/paranormal-initiative-website/creator-studio`.
+The former external `/Users/toddknipple/Documents/StudioFlow` checkout is not a
+source of truth and is scheduled for removal after the GitHub-only build and
+release gates pass. Historical path references below remain historical evidence;
+new work must not create or use another Creator Studio checkout.
 
 This document is the single operational explanation of how StudioFlow moves
 from source code to the live website. It supplements the mandatory
@@ -148,8 +157,8 @@ verification boundary and Nova save results.
 
 | Name | Exact location | Purpose | Does saving here update production? |
 | --- | --- | --- | --- |
-| StudioFlow source | `/Users/toddknipple/Documents/StudioFlow/web` | Authoritative React/TypeScript StudioFlow application | No |
-| Website repository | `/Users/toddknipple/Documents/GitHub/paranormal-initiative-website` | Deployable TPI Worker, website assets, and maintained StudioFlow bridge layer | No |
+| Creator Studio source | `/Users/toddknipple/Documents/GitHub/paranormal-initiative-website/creator-studio` | Authoritative React/TypeScript Creator Studio application | No |
+| Website repository | `/Users/toddknipple/Documents/GitHub/paranormal-initiative-website` | Canonical TPI Worker, Creator Studio source, generated assets, and maintained bridge layer | No |
 | Local website | `http://127.0.0.1:8787/` | Local integration and safety testing | No |
 | Live production | `https://paranormalinitiative.com/studio/` | User-facing acceptance target | Only after the guarded production release succeeds |
 
@@ -166,7 +175,7 @@ The authoritative owner-used StudioFlow development entry point is:
 | --- | --- |
 | Primary local development URL | `http://127.0.0.1:8787/studio/` |
 | Purpose | Owner-used StudioFlow development environment and local integration target |
-| Source repository | `/Users/toddknipple/Documents/GitHub/paranormal-initiative-website` for the local Worker, bridge layer and staged website assets; core StudioFlow source remains `/Users/toddknipple/Documents/StudioFlow/web` |
+| Source repository | `/Users/toddknipple/Documents/GitHub/paranormal-initiative-website` for the Creator Studio source, local Worker, bridge layer, and staged website assets |
 | Source branch | `codex/tpi-development` |
 | Server startup | `npm run dev:local` (`node scripts/local-dev.mjs`) |
 | Server type | Loopback-bound Cloudflare Worker running in local `workerd`, not Vite |

@@ -2,12 +2,13 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { resolve } from "node:path";
+import { creatorStudioRoot } from "./creator-studio-source.mjs";
 
 const root = resolve(import.meta.dirname, "../..");
 const read = file => readFileSync(resolve(root, file), "utf8");
 const sha256 = file => createHash("sha256").update(readFileSync(resolve(root, file))).digest("hex");
 
-const sourceRoot = "/Users/toddknipple/Documents/StudioFlow/web";
+const sourceRoot = creatorStudioRoot;
 const readSource = file => readFileSync(resolve(sourceRoot, file), "utf8");
 const studioView = readSource("src/NovaEditView.tsx");
 const studioApp = readSource("src/App.tsx");

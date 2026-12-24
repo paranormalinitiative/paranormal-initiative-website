@@ -24,10 +24,10 @@ for development or local testing.
 
 ## StudioFlow source boundary
 
-Core StudioFlow source lives in `/Users/toddknipple/Documents/StudioFlow/web`.
-The website repository's `studio/` directory is a deployable integration of its
-generated build plus maintained TPI bridge files. The complete source-to-live
-procedure is `TPI-STUDIOFLOW-SOURCE-TO-LIVE-WORKFLOW.md`.
+Core Creator Studio source lives in `creator-studio/`. The website repository's
+`studio/` directory is a deployable integration of its generated build plus
+maintained TPI bridge files. The complete source-to-live procedure is
+`TPI-STUDIOFLOW-SOURCE-TO-LIVE-WORKFLOW.md`.
 
 ### StudioFlow bridge observer boundary
 

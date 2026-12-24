@@ -49,7 +49,7 @@ import { classifyReleaseTier, previousCertifiedCommit } from "./release-tier.mjs
 import { isProductionApplicationAsset } from "./production-asset-boundary.mjs";
 
 const repoRoot = resolve(new URL("..", import.meta.url).pathname);
-const studioFlowRoot = process.env.STUDIOFLOW_ROOT || "/Users/toddknipple/Documents/StudioFlow/web";
+const studioFlowRoot = process.env.STUDIOFLOW_ROOT || join(repoRoot, "creator-studio");
 const wrangler = process.env.TPI_WRANGLER_BIN || "/opt/homebrew/bin/wrangler";
 const branch = "codex/tpi-development";
 const worker = "theparanormalinitiative";

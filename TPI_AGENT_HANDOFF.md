@@ -54,8 +54,8 @@ hung before assertions and requires a startup/timeout/dependency investigation
 in TPI-FINAL-001. Preserve owner-verified camera, microphone, and local
 recording creation as distinct from automated evidence.
 
-Canonical boundaries remain: TPI live source is this repository; StudioFlow
-source is `/Users/toddknipple/Documents/StudioFlow/web`; StudioFlow is
+Canonical boundaries remain: TPI live source and Creator Studio source are
+both in this repository under `creator-studio/`; Creator Studio is
 feature-frozen except for verified bug/security/reliability/accessibility/
 integration/compatibility repairs; `/studio/` remains owner/authorized-only;
 `/live-video` remains Coming Soon; creator recordings remain creator-owned and

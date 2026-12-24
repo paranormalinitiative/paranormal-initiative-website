@@ -7,9 +7,10 @@
 
 import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { creatorStudioRoot } from "./creator-studio-source.mjs";
 
 const root = process.cwd();
-const sourceRoot = process.env.TPI_STUDIOFLOW_SOURCE || "/Users/toddknipple/Documents/StudioFlow/web";
+const sourceRoot = process.env.TPI_STUDIOFLOW_SOURCE || creatorStudioRoot;
 const read = path => readFileSync(join(root, path), "utf8");
 const app = readFileSync(resolve(sourceRoot, "src/App.tsx"), "utf8");
 const api = read("functions/api/[[path]].js");

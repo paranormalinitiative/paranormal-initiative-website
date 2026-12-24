@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { creatorStudioFile } from './creator-studio-source.mjs';
 
 // TPI-STUDIOFLOW-103 historical release-gate contract, updated by TPI-130:
 // permanent deletion is no longer globally disabled. The route and browser
@@ -7,7 +8,7 @@ import { readFileSync } from 'node:fs';
 // complete inventory before the exact-name button can activate.
 const api = readFileSync('functions/api/[[path]].js', 'utf8');
 const bridge = readFileSync('studio/workspace-bridge.js', 'utf8');
-const app = readFileSync('/Users/toddknipple/Documents/StudioFlow/web/src/App.tsx', 'utf8');
+const app = readFileSync(creatorStudioFile('src/App.tsx'), 'utf8');
 const index = readFileSync('studio/index.html', 'utf8');
 
 assert.match(api, /path\.match\(\/\^\\\/studio\\\/workspaces.*\/purge\$\/\)\) return requireStudioAccess\(request, env, user => handlePurgeStudioWorkspace\(path, request, env, user\)/);

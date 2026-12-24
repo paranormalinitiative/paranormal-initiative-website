@@ -39,10 +39,10 @@ The maintained website release branch is `codex/tpi-development`. Preserve
 policy. Guarded production deployment from `codex/tpi-development` is covered
 by the standing authority when the current task calls for a live release.
 
-StudioFlow has a separate authoritative source at
-`/Users/toddknipple/Documents/StudioFlow/web`. Follow
-`TPI-STUDIOFLOW-SOURCE-TO-LIVE-WORKFLOW.md`; local source, local runtime,
-development Worker, GitHub, and production are not automatically synchronized.
+Creator Studio source is maintained inside this repository at
+`creator-studio/`. Follow `TPI-STUDIOFLOW-SOURCE-TO-LIVE-WORKFLOW.md`; source,
+local runtime, development Worker, GitHub, and production are still distinct
+states, but there is only one project checkout.
 
 ## Environment status
 

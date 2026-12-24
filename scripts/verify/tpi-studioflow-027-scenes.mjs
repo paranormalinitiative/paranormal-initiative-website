@@ -2,10 +2,11 @@
 
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { creatorStudioFile } from "./creator-studio-source.mjs";
 
 const read = (path) => readFileSync(path, "utf8");
 const root = process.cwd();
-const app = read(process.env.STUDIOFLOW_SOURCE || "/Users/toddknipple/Documents/StudioFlow/web/src/App.tsx");
+const app = read(process.env.STUDIOFLOW_SOURCE || creatorStudioFile("src/App.tsx"));
 const api = read(`${root}/functions/api/[[path]].js`);
 const assetBridge = read(`${root}/studio/workspace-asset-state-bridge.js`);
 const audioBridge = read(`${root}/studio/audio-soundboard-bridge.js`);

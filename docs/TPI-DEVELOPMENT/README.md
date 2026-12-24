@@ -21,7 +21,7 @@ This directory is the authoritative index for The Paranormal Initiative developm
 ## Official locations
 
 - Canonical application source: `/Users/toddknipple/Documents/GitHub/paranormal-initiative-website`
-- Authoritative StudioFlow source: `/Users/toddknipple/Documents/StudioFlow/web`
+- Authoritative Creator Studio source: `/Users/toddknipple/Documents/GitHub/paranormal-initiative-website/creator-studio`
 - Desktop archive/research workspace: `/Users/toddknipple/Desktop/paranormal-initiative-website`
 - Official GitHub remote: `git@github.com:paranormalinitiative/paranormal-initiative-website.git`
 
@@ -97,7 +97,7 @@ production deployment, 10/10 anonymous smoke checks, and 64/64 isolated live
 Firefox checks passed. The focused Addendum E suite also passed 20/20 against
 the live site using the disposable synthetic production QA account.
 
-- Source checkpoint: `8fdabf4` in `/Users/toddknipple/Documents/StudioFlow/web`
+- Source checkpoint: recorded in `scripts/studioflow-release-baseline.json` under `creator-studio/`
 - Website application checkpoint: `b1c21a085be679eb156c1c83277119c861068921`
 - Production status: deployed and live-verified in Worker
   `d58d7e1e-5f86-4c87-93b3-110999d200a9`

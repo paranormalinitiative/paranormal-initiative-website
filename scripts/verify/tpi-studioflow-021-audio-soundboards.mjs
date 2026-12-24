@@ -1,11 +1,12 @@
 #!/usr/bin/env node
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { creatorStudioFile } from "./creator-studio-source.mjs";
 
 const root = process.cwd();
 const html = readFileSync(join(root, "studio/index.html"), "utf8");
 const bridge = readFileSync(join(root, "studio/audio-soundboard-bridge.js"), "utf8");
-const app = readFileSync(process.env.STUDIOFLOW_SOURCE ?? "/Users/toddknipple/Documents/StudioFlow/web/src/App.tsx", "utf8");
+const app = readFileSync(process.env.STUDIOFLOW_SOURCE ?? creatorStudioFile("src/App.tsx"), "utf8");
 const assetState = readFileSync(join(root, "studio/workspace-asset-state-bridge.js"), "utf8");
 const workspace = readFileSync(join(root, "studio/workspace-bridge.js"), "utf8");
 const backup = readFileSync(join(root, "studio/backup-bridge.js"), "utf8");

@@ -8,8 +8,9 @@
  * Source provenance (TPI-STUDIOFLOW-107):
  *
  * - The release source identity is recorded in
- *   scripts/studioflow-release-baseline.json: an explicit source repository and
- *   an exact approved source commit. The workflow builds exactly that commit.
+ *   scripts/studioflow-release-baseline.json: the canonical TPI repository,
+ *   the nested creator-studio source directory, and an exact approved commit.
+ *   The workflow builds exactly that commit.
  *   An explicit --source-repo / --source-commit / --source-worktree statement is
  *   accepted only when it matches the recorded identity; anything else is
  *   rejected. There is no flag that bypasses these checks.
@@ -206,6 +207,7 @@ function loadBaseline(baselinePath) {
   return {
     path: baselinePath,
     repository,
+    sourceDirectory: String(baseline?.source?.directory ?? "").trim().replace(/^\/+|\/+$/g, ""),
     approvedCommit: commit,
     expectedAssets: {
       javaScript: { name: assets.javaScript.name, sha256: assets.javaScript.sha256.toLowerCase() },
@@ -217,7 +219,7 @@ function loadBaseline(baselinePath) {
 function resolveSourceRepository(options, baseline) {
   let approved;
   try {
-    approved = fs.realpathSync(baseline.repository);
+    approved = fs.realpathSync(path.resolve(repoRoot, baseline.repository));
   } catch {
     reject(`the approved source repository does not exist: ${baseline.repository}`);
   }
@@ -294,24 +296,27 @@ function assertStudioFlowSourceTree(worktree) {
   }
 }
 
-function resolveSourceWorktree(repository, approvedCommit, options) {
+function resolveSourceWorktree(repository, approvedCommit, options, sourceDirectory) {
+  const sourceRoot = (worktreeRoot) => sourceDirectory ? path.join(worktreeRoot, sourceDirectory) : worktreeRoot;
   if (options.sourceWorktree) {
-    let worktree;
+    let worktreeRoot;
     try {
-      worktree = fs.realpathSync(path.resolve(options.sourceWorktree));
+      worktreeRoot = fs.realpathSync(path.resolve(options.sourceWorktree));
     } catch {
       reject(`unauthorized source worktree: ${options.sourceWorktree} does not exist`);
     }
-    if (!fs.statSync(worktree).isDirectory()) {
-      reject(`unauthorized source worktree: ${worktree} is not a directory`);
+    if (!fs.statSync(worktreeRoot).isDirectory()) {
+      reject(`unauthorized source worktree: ${worktreeRoot} is not a directory`);
     }
-    if (gitCommonDir(worktree) !== gitCommonDir(repository)) {
-      reject(`unauthorized source worktree: ${worktree} is not a worktree of the approved source repository`);
+    if (gitCommonDir(worktreeRoot) !== gitCommonDir(repository)) {
+      reject(`unauthorized source worktree: ${worktreeRoot} is not a worktree of the approved source repository`);
     }
-    assertCleanWorktree(worktree, approvedCommit);
-    assertStudioFlowSourceTree(worktree);
+    assertCleanWorktree(worktreeRoot, approvedCommit);
+    const root = sourceRoot(worktreeRoot);
+    assertStudioFlowSourceTree(root);
     return {
-      root: worktree,
+      root,
+      repositoryRoot: worktreeRoot,
       origin: "provided-worktree",
       disposable: false,
       temporaryRoot: null
@@ -326,9 +331,11 @@ function resolveSourceWorktree(repository, approvedCommit, options) {
     throw error;
   }
   assertCleanWorktree(worktree, approvedCommit);
-  assertStudioFlowSourceTree(worktree);
+  const root = sourceRoot(worktree);
+  assertStudioFlowSourceTree(root);
   return {
-    root: worktree,
+    root,
+    repositoryRoot: worktree,
     origin: "disposable-detached-worktree",
     disposable: true,
     temporaryRoot,
@@ -340,9 +347,14 @@ function resolveSourceWorktree(repository, approvedCommit, options) {
 /* Build the approved source twice in clean conditions                  */
 /* ------------------------------------------------------------------ */
 
-function trackedFiles(worktree) {
-  const listed = runGit(worktree, ["ls-files", "-z"], "could not list the approved source files");
-  return listed.split("\0").filter(Boolean);
+function trackedFiles(repositoryRoot, sourceDirectory) {
+  const pathspec = sourceDirectory ? ["--", sourceDirectory] : [];
+  const listed = runGit(repositoryRoot, ["ls-files", "-z", ...pathspec], "could not list the approved source files");
+  const prefix = sourceDirectory ? `${sourceDirectory}/` : "";
+  return listed.split("\0").filter(Boolean).map((relative) => {
+    if (prefix && !relative.startsWith(prefix)) reject(`unauthorized tracked file outside source directory: ${relative}`);
+    return prefix ? relative.slice(prefix.length) : relative;
+  });
 }
 
 function copyApprovedInputs(worktree, files, targetRoot) {
@@ -569,10 +581,10 @@ function main() {
   const temporaryRoots = [];
   let sourceWorktree;
   try {
-    sourceWorktree = resolveSourceWorktree(repository, approvedCommit, options);
+    sourceWorktree = resolveSourceWorktree(repository, approvedCommit, options, baseline.sourceDirectory);
     if (sourceWorktree.temporaryRoot) temporaryRoots.push(sourceWorktree.temporaryRoot);
 
-    const files = trackedFiles(sourceWorktree.root);
+    const files = trackedFiles(sourceWorktree.repositoryRoot, baseline.sourceDirectory);
     const buildEnv = prepareBuildRoots(sourceWorktree.root, files, temporaryRoots);
     const requestBudget = path.join(buildEnv.rootA, "scripts", "check-request-budget.mjs");
     if (fs.existsSync(requestBudget)) {
@@ -617,6 +629,7 @@ function main() {
       mode: options.mode,
       sourceIdentity: {
         repository,
+        sourceDirectory: baseline.sourceDirectory || null,
         approvedCommit,
         resolvedCommit: approvedCommit,
         sourceWorktree: sourceWorktree.root,
@@ -658,7 +671,7 @@ function main() {
   } finally {
     if (sourceWorktree?.disposable && sourceWorktree.temporaryRoot) {
       try {
-        runGit(sourceWorktree.repository, ["worktree", "remove", "--force", sourceWorktree.root], "worktree cleanup");
+        runGit(sourceWorktree.repository, ["worktree", "remove", "--force", sourceWorktree.repositoryRoot], "worktree cleanup");
         runGit(sourceWorktree.repository, ["worktree", "prune"], "worktree prune");
       } catch {
         // Best-effort cleanup of the disposable worktree registration.

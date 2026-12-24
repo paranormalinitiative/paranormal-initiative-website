@@ -30,6 +30,7 @@ function git(repository, args) {
 
 const baseline = JSON.parse(readFileSync(baselinePath, "utf8"));
 const repository = baseline?.source?.repository;
+const sourceDirectory = String(baseline?.source?.directory || "").replace(/^\/+|\/+$/g, "");
 const approved = String(baseline?.source?.approvedCommit || "");
 const previous = String(baseline?.source?.previousApprovedCommit || "");
 
@@ -63,7 +64,7 @@ if (previous) {
 
 // ---- 2. approved feature continuity ---------------------------------------
 function sourceFile(path) {
-  return git(repository, ["show", `${approved}:${path}`]);
+  return git(repository, ["show", `${approved}:${sourceDirectory ? `${sourceDirectory}/` : ""}${path}`]);
 }
 
 let appSource = "";

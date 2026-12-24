@@ -13,8 +13,8 @@ import { existsSync, lstatSync, readdirSync, readFileSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 
-const sourceRoot = "/Users/toddknipple/Documents/StudioFlow/web";
 const tpiRoot = "/Users/toddknipple/Documents/GitHub/paranormal-initiative-website";
+const sourceRoot = join(tpiRoot, "creator-studio");
 const tpiStudio = join(tpiRoot, "studio");
 const candidateFlag = process.argv.indexOf("--candidate");
 const candidateRoot = candidateFlag >= 0 ? resolve(process.argv[candidateFlag + 1] || "") : null;

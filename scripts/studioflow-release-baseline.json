@@ -3,7 +3,8 @@
   "recordedDirective": "2026-12-24-STUDIOFLOW-VOICE-FX-AND-LAYOUT-REPAIR",
   "description": "Release baseline for the StudioFlow Voice FX activation and video layout editor repair. Voice FX resolves mounted worklet assets at runtime, survives suspended Firefox startup until a user gesture activates the processor, applies output gain to the processed graph, and exposes explicit activation feedback. The video layout editor remains usable when a clip row is selected, scene-menu editing focuses the live layout controls, and custom video rows expose the same edit action. Existing microphone, destination, scene, Nova, deletion, and protected runtime behavior remains covered by the preceding baseline.",
   "source": {
-    "repository": "/Users/toddknipple/Documents/StudioFlow/web",
+    "repository": "/Users/toddknipple/Documents/GitHub/paranormal-initiative-website",
+    "directory": "creator-studio",
     "approvedCommit": "ed5c65be01bae86eb9d2f6cf10fa4c60c0340cab",
     "previousApprovedCommit": "9ea82ee79a94d8e3db8c1bb6d50d571f71cd891b"
   },

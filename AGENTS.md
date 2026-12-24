@@ -82,10 +82,11 @@ runbook's guarded production deployment and live acceptance unless the current
 directive explicitly says not to deploy. Documentation-only and local-tooling
 changes are committed and pushed but are not deployed as no-op Worker releases.
 
-Saving or testing StudioFlow in `/Users/toddknipple/Documents/StudioFlow/web`
-does not update the website repository, GitHub, the development Worker, or the
-live site. A GitHub push also does not deploy. Production changes only after the
-guarded production command completes and live Firefox acceptance passes.
+Creator Studio source now lives in
+`/Users/toddknipple/Documents/GitHub/paranormal-initiative-website/creator-studio`.
+This GitHub checkout is the only maintained project folder. A GitHub push still
+does not deploy; production changes only after the guarded production command
+completes and live Firefox acceptance passes.
 
 The current approved StudioFlow playback and scene-media behavior is recorded
 in `docs/TPI-DEVELOPMENT/TPI-STUDIOFLOW-PLAYBACK-CONTRACT.md`. Agents changing

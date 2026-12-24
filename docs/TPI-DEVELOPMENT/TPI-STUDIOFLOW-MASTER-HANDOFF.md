@@ -133,7 +133,7 @@ evidence that this storm remains active.
 
 | Area | Current status |
 | --- | --- |
-| Authoritative StudioFlow source | `/Users/toddknipple/Documents/StudioFlow/web`, branch `main`, current inspected HEAD `17bbd4a9d0a604b731d68fae915ceffacdc14025` |
+| Authoritative Creator Studio source | `/Users/toddknipple/Documents/GitHub/paranormal-initiative-website/creator-studio`, tracked on `codex/tpi-development` |
 | Website repository | `/Users/toddknipple/Documents/GitHub/paranormal-initiative-website`, branch `codex/tpi-development`; deployed application commit `f1603710545447b072fbe6160acc3bccbcf456e4`; later documentation commit `fdbf1aa02a18a403f9bf427924a42e5d2acb3dfe` |
 | Source-to-live procedure | `TPI-STUDIOFLOW-SOURCE-TO-LIVE-WORKFLOW.md`; source save, local test, Git push, development deploy, and production deploy are distinct events |
 | Live Worker | `theparanormalinitiative` |
@@ -164,11 +164,11 @@ feature is still present, correctly staged, correctly bound, or live.
 
 ## Repositories and environments
 
-### Authoritative StudioFlow source
+### Authoritative Creator Studio source
 
 Path:
 
-`/Users/toddknipple/Documents/StudioFlow/web`
+`/Users/toddknipple/Documents/GitHub/paranormal-initiative-website/creator-studio`
 
 Current inspected state:
 
@@ -373,10 +373,10 @@ merge unrelated Administration, Community, Teams, or website experiments.
 
 ### StudioFlow source files
 
-The current authoritative StudioFlow source tree contains:
+The current authoritative Creator Studio source tree contains:
 
 ```text
-/Users/toddknipple/Documents/StudioFlow/web/
+creator-studio/
   index.html
   package.json
   package-lock.json

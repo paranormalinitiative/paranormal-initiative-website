@@ -1,9 +1,10 @@
 import { readFileSync } from "node:fs";
 import { readStudioAssetManifest } from "./studio-asset-manifest.mjs";
+import { creatorStudioFile } from "./creator-studio-source.mjs";
 
 const bridge = readFileSync("studio/workspace-bridge.js", "utf8");
 const assetManifest = readStudioAssetManifest();
-const source = readFileSync(process.env.STUDIOFLOW_SOURCE ?? "/Users/toddknipple/Documents/StudioFlow/web/src/App.tsx", "utf8");
+const source = readFileSync(process.env.STUDIOFLOW_SOURCE ?? creatorStudioFile("src/App.tsx"), "utf8");
 const checks = [];
 const check = (name, passed) => checks.push({ name, passed: Boolean(passed) });
 

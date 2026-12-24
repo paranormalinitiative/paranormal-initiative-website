@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { creatorStudioFile } from "./creator-studio-source.mjs";
 
 const html = readFileSync("studio/index.html", "utf8");
 const jsAsset = html.match(/src="(?:\/studio\/|\.\/)?assets\/(index-[^"]+\.js)"/)?.[1];
@@ -6,8 +7,8 @@ const cssAsset = html.match(/href="(?:\/studio\/|\.\/)?assets\/(index-[^"]+\.css
 if (!jsAsset || !cssAsset) throw new Error("StudioFlow entry point does not reference generated JS/CSS assets");
 const bundle = readFileSync(`studio/assets/${jsAsset}`, "utf8");
 const css = readFileSync(`studio/assets/${cssAsset}`, "utf8");
-const source = readFileSync(process.env.STUDIOFLOW_SOURCE ?? "/Users/toddknipple/Documents/StudioFlow/web/src/App.tsx", "utf8");
-const sourceCss = readFileSync(process.env.STUDIOFLOW_STYLES ?? "/Users/toddknipple/Documents/StudioFlow/web/src/styles.css", "utf8");
+const source = readFileSync(process.env.STUDIOFLOW_SOURCE ?? creatorStudioFile("src/App.tsx"), "utf8");
+const sourceCss = readFileSync(process.env.STUDIOFLOW_STYLES ?? creatorStudioFile("src/styles.css"), "utf8");
 const checks = [];
 const check = (name, passed) => checks.push({ name, passed: Boolean(passed) });
 

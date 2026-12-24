@@ -30,9 +30,9 @@ the next.
 - Wrangler configuration is wrangler.toml.
 - The new Administration Center source is admin-center-app/.
 - Historical audits and implementation reports remain under docs/.
-- Authoritative StudioFlow application source is in
-  `/Users/toddknipple/Documents/StudioFlow/web`; deployable integrated assets
-  and TPI bridge files are in this repository's `studio/` directory.
+- Authoritative Creator Studio application source is in this repository's
+  `creator-studio/` directory; deployable integrated assets and TPI bridge files
+  are in the `studio/` directory.
 
 ## Safe workflow
 

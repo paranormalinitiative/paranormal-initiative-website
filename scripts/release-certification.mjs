@@ -143,7 +143,7 @@ export function hashFileList(repoRoot, paths) {
 
 function readStudioflowHead(studioflowRoot, gitRunner) {
   try {
-    return existsSync(join(studioflowRoot, ".git")) ? gitRunner(studioflowRoot, ["rev-parse", "HEAD"]) : null;
+    return gitRunner(studioflowRoot, ["rev-parse", "HEAD"]);
   } catch {
     return null;
   }
@@ -187,7 +187,7 @@ export function collectSourceIdentity(repoRoot, { branch, studioFlowRoot, gitRun
   const currentBranch = branch || gitRunner(repoRoot, ["branch", "--show-current"]);
   const status = gitRunner(repoRoot, ["status", "--porcelain=v1", "--untracked-files=all"]);
   const remote = (gitRunner(repoRoot, ["ls-remote", "origin", `refs/heads/${currentBranch}`]).split(/\s+/)[0] || "");
-  const studioflowRoot = studioFlowRoot || process.env.STUDIOFLOW_ROOT || "/Users/toddknipple/Documents/StudioFlow/web";
+  const studioflowRoot = studioFlowRoot || process.env.STUDIOFLOW_ROOT || join(repoRoot, "creator-studio");
   // The certified StudioFlow source is the baseline's approved commit, the one
   // that produced the staged bytes. The working copy's HEAD is only a diagnostic:
   // that tree may be dirty or on another branch, so it cannot attest the bytes.

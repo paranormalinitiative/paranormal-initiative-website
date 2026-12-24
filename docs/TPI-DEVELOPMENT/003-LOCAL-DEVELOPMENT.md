@@ -41,9 +41,8 @@ origin and does not expose the owner's existing Studios or recordings.
 
 ## StudioFlow source and asset staging
 
-The authoritative StudioFlow source is
-`/Users/toddknipple/Documents/StudioFlow/web`; the integrated website copy is
-`studio/`. Verify the source/integration candidate with:
+The authoritative Creator Studio source is `creator-studio/`; the integrated
+website copy is `studio/`. Verify the source/integration candidate with:
 
     node scripts/stage-studioflow-authoritative.mjs
 

@@ -1,0 +1,39 @@
+{
+  "name": "tpi-creator-studio",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "dev:lan": "vite --host 0.0.0.0",
+    "dev:room": "node server/room-server.mjs",
+    "dev:room:lan": "STUDIOFLOW_ROOM_HOST=0.0.0.0 node server/room-server.mjs",
+    "dev:rtmp": "node server/rtmp-bridge.mjs",
+    "dev:rtmp:lan": "STUDIOFLOW_RTMP_HOST=0.0.0.0 node server/rtmp-bridge.mjs",
+    "build": "tsc && vite build",
+    "preview": "vite preview --host 127.0.0.1",
+    "check:room": "node --check server/room-server.mjs",
+    "check:request-budget": "node scripts/check-request-budget.mjs",
+    "check:rtmp": "node --check server/rtmp-bridge.mjs",
+    "check:entry-route": "node scripts/check-entry-route.mjs",
+    "check:destinations": "node scripts/check-destinations.mjs",
+    "check:voice-fx": "node scripts/check-voice-fx.mjs",
+    "check:visual-effects": "node scripts/check-visual-effects.mjs",
+    "test:odysee-rtmp": "node scripts/test-odysee-rtmp.mjs"
+  },
+  "dependencies": {
+    "@mediapipe/selfie_segmentation": "^0.1.1675465747",
+    "@vitejs/plugin-react": "^5.0.0",
+    "lucide-react": "^0.468.0",
+    "pdfjs-dist": "4.10.38",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "simple-icons": "^13.21.0",
+    "vite": "^5.4.11"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "typescript": "^5.6.3"
+  }
+}

@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 
 import { readFileSync } from "node:fs";
+import { creatorStudioFile } from "./creator-studio-source.mjs";
 
-const sourcePath = process.env.STUDIOFLOW_SOURCE ?? "/Users/toddknipple/Documents/StudioFlow/web/src/App.tsx";
+const sourcePath = process.env.STUDIOFLOW_SOURCE ?? creatorStudioFile("src/App.tsx");
 const source = readFileSync(sourcePath, "utf8");
 const index = readFileSync("studio/index.html", "utf8");
 const moduleMatch = index.match(/<script type="module" crossorigin src="([^"]+\.js)"><\/script>/);
