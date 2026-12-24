@@ -136,7 +136,7 @@ synchronization and performed no database or storage migration.
 Current commit-to-Worker traceability is recorded in
 `TPI-CURRENT-DEVELOPMENT-STATUS.md`; this procedure intentionally does not pin a
 version that becomes stale after the next release. The authoritative source is
-`/Users/toddknipple/Documents/StudioFlow/web`; the website integration is the
+`/Users/toddknipple/Documents/GitHub/paranormal-initiative-website/creator-studio`; the website integration is the
 reviewed `studio/` candidate produced by
 `node scripts/stage-studioflow-authoritative.mjs`. A source/build revision and
 the generated asset hashes must be recorded together.

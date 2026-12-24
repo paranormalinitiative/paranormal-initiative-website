@@ -467,8 +467,8 @@ roadmap references. They consolidate status; they do not replace or delete
 historical audit reports.
 
 - TPI live source: `/Users/toddknipple/Documents/GitHub/paranormal-initiative-website`
-- StudioFlow canonical source: `/Users/toddknipple/Documents/StudioFlow/web`
-- StudioFlow documentation: `/Users/toddknipple/Documents/StudioFlow`
+- Creator Studio canonical source: `/Users/toddknipple/Documents/GitHub/paranormal-initiative-website/creator-studio`
+- Creator Studio documentation: `/Users/toddknipple/Documents/GitHub/paranormal-initiative-website/docs`
 - Generated TPI `studio/` assets are promotion output, not StudioFlow source.
 - Historical plans and audit reports remain evidence and must not be treated
   as a new implementation queue when their status conflicts with this record.

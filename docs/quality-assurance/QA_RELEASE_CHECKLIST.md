@@ -4,7 +4,7 @@
 
 - [ ] Inspect `git status`; preserve unrelated dirty files.
 - [ ] Select tests from `QA_CHANGE_IMPACT_MAP.md`.
-- [ ] Run `node scripts/qa/run-qa.mjs --e2e --studioflow-root /Users/toddknipple/Documents/StudioFlow/web` when both workspaces are in scope.
+- [ ] Run `node scripts/qa/run-qa.mjs --e2e --studioflow-root /Users/toddknipple/Documents/GitHub/paranormal-initiative-website/creator-studio` when Creator Studio is in scope.
 - [ ] Run any actual media test required by the changed pipeline; do not convert a connection pass into a media pass.
 - [ ] For authentication, registration, password change, reset, bootstrap, or
   credential-tooling changes, run `npm run verify:password-hash`,

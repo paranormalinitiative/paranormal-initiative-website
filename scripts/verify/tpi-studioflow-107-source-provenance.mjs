@@ -32,7 +32,6 @@ const stagingScript = path.join(repoRoot, "scripts", "stage-studioflow-authorita
 const stagingSource = fs.readFileSync(stagingScript, "utf8");
 const maintainedBaseline = path.join(repoRoot, "scripts", "studioflow-release-baseline.json");
 const fixtureRoot = path.join(repoRoot, ".local-dev", "tmp", "directive-107");
-const mixedDevelopmentTree = "/Users/toddknipple/Documents/StudioFlow/web";
 
 // All three identity values come from the maintained release baseline. Copies
 // hardcoded here go stale on every new approved build and then fail a correct
@@ -300,7 +299,7 @@ check("dirty source worktree is rejected", () => {
 
 /* ---------------- unauthorized and mixed-development sources ---------------- */
 
-const unauthorizedPathRun = runStaging(["--verify-only", "--source-repo", repoRoot]);
+const unauthorizedPathRun = runStaging(["--verify-only", "--source-repo", dirtyFixture.directory]);
 check("unauthorized source path is rejected", () => {
   assert.notEqual(unauthorizedPathRun.status, 0);
   assert.match(`${unauthorizedPathRun.stderr}${unauthorizedPathRun.stdout}`, /unauthorized source path/);
@@ -314,7 +313,10 @@ check("unauthorized staging surfaces are rejected", () => {
 });
 fs.rmSync(outsideSurface, { recursive: true, force: true });
 
+const mixedFixture = makeFixtureRepo("mixed-development");
+const mixedDevelopmentTree = mixedFixture.directory;
 const mixedTreeHead = git(mixedDevelopmentTree, "rev-parse", "HEAD");
+fs.writeFileSync(path.join(mixedDevelopmentTree, "src", "main.js"), "export const fixture = true; // unfinished mixed-tree edit\n");
 const mixedWrongCommitRun = runStaging([
   "--verify-only",
   "--source-worktree", mixedDevelopmentTree,
@@ -322,7 +324,7 @@ const mixedWrongCommitRun = runStaging([
 ]);
 check("an explicitly stated non-approved source commit is rejected", () => {
   assert.notEqual(mixedWrongCommitRun.status, 0);
-  assert.match(`${mixedWrongCommitRun.stderr}${mixedWrongCommitRun.stdout}`, /unexpected source commit/);
+  assert.match(`${mixedWrongCommitRun.stderr}${mixedWrongCommitRun.stdout}`, /unauthorized source worktree|unexpected source commit/);
 });
 
 const mixedDirtyState = git(mixedDevelopmentTree, "status", "--porcelain");
@@ -357,7 +359,7 @@ check("approved source reproduces the known-good production assets", () => {
   assert.equal(realRun.status, 0, realRun.stderr);
   const summary = parseSummary(realRun);
   assert.equal(summary.status, "VERIFIED");
-  assert.equal(summary.sourceIdentity.repository, fs.realpathSync(mixedDevelopmentTree));
+  assert.equal(summary.sourceIdentity.repository, fs.realpathSync(repoRoot));
   assert.equal(summary.sourceIdentity.resolvedCommit, approvedSourceCommit);
   assert.equal(summary.sourceIdentity.sourceWorktreeClean, true);
   assert.equal(summary.baselineComparison.matches, true, JSON.stringify(summary.baselineComparison));

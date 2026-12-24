@@ -8,7 +8,7 @@ Audited: October 1, 2026, against the current checkout plus the authoritative lo
 
 StudioFlow is a StreamYard-style live video studio for TPI members. It lives in two places:
 
-- **Authoritative source (React/Vite/TypeScript):** `/Users/toddknipple/Documents/StudioFlow/web` — 7 commits, latest "Make StudioFlow views control program layouts" (Sep 2, 2026). Working tree clean.
+- **Authoritative source (React/Vite/TypeScript):** `creator-studio/` in this repository. Historical external-checkout details below are retained as audit evidence only.
 - **Deployed copy (this repo):** `studio/index.html` + `studio/assets/index-CBzaWrJT.js` (~313 KB JS, ~64 KB CSS).
 
 **Sync verified:** the deployed bundle hash (`2b91bcb3a4973c72ba87f8262881a9b8`) is byte-identical to a fresh build of the source. The deployed studio is current — no drift between source and site.

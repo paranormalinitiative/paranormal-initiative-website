@@ -1376,9 +1376,9 @@ must never become a hidden permission grant.
 
 **What it is:** StudioFlow is TPI's creator-facing production environment. It
 is where a Creator prepares, organizes, rehearses, records, and manages a
-production. The canonical source is maintained separately at
-`/Users/toddknipple/Documents/StudioFlow/web`; the website repository receives
-verified integration output through the maintained source-to-live workflow.
+production. The canonical source is maintained in this repository at
+`creator-studio/`; the website `studio/` directory receives verified integration
+output through the maintained source-to-live workflow.
 
 **Current verified product surfaces:**
 
@@ -1728,7 +1728,7 @@ record what was actually tested.
 ## Source-of-truth reminders
 
 - Website source: `/Users/toddknipple/Documents/GitHub/paranormal-initiative-website`
-- Authoritative StudioFlow source: `/Users/toddknipple/Documents/StudioFlow/web`
+- Authoritative Creator Studio source: `/Users/toddknipple/Documents/GitHub/paranormal-initiative-website/creator-studio`
 - Official local StudioFlow URL: `http://127.0.0.1:8787/studio/`
 - Production site: `https://paranormalinitiative.com/`
 - Production StudioFlow: `https://paranormalinitiative.com/studio/`

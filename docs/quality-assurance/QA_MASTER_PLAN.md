@@ -63,7 +63,7 @@ explicit follow-up for TPI-FINAL-001.
 ## Boundaries
 
 - TPI live source: `/Users/toddknipple/Documents/GitHub/paranormal-initiative-website`.
-- StudioFlow canonical source: `/Users/toddknipple/Documents/StudioFlow/web`.
+- Creator Studio canonical source: `/Users/toddknipple/Documents/GitHub/paranormal-initiative-website/creator-studio`.
 - StudioFlow documentation: `/Users/toddknipple/Documents/StudioFlow`.
 - Synthetic identities and local D1 state are disposable and local-only.
 - Production data, recordings, R2 objects, credentials, and unrelated dirty files are preserved.

@@ -835,10 +835,9 @@ development candidate and the normal source-provenance workflow.
 
 ## Which repository receives which change
 
-Make core StudioFlow React, TypeScript, CSS, AudioWorklet, or public-asset
-changes in `/Users/toddknipple/Documents/StudioFlow/web`. Commit them there so
-the source revision is recoverable. That repository currently has no Git
-remote, so its commit is local provenance and is not the deployment push.
+Make core Creator Studio React, TypeScript, CSS, AudioWorklet, or public-asset
+changes in `creator-studio/`. Commit them in this repository so the source
+revision and deployment push share one Git history.
 
 Make TPI-only integration changes in the website repository. Examples are the
 maintained `studio/*-bridge.js` files, `studio/studioflow-012-overrides.css`,

@@ -22,7 +22,7 @@ From the TPI repository:
 
 ```sh
 node scripts/qa/run-qa.mjs --e2e \
-  --studioflow-root /Users/toddknipple/Documents/StudioFlow/web \
+  --studioflow-root /Users/toddknipple/Documents/GitHub/paranormal-initiative-website/creator-studio \
   --report docs/quality-assurance/reports/local-baseline.json
 ```
 
