@@ -1,5 +1,29 @@
 # TPI Current Development Status
 
+## 2026-12-24 — Creator Studio source consolidation and live verification
+
+Status: **DEPLOYED AND LIVE VERIFIED.**
+
+Creator Studio is maintained from the single canonical checkout at
+`/Users/toddknipple/Documents/GitHub/paranormal-initiative-website`, with its
+source in `creator-studio/`. The former external
+`/Users/toddknipple/Documents/StudioFlow` project folder was removed. Release
+`rel-80643c4922eb-2f04fe79524a` deployed website commit
+`80643c4922eb54e7445fddfdaecf5bcbad31a12a` and Creator Studio source commit
+`6d4f162e34302f82b1f30f10eaa96df70a3822cd`.
+
+| Worker | Deployed version |
+| --- | --- |
+| Website/member/Groups (`theparanormalinitiative`) | `42230fb9-9e6c-45bc-b562-673314518152` |
+| Creator Studio (`tpi-studioflow`) | `65531e9d-bb3f-4f5b-bcbe-0813291be951` |
+| Nova (`tpi-nova`) | `9b31e512-0573-44d5-b8cf-7360ce0b7743` |
+
+Verification: 39 certified preflight gates, production smoke **10/10**, and
+isolated live Firefox Developer Edition acceptance **67/67**. The production
+package boundary confirms that canonical Creator Studio source remains in Git
+without being exposed as public website assets. No production data, recordings,
+credentials, or unrelated project folders were changed.
+
 ## 2026-12-04 — StudioFlow and Nova Edit end-to-end hardening completed
 
 Status: **DEPLOYED AND LIVE VERIFIED.**

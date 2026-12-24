@@ -42,8 +42,12 @@ compatibility; owner-facing source labels now use Creator Studio where changed.
 
 The external folder was removed after the consolidated branch was pushed,
 preflight completed, production smoke passed 10/10, and live Firefox passed
-67/67. Release `rel-8a75687a3beb-55ae53b149d4` is live at 100% traffic with
-website Worker `13202489-b1a0-4063-99a9-ce4cf6ddf0e2`, StudioFlow service
-`741a07d4-d7f9-4d05-9f3b-b68e20771973`, and Nova service
-`ff0f36d1-f89f-4d1a-badf-f8134ecf59d5`. No production data, recordings,
-credentials, or unrelated project folders were part of this cleanup.
+67/67. The final corrected release `rel-80643c4922eb-2f04fe79524a` is live at
+100% traffic from website commit
+`80643c4922eb54e7445fddfdaecf5bcbad31a12a`, with website Worker
+`42230fb9-9e6c-45bc-b562-673314518152`, StudioFlow service
+`65531e9d-bb3f-4f5b-bcbe-0813291be951`, and Nova service
+`9b31e512-0573-44d5-b8cf-7360ce0b7743`. The final production package-boundary
+gate also confirmed that `creator-studio/` source is retained in Git but is not
+published as website assets. No production data, recordings, credentials, or
+unrelated project folders were part of this cleanup.

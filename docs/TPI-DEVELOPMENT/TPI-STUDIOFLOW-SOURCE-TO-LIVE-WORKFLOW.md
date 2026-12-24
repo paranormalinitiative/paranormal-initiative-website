@@ -21,13 +21,15 @@ from source code to the live website. It supplements the mandatory
 
 **CREATOR STUDIO SOURCE CONSOLIDATION — DEPLOYED / LIVE VERIFIED.** The single
 canonical source is `creator-studio/` in website commit
-`8a75687a3bebab3c9ceec1fafe4b49ce21a8519c`; the approved source checkpoint is
+`80643c4922eb54e7445fddfdaecf5bcbad31a12a`; the approved source checkpoint is
 `6d4f162e34302f82b1f30f10eaa96df70a3822cd`. Release
-`rel-8a75687a3beb-55ae53b149d4` deployed the independent application services
-and website Worker. Preflight passed 62 gates, production smoke passed 10/10,
-and live isolated Firefox passed 67/67. The former external project folder was
-removed only after those checks. Existing internal `studioflow` route,
-storage, API, and bridge identifiers remain for compatibility.
+`rel-80643c4922eb-2f04fe79524a` deployed the independent application services
+and website Worker. Preflight passed 39 gates, production smoke passed 10/10,
+and live isolated Firefox passed 67/67. The final package-boundary check
+confirmed that the source is not published as public website assets. The
+former external project folder was removed only after those checks. Existing
+internal `studioflow` route, storage, API, and bridge identifiers remain for
+compatibility.
 
 ### Historical 2026-11-29 status
 

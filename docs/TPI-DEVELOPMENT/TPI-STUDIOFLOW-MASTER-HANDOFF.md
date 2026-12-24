@@ -200,11 +200,12 @@ Current inspected state:
 - Existing changes are user development work and must not be broadly staged,
   reset, cleaned, or overwritten.
 
-### Isolated release candidate
+### Historical isolated release candidate
 
-Historical isolated candidate:
-
-`/Users/toddknipple/Documents/GitHub/tpi-studioflow-release-candidate`
+The historical isolated candidate was removed on 2026-12-24 after Creator
+Studio was consolidated into the canonical repository and the guarded live
+release passed. It is retained here only as an audit reference; it is not a
+valid source, build, or deployment location.
 
 Historical branch:
 
