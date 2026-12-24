@@ -31,4 +31,11 @@ The previous implementation applied a CSS blur to the entire camera element. Sta
 
 ## Release evidence
 
-Release ID, Worker versions, live asset responses, and Firefox acceptance evidence are recorded here after the guarded production release completes.
+The guarded production release completed as `rel-2fc409aafb2f-3f4b6cdde5c0` from website commit `2fc409aafb2f0ed2a54814468a3e053b5e469a75` and StudioFlow source commit `fb17461356e54b5fd37dab51589fcdfc41d721cb`.
+
+- Front door Worker: `4e20c196-9180-450c-909d-725509ea7cdb`
+- StudioFlow service Worker: `f6d5ebf7-3e32-44e1-af5c-96442d09bae2`
+- Nova service Worker: `52934b61-1ee4-4123-ac39-00b7569c00b4`
+- Anonymous production smoke: 10/10 passed.
+- Isolated production Firefox acceptance: 67/67 passed.
+- Focused production Firefox visual-effects acceptance: 5/5 passed. The live MediaPipe assets loaded; Blur camera produced a ready processed canvas, Nebula produced a ready processed canvas, and the rendered output changed between the two effects.
