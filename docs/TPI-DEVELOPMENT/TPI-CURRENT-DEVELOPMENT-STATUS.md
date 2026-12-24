@@ -1,5 +1,26 @@
 # TPI Current Development Status
 
+## 2026-12-24 — StudioFlow editor stage visibility repair
+
+Status: **DEPLOYED AND LIVE VERIFIED.**
+
+The custom layout editor no longer places an opaque dark layer over the
+program stage. Edit mode keeps the real main-screen composition visible while
+the geometry grid, camera/guest/media slots, toolbar, and resize handles remain
+interactive above it. The editor still supports drag, resize, snapping,
+keyboard nudging, Save, Save as new, Reset, and Cancel.
+
+Release `rel-1aa756ae88d4-412b23b000e1` deployed website Worker
+`48d72f8a-2088-4780-9a91-a427ffe0ce4f`, StudioFlow Worker
+`b70ab5ab-e2bd-4c56-a954-98a10c6b961f`, and Nova Worker
+`7a49fca4-6372-442c-9076-1913d4f9545d`. The authoritative StudioFlow source
+commit is `214b24a69e473eba8cc07856a2d2277049ed6e1f`, with website release
+commit `1aa756ae88d41cb942af31bc6859a47e24bcd59b`. StudioFlow preflight passed
+40 certified gates; the focused Firefox regression passed 33/33; production
+smoke passed 10/10; live Firefox acceptance passed 67/67; and the live custom
+layout/Voice FX audit passed 19/19. See
+[StudioFlow editor stage visibility repair](300-COMPLETED-WORK/2026-12-24-STUDIOFLOW-EDITOR-STAGE-VISIBILITY.md).
+
 ## 2026-12-24 — StudioFlow custom video layout editor
 
 Status: **DEPLOYED AND LIVE VERIFIED.**

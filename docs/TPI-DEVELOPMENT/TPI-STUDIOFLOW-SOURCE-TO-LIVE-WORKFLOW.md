@@ -4,6 +4,30 @@ Status: ACTIVE / CANONICAL
 
 Last verified: 2026-12-24
 
+## Latest verified StudioFlow editor stage visibility release — 2026-12-24
+
+The editor visibility repair is live in release
+`rel-1aa756ae88d4-412b23b000e1`. The authoritative source commit is
+`214b24a69e473eba8cc07856a2d2277049ed6e1f`; the website release commit is
+`1aa756ae88d41cb942af31bc6859a47e24bcd59b`; and the staged StudioFlow bundle
+uses `studio/assets/index-CulxVf3-.js` and
+`studio/assets/index-CXsfAZR4.css`.
+
+The editor overlay and its canvas now use transparent backgrounds, so the
+actual program stage remains visible during camera placement. The live audit
+measured both computed backgrounds as `rgba(0, 0, 0, 0)` and verified the Scene
+menu, Edit Video Layout entry point, resize handles, keyboard movement,
+media-slot insertion, Scene save, Voice FX readiness/activation, and Hear my
+voice monitoring.
+
+The website Worker is `48d72f8a-2088-4780-9a91-a427ffe0ce4f`, StudioFlow is
+`b70ab5ab-e2bd-4c56-a954-98a10c6b961f`, and Nova is
+`7a49fca4-6372-442c-9076-1913d4f9545d`. StudioFlow preflight completed 40
+certified gates; focused Firefox interaction was 33/33; production smoke was
+10/10; live Firefox was 67/67; and the focused live audit was 19/19. The
+detailed completion record is
+`300-COMPLETED-WORK/2026-12-24-STUDIOFLOW-EDITOR-STAGE-VISIBILITY.md`.
+
 ## Latest verified StudioFlow custom layout editor release — 2026-12-24
 
 The custom video layout editor is live in release
