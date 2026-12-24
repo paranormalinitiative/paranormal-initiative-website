@@ -59,6 +59,10 @@ check("workspace hydration restores saved custom layouts into the tray", () => {
   assert.match(app, /setCustomLayouts\(\(current\) => \{/);
   assert.match(app, /customLayoutsFromStorage\(restoredScenes\)/);
 });
+check("saving a custom layout persists both layout slices before closing", () => {
+  assert.match(app, /writeStoredValue\(storageKeys\.studioScenes, nextScenes\)/);
+  assert.match(app, /workspaceBridge\.saveCurrent\(\{ force: true \}\)/);
+});
 check("Cinema layout leaves the real stage background visible", () => {
   assert.match(styles, /\.program-live-grid\.layout-cinema[\s\S]*?background: transparent;/);
   assert.match(styles, /\.program-live-grid\.count-1\.layout-cinema[\s\S]*?background: transparent;/);

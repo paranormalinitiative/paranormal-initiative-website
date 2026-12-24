@@ -9378,7 +9378,7 @@ function StudioView({
     setLayoutEditorDraft(createDefaultCustomLayout());
   }
 
-  function saveLayoutEditor(asNew = false) {
+  async function saveLayoutEditor(asNew = false) {
     if (!layoutEditorDraft) return;
     const name = asNew
       ? window.prompt("Name this custom layout", layoutEditorDraft.name || "Custom layout")?.trim()
@@ -9390,15 +9390,28 @@ function StudioView({
       name: (name || "Custom layout").slice(0, 80)
     };
     const nextCustomLayouts = [...customLayouts.filter((item) => item.id !== nextLayout.id), nextLayout];
-    setCustomLayouts(nextCustomLayouts);
-    writeStoredValue(storageKeys.customLayouts, nextCustomLayouts);
-    setScenes((items) => items.map((scene) => (
+    const nextScenes = scenes.map((scene) => (
       scene.id === activeSceneId && scene.kind === "demo"
         ? { ...scene, layout: `Custom: ${nextLayout.name}`, customLayout: nextLayout }
         : scene
-    )));
+    ));
+    setCustomLayouts(nextCustomLayouts);
+    writeStoredValue(storageKeys.customLayouts, nextCustomLayouts);
+    setScenes(nextScenes);
+    // Save the two layout slices before closing the editor. The workspace
+    // bridge normally debounces autosave, but a member can refresh immediately
+    // after Save as new; without this explicit save the server response could
+    // replay the previous catalog and make the new tray item disappear.
+    writeStoredValue(storageKeys.studioScenes, nextScenes);
+    window.dispatchEvent(new CustomEvent("studioflow:configuration-changed", { detail: { source: "custom-layout-editor" } }));
     setLayoutEditorDraft(null);
     setLayoutEditorOpen(false);
+    const workspaceBridge = (window as unknown as {
+      __tpiStudioWorkspace?: { saveCurrent?: (options?: { force?: boolean }) => Promise<boolean> }
+    }).__tpiStudioWorkspace;
+    if (workspaceBridge && typeof workspaceBridge.saveCurrent === "function") {
+      await workspaceBridge.saveCurrent({ force: true });
+    }
   }
 
   function editSceneLayout(item: ScenePanelItem) {
