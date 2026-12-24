@@ -1,21 +1,21 @@
 {
   "schemaVersion": 1,
   "recordedDirective": "2026-12-24-STUDIOFLOW-VOICE-FX-AND-LAYOUT-REPAIR",
-  "description": "Release baseline for the StudioFlow Voice FX activation and video layout editor repair. Voice FX resolves mounted worklet assets at runtime, survives suspended Firefox startup until a user gesture activates the processor, applies output gain to the processed graph, and exposes explicit activation feedback. The video layout editor remains usable when a clip row is selected, scene-menu editing focuses the live layout controls, and custom video rows expose the same edit action. Existing microphone, destination, scene, Nova, deletion, and protected runtime behavior remains covered by the preceding baseline.",
+  "description": "Release baseline for the StudioFlow Voice FX activation, video layout editor, and single-participant layout framing repair. Voice FX resolves mounted worklet assets at runtime, survives suspended Firefox startup until a user gesture activates the processor, applies output gain to the processed graph, and exposes explicit activation feedback. The video layout editor remains usable when a clip row is selected, scene-menu editing focuses the live layout controls, and custom video rows expose the same edit action. Single-participant stages now preserve the selected split, grid, spotlight, news, or cinema framing instead of being flattened by the generic count-1 reset. Existing microphone, destination, scene, Nova, deletion, and protected runtime behavior remains covered by the preceding baseline.",
   "source": {
     "repository": "/Users/toddknipple/Documents/GitHub/paranormal-initiative-website",
     "directory": "creator-studio",
-    "approvedCommit": "10d00ff160b48b57a791348960acf5830ada8235",
-    "previousApprovedCommit": "6d4f162e34302f82b1f30f10eaa96df70a3822cd"
+    "approvedCommit": "e7973b0b44e33bf58f6a358e1f221deafc1e1329",
+    "previousApprovedCommit": "10d00ff160b48b57a791348960acf5830ada8235"
   },
   "expectedAssets": {
     "javaScript": {
-      "name": "index-Bn7n-V88.js",
+      "name": "index-BTAnST4Z.js",
       "sha256": "72401b0efead684b74448bd19f545a2e8f10d014bc15cb9dd3ec81a250b570b0"
     },
     "css": {
-      "name": "index-DNUNZpYH.css",
-      "sha256": "30528a044b49b0dc1bd065a1173bb3de9620e554ff2e361f964c31f778a761b5"
+      "name": "index-K9nX5bhv.css",
+      "sha256": "db2027f204beb92ac62862a802a1f0f41311426e6bf07aff8608297e7f8ab9e6"
     }
   },
   "productionSchemaRequirements": {
