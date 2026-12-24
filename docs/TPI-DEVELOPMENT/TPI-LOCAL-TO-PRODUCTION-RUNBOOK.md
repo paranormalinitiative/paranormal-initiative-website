@@ -67,21 +67,21 @@ finish with `READY`. `release:production` must finish with
 ## Latest verified release record
 
 The latest verified release is website source commit
-`e404dac4b5f708074102902cdb57bc1f85632ae0` with Creator Studio source commit
-`e7973b0b44e33bf58f6a358e1f221deafc1e1329`. Release
-`rel-e404dac4b5f7-56c7bf648c39` deployed on 2026-12-24. The independent
-`tpi-studioflow` service is version `8e78caf7-1938-4321-82e0-d5a09512f56b`,
-`tpi-nova` is version `b34d85f4-9008-47c7-aa52-e04171c48938`, and the website
-Worker is version `b65ff26f-6ec5-475b-b0be-d98bafa03741` at 100% traffic. The
-rollback target for the website Worker is `5accef88-fbde-4b6c-91f9-8c18f7346bf2`.
+`a024d202385e6f1cef505c8d5e3a7ebcd5f630b4` with Creator Studio source commit
+`402f63896d774857c7572011d31519b5f6ba145e`. Release
+`rel-a024d202385e-25bdb5079847` deployed on 2026-12-24. The independent
+`tpi-studioflow` service is version `ebd062b3-b6e2-4684-9dc6-c834de9f6949`,
+`tpi-nova` is version `f444693c-4119-4eae-aafc-318e3672c70f`, and the website
+Worker is version `05113e4f-5ff8-4d76-9185-53dbf230f15c` at 100% traffic. The
+rollback target for the website Worker is `b65ff26f-6ec5-475b-b0be-d98bafa03741`.
 
-This release passed 64 certified preflight gates, anonymous production smoke
+This release passed 65 certified preflight gates, anonymous production smoke
 10/10, and isolated live Firefox Developer Edition acceptance 67/67. The
-focused StudioFlow layout/Voice FX regression passed 28/28 and the custom-host
-live audit passed 13/13. It made
+custom layout source contract passed 5/5, the focused StudioFlow interaction
+regression passed 32/32, and the custom-host live audit passed 18/18. It made
 no production schema migration, R2 deletion, Crossroads mutation, or owner
-browser-storage change. The detailed layout record is
-`300-COMPLETED-WORK/2026-12-24-STUDIOFLOW-LAYOUT-VISIBILITY-REPAIR.md`.
+browser-storage change. The detailed record is
+`300-COMPLETED-WORK/2026-12-24-STUDIOFLOW-CUSTOM-LAYOUT-EDITOR.md`.
 
 The production command opens a new isolated Firefox Developer Edition profile
 and authenticates with the dedicated synthetic `qa-studioflow-*` member account

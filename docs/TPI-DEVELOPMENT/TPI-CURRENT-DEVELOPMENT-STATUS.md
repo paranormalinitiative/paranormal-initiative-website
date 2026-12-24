@@ -1,5 +1,31 @@
 # TPI Current Development Status
 
+## 2026-12-24 — StudioFlow custom video layout editor
+
+Status: **DEPLOYED AND LIVE VERIFIED.**
+
+StudioFlow now has a real custom layout editor reachable from the visible
+**Edit layout** button beside the preset layout tray and from the three-line
+scene/custom-video action menu. The editor supports camera slots, dynamic
+guest-grid slots, media slots, pointer dragging, eight resize handles, edge and
+center snapping guides, keyboard nudging, Reset, Cancel, Save, and Save as new.
+Saved normalized geometry is attached to the active Scene and is consumed by
+both the live stage and compositor, so moving or resizing the camera is not
+just a preview-only change.
+
+Release `rel-a024d202385e-25bdb5079847` deployed website Worker
+`05113e4f-5ff8-4d76-9185-53dbf230f15c`, StudioFlow Worker
+`ebd062b3-b6e2-4684-9dc6-c834de9f6949`, and Nova Worker
+`f444693c-4119-4eae-aafc-318e3672c70f`. The authoritative StudioFlow source
+commit is `402f63896d774857c7572011d31519b5f6ba145e`, with website release
+commit `a024d202385e6f1cef505c8d5e3a7ebcd5f630b4`. Full Tier 1 preflight
+passed 65 certified gates; the custom layout source contract passed 5/5; the
+Firefox StudioFlow interaction regression passed 32/32; production smoke
+passed 10/10; live isolated Firefox acceptance passed 67/67; and the focused
+live custom-layout/Voice FX audit passed 18/18. Voice FX reported Ready and
+enabled successfully, and Hear my voice enabled without an error. See
+[StudioFlow custom video layout editor](300-COMPLETED-WORK/2026-12-24-STUDIOFLOW-CUSTOM-LAYOUT-EDITOR.md).
+
 ## 2026-12-24 — StudioFlow single-participant layout visibility repair
 
 Status: **DEPLOYED AND LIVE VERIFIED.**

@@ -4,6 +4,32 @@ Status: ACTIVE / CANONICAL
 
 Last verified: 2026-12-24
 
+## Latest verified StudioFlow custom layout editor release — 2026-12-24
+
+The custom video layout editor is live in release
+`rel-a024d202385e-25bdb5079847`. The authoritative source commit is
+`402f63896d774857c7572011d31519b5f6ba145e`; the website release commit is
+`a024d202385e6f1cef505c8d5e3a7ebcd5f630b4`; and the staged StudioFlow bundle
+uses `studio/assets/index-C_CAgy01.js` and
+`studio/assets/index-BbvuihVH.css`.
+
+The editor is opened by the visible Edit layout control or the Scene/custom
+video three-line menu. It edits normalized percentage geometry for camera,
+dynamic guest-grid, and media slots; supports drag, eight-handle resize,
+snapping, keyboard nudging, reset/cancel/save, and Save as new; and writes the
+saved geometry into the active Scene for the DOM stage and compositor. The
+live audit proved the editor dialog, resize handles, camera keyboard movement,
+media-slot insertion, saved Scene geometry, custom-video entry point, Voice FX
+Ready/activation, and Hear my voice monitoring.
+
+The website Worker is `05113e4f-5ff8-4d76-9185-53dbf230f15c`, StudioFlow is
+`ebd062b3-b6e2-4684-9dc6-c834de9f6949`, and Nova is
+`f444693c-4119-4eae-aafc-318e3672c70f`. Full preflight completed 65 certified
+gates; the custom layout contract was 5/5; Firefox StudioFlow interaction was
+32/32; production smoke was 10/10; live Firefox was 67/67; and the focused
+live custom audit was 18/18. The detailed completion record is
+`300-COMPLETED-WORK/2026-12-24-STUDIOFLOW-CUSTOM-LAYOUT-EDITOR.md`.
+
 ## Latest verified StudioFlow layout release — 2026-12-24
 
 The single-participant layout visibility repair is live in release
