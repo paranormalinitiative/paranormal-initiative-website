@@ -1,5 +1,24 @@
 # TPI Current Development Status
 
+## 2026-12-24 — StudioFlow Voice FX custom-host repair
+
+Status: **DEPLOYED AND LIVE VERIFIED.**
+
+Voice FX now loads its AudioWorklet correctly on
+`studio.paranormalinitiative.com`. The root cause was a pathname-only asset
+resolver requesting `/voice-fx-worklet.js` from the custom host instead of the
+service route `/studio/voice-fx-worklet.js`. The panel also no longer reports
+Active when the processor is unavailable.
+
+Release `rel-42845d452efc-e7a7ebf5b068` deployed website Worker
+`5accef88-fbde-4b6c-91f9-8c18f7346bf2` and StudioFlow Worker
+`3c3b1498-15a8-4a14-937b-1d82040fada4`; Nova is
+`e059a6e3-26a2-4b83-90d4-4cb2803222fa`. Preflight, local protected Firefox,
+production smoke 10/10, and live Firefox 67/67 passed. A live custom-host
+check confirmed Voice FX Ready, processed audio at `-23 dBFS`, successful
+enablement, and successful Hear my voice monitoring. See
+[StudioFlow Voice FX custom-host repair](300-COMPLETED-WORK/2026-12-24-STUDIOFLOW-VOICE-FX-CUSTOM-HOST-REPAIR.md).
+
 ## 2026-12-24 — Creator Studio source consolidation and live verification
 
 Status: **DEPLOYED AND LIVE VERIFIED.**

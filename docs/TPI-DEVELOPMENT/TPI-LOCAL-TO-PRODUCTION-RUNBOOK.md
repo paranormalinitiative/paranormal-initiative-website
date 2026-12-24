@@ -67,19 +67,19 @@ finish with `READY`. `release:production` must finish with
 ## Latest verified release record
 
 The latest verified release is website source commit
-`80643c4922eb54e7445fddfdaecf5bcbad31a12a` with Creator Studio source commit
-`6d4f162e34302f82b1f30f10eaa96df70a3822cd`. Release
-`rel-80643c4922eb-2f04fe79524a` deployed on 2026-12-24. The independent
-`tpi-studioflow` service is version `65531e9d-bb3f-4f5b-bcbe-0813291be951`,
-`tpi-nova` is version `9b31e512-0573-44d5-b8cf-7360ce0b7743`, and the website
-Worker is version `42230fb9-9e6c-45bc-b562-673314518152` at 100% traffic. The
-rollback target for the website Worker is `13202489-b1a0-4063-99a9-ce4cf6ddf0e2`.
+`42845d452efcb847e638e78b44cb662009453d50` with Creator Studio source commit
+`10d00ff160b48b57a791348960acf5830ada8235`. Release
+`rel-42845d452efc-e7a7ebf5b068` deployed on 2026-12-24. The independent
+`tpi-studioflow` service is version `3c3b1498-15a8-4a14-937b-1d82040fada4`,
+`tpi-nova` is version `e059a6e3-26a2-4b83-90d4-4cb2803222fa`, and the website
+Worker is version `5accef88-fbde-4b6c-91f9-8c18f7346bf2` at 100% traffic. The
+rollback target for the website Worker is `42230fb9-9e6c-45bc-b562-673314518152`.
 
-This release passed 39 certified preflight gates, anonymous production smoke
+This release passed 38 certified preflight gates, anonymous production smoke
 10/10, and isolated live Firefox Developer Edition acceptance 67/67. It made
 no production schema migration, R2 deletion, Crossroads mutation, or owner
 browser-storage change. The detailed consolidation record is
-`300-COMPLETED-WORK/2026-12-24-CREATOR-STUDIO-SOURCE-CONSOLIDATION.md`.
+`300-COMPLETED-WORK/2026-12-24-STUDIOFLOW-VOICE-FX-CUSTOM-HOST-REPAIR.md`.
 
 The production command opens a new isolated Firefox Developer Edition profile
 and authenticates with the dedicated synthetic `qa-studioflow-*` member account

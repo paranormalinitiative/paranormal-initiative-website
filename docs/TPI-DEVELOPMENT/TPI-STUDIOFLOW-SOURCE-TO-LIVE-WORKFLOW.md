@@ -4,6 +4,21 @@ Status: ACTIVE / CANONICAL
 
 Last verified: 2026-12-24
 
+## Latest verified Voice FX release — 2026-12-24
+
+The custom Studio host Voice FX repair is live in release
+`rel-42845d452efc-e7a7ebf5b068`. The authoritative source commit is
+`10d00ff160b48b57a791348960acf5830ada8235`; its reproducible staged bundle is
+`studio/assets/index-Bn7n-V88.js`. The service version is
+`3c3b1498-15a8-4a14-937b-1d82040fada4`, and the website Worker version is
+`5accef88-fbde-4b6c-91f9-8c18f7346bf2`.
+
+The live custom-host acceptance proved that the service worklet route returns
+200 JavaScript, Voice FX reaches Ready, the processed meter responds, the FX
+toggle enables without error, and Hear my voice can be enabled without a
+monitor error. The detailed record is
+`300-COMPLETED-WORK/2026-12-24-STUDIOFLOW-VOICE-FX-CUSTOM-HOST-REPAIR.md`.
+
 ## Canonical project-folder consolidation
 
 Creator Studio source is now checked into the only maintained project folder:
