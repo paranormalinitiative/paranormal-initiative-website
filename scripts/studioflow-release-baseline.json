@@ -1,21 +1,21 @@
 {
   "schemaVersion": 1,
   "recordedDirective": "2026-12-24-STUDIOFLOW-VOICE-FX-AND-LAYOUT-REPAIR",
-  "description": "Release baseline for the StudioFlow Voice FX activation, video layout editor, and single-participant layout framing repair. Voice FX resolves mounted worklet assets at runtime, survives suspended Firefox startup until a user gesture activates the processor, applies output gain to the processed graph, and exposes explicit activation feedback. The video layout editor remains usable when a clip row is selected, scene-menu editing focuses the live layout controls, and custom video rows expose the same edit action. Single-participant stages now preserve the selected split, grid, spotlight, news, or cinema framing instead of being flattened by the generic count-1 reset. Existing microphone, destination, scene, Nova, deletion, and protected runtime behavior remains covered by the preceding baseline.",
+  "description": "Release baseline for the StudioFlow Voice FX activation, video layout editor, single-participant layout framing repair, and custom drag-resize layout editor. Voice FX resolves mounted worklet assets at runtime, survives suspended Firefox startup until a user gesture activates the processor, applies output gain to the processed graph, and exposes explicit activation feedback. The video layout editor remains usable when a clip row is selected, scene-menu editing focuses the live layout controls, and custom video rows expose the same edit action. Single-participant stages preserve the selected split, grid, spotlight, news, or cinema framing instead of being flattened by the generic count-1 reset. The custom layout editor lets creators add camera, dynamic guest-grid, and media slots, drag and resize them, use snapping and keyboard nudging, and save the resulting geometry into the scene and compositor. Existing microphone, destination, scene, Nova, deletion, and protected runtime behavior remains covered by the preceding baseline.",
   "source": {
     "repository": "/Users/toddknipple/Documents/GitHub/paranormal-initiative-website",
     "directory": "creator-studio",
-    "approvedCommit": "e7973b0b44e33bf58f6a358e1f221deafc1e1329",
-    "previousApprovedCommit": "10d00ff160b48b57a791348960acf5830ada8235"
+    "approvedCommit": "402f63896d774857c7572011d31519b5f6ba145e",
+    "previousApprovedCommit": "e7973b0b44e33bf58f6a358e1f221deafc1e1329"
   },
   "expectedAssets": {
     "javaScript": {
-      "name": "index-BTAnST4Z.js",
-      "sha256": "72401b0efead684b74448bd19f545a2e8f10d014bc15cb9dd3ec81a250b570b0"
+      "name": "index-C_CAgy01.js",
+      "sha256": "fa636178a8041480d7afea25484f95fa973ade97205f79c11df4e8117f3a89f9"
     },
     "css": {
-      "name": "index-K9nX5bhv.css",
-      "sha256": "db2027f204beb92ac62862a802a1f0f41311426e6bf07aff8608297e7f8ab9e6"
+      "name": "index-BbvuihVH.css",
+      "sha256": "94185b30e20c7b65aecd4b030c56009d782c94d168dff485736fe66d2cf1f939"
     }
   },
   "productionSchemaRequirements": {
