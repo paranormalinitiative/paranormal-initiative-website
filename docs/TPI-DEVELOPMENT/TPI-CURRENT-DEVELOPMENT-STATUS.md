@@ -8752,3 +8752,26 @@ commit `7c187fe6bf03ec435befe554a6012c913e6df6e0`. The website Worker is
 live anonymous smoke passed 10/10, and live isolated Firefox acceptance passed
 65/65. See
 `300-COMPLETED-WORK/2026-11-30-AGE-INDEPENDENT-CONTENT-CONTROLS.md`.
+# StudioFlow full-frame layout editor and layout manager — 2026-12-25
+
+The StreamYard-style StudioFlow layout workflow is repaired and deployed. The
+editor now uses the same full program-frame coordinate system as the live
+compositor, so the selected camera/media box lines up with the actual video
+stage instead of being offset below the toolbar. The dark editor surface no
+longer covers the real stage background. Camera slots, dynamic guest-grid
+slots, and media slots can be added, dragged, resized, nudged, reset, saved,
+or saved as a new custom layout.
+
+Studio settings now has a Layouts manager for enabling or hiding built-in
+layouts, reordering the visible tray, creating custom layouts, and reopening
+custom layouts for editing. Saved custom layouts persist in both StudioFlow
+configuration slices and remain in the tray after reload.
+
+The guarded release `rel-73246b51ca6a-32a5d09db46b` deployed website Worker
+`3f215dc6-ff8b-49fe-9f8e-5f4aaae8a95e`, StudioFlow Worker
+`0cfa62e5-6531-4f25-a1a3-1cb0e0e4018a`, and Nova Worker
+`90b3a4c1-af78-47d0-8e8a-687a9ee35833`. Full certification passed 40/40,
+the custom-layout contract passed 11/11, the StudioFlow video setup
+regression passed 37/37, production smoke passed 10/10, and live isolated
+Firefox acceptance passed 67/67. See
+`300-COMPLETED-WORK/2026-12-25-STUDIOFLOW-FULL-FRAME-LAYOUT-EDITOR-AND-MANAGER.md`.

@@ -1377,3 +1377,26 @@ folder through its native permission UI, synchronize a disposable project,
 inspect the resulting files outside StudioFlow, and verify that an externally
 modified file is preserved rather than silently overwritten. Native picker or
 Finder/File Explorer inspection that cannot be completed is UNVERIFIED.
+# Full-frame custom layout editor release
+
+The custom layout editor must share the live compositor's program-frame
+coordinate system. The editor canvas is positioned over the entire stage
+frame, while its toolbar and help text are overlays. Do not reintroduce a flex
+child canvas below the toolbar or add independent insets: that makes a camera
+selection rectangle disagree with the video it controls.
+
+Approved owner workflow:
+
+1. Choose `Edit layout` beside the layout tray.
+2. Use `Add item` to add a camera slot, dynamic camera grid, or media slot.
+3. Drag an item, use its resize handles, or nudge it with the arrow keys.
+4. Use `Save` to update the active layout or `Save as new` to create a custom
+   layout in the tray.
+5. Use Studio settings > `Layouts` to control visibility/order and reopen a
+   custom layout for editing.
+
+The 2026-12-25 release verifies this behavior in the official local Worker on
+port 8787 and in live Firefox. Cinema's real stage background remains visible
+and custom geometry persists through the Studio configuration bridge. The
+release record is
+`300-COMPLETED-WORK/2026-12-25-STUDIOFLOW-FULL-FRAME-LAYOUT-EDITOR-AND-MANAGER.md`.

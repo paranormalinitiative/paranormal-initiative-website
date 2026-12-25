@@ -657,3 +657,14 @@ in `100-DIRECTIVES/TPI-ARCH-006-APPLICATION-SERVICE-SEPARATION.md`.
 - Never suppress a failing test, save error, or deployment guard.
 - Never report a local pass as a production pass.
 - Never leave an unexplained modified or untracked file for the next agent.
+# Current StudioFlow layout-editor release evidence
+
+The 2026-12-25 StudioFlow layout-editor release was certified and deployed as
+`rel-73246b51ca6a-32a5d09db46b`. Certification passed 40/40 gates, including
+the full-frame editor geometry and Layouts-manager contracts. Production
+verification passed anonymous smoke 10/10 and isolated Firefox acceptance
+67/67. The active website Worker version is
+`3f215dc6-ff8b-49fe-9f8e-5f4aaae8a95e`; rollback is
+`f44fe32e-617b-415d-9be8-c0425e521a88`. StudioFlow is
+`0cfa62e5-6531-4f25-a1a3-1cb0e0e4018a` and Nova is
+`90b3a4c1-af78-47d0-8e8a-687a9ee35833`.
