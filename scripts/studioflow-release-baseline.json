@@ -1,21 +1,21 @@
 {
   "schemaVersion": 1,
   "recordedDirective": "2026-12-24-STUDIOFLOW-VOICE-FX-AND-LAYOUT-REPAIR",
-  "description": "Release baseline for the StudioFlow Voice FX activation, video layout editor, single-participant layout framing repair, saved custom-layout catalog, transparent stage editor, full-frame geometry editor, and layout manager. Voice FX resolves mounted worklet assets at runtime, survives suspended Firefox startup until a user gesture activates the processor, applies output gain to the processed graph, and exposes explicit activation feedback. The video layout editor remains usable when a clip row is selected, scene-menu editing focuses the live layout controls, and custom video rows expose the same edit action. Single-participant stages preserve the selected split, grid, spotlight, news, or cinema framing instead of being flattened by the generic count-1 reset, and Cinema leaves the real stage background visible without a dark gradient. The custom layout editor lets creators add camera, dynamic guest-grid, and media slots, drag and resize them, use snapping and keyboard nudging, save the resulting geometry into the scene and compositor, aligns its geometry canvas to the full program frame, keeps the real program stage visible instead of covering it with a dark edit-mode layer, restores saved custom layouts into the tray during workspace hydration, and provides layout visibility and ordering management. Existing microphone, destination, scene, Nova, deletion, and protected runtime behavior remains covered by the preceding baseline.",
+  "description": "Release baseline for the StudioFlow Voice FX activation, video layout editor, single-participant layout framing repair, saved custom-layout catalog, transparent stage editor, full-frame geometry editor, durable Cinema editing and layout manager. Voice FX resolves mounted worklet assets at runtime, survives suspended Firefox startup until a user gesture activates the processor, applies output gain to the processed graph, and exposes explicit activation feedback. The video layout editor remains usable when a clip row is selected, scene-menu editing focuses the live layout controls, and custom video rows expose the same edit action. Single-participant stages preserve the selected split, grid, spotlight, news, or cinema framing instead of being flattened by the generic count-1 reset, and Cinema leaves the real stage background visible without a dark gradient. The custom layout editor lets creators add camera, dynamic guest-grid, and media slots, drag and resize them, use snapping and keyboard nudging, save the resulting geometry into the scene and compositor, aligns its geometry canvas to the full program frame, keeps the real program stage visible instead of covering it with a dark edit-mode layer, opens Cinema with its actual letterboxed camera geometry, keeps failed saves open for retry, restores saved custom layouts into the tray during workspace hydration, and provides layout visibility and ordering management. Existing microphone, destination, scene, Nova, deletion, and protected runtime behavior remains covered by the preceding baseline.",
   "source": {
     "repository": "/Users/toddknipple/Documents/GitHub/paranormal-initiative-website",
     "directory": "creator-studio",
-    "approvedCommit": "c754c7f98fe1f5785d4e22b79e44687296f37257",
-    "previousApprovedCommit": "9a7bbb0a46c0abbb9780542774c0d91d6331194a"
+    "approvedCommit": "e4b494da704870819d0b7551ffbddbb62ad885a1",
+    "previousApprovedCommit": "c754c7f98fe1f5785d4e22b79e44687296f37257"
   },
   "expectedAssets": {
     "javaScript": {
-      "name": "index-CJuc2Ldz.js",
-      "sha256": "06291dfd4838e6c43fa67306ddabb30a0b0e31740d7476dd5ad60803df872ed6"
+      "name": "index-C3L8zBIq.js",
+      "sha256": "31ebac3b000589e8c63ee7cd3f20d377391549ae11912b1e5375c59ab39c26a5"
     },
     "css": {
-      "name": "index-_10N92R1.css",
-      "sha256": "07581f4ea1fec04562ea89d459e8564532daaef8647ecd9d36c2ec2387f3c6f3"
+      "name": "index-CqucDwWh.css",
+      "sha256": "69002e68642effa1a653a6e578800bbda121cd4b7fc4c5b9645fe6ec525d9729"
     }
   },
   "productionSchemaRequirements": {
