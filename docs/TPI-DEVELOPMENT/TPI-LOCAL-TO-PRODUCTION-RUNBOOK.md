@@ -67,6 +67,23 @@ finish with `READY`. `release:production` must finish with
 ## Latest verified release record
 
 The latest verified release is website source commit
+`3bc34dd660fef4fd3503ea90ba738d2f588725a6` with Creator Studio source commit
+`a843ae3b856da7e8f5a434322e4f6e0a2804e4c8`. Release
+`rel-3bc34dd660fe-fb036b20a83a` deployed on 2026-12-25. The independent
+`tpi-studioflow` service is version `24a74937-d1f5-462b-9c98-83a2584def47`,
+`tpi-nova` is `6eb7cdfc-9a39-46b4-bc01-191277d1c66d`, and the website Worker
+is version `888e2493-1b80-4e71-ae66-19b8133682c3` at 100% traffic. The
+rollback target for the website Worker is
+`237715be-5551-49ca-add2-289cb5b18219`.
+
+This release passed 39 certified Tier 1 preflight gates, anonymous production
+smoke 10/10, and live isolated Firefox Developer Edition community-media
+acceptance 5/5. It made no production schema migration, R2 deletion, Crossroads
+mutation, or owner browser-storage change. No StudioFlow source changed. The
+detailed record is
+`300-COMPLETED-WORK/2026-12-25-COMMUNITY-MEDIA-PICKER-REPAIR.md`.
+
+The latest verified release is website source commit
 `2c40694f36f34c3401b874c0cc9f66e65e4ef832` with Creator Studio source commit
 `a843ae3b856da7e8f5a434322e4f6e0a2804e4c8`. Release
 `rel-2c40694f36f3-cd5eebe980f8` deployed on 2026-12-25. The independent

@@ -1,5 +1,23 @@
 # TPI Current Development Status
 
+## 2026-12-25 — Community feed media picker repair
+
+Status: **DEPLOYED AND LIVE VERIFIED.**
+
+The Community Feed Photo, Video, and File controls now open the browser's file
+picker reliably. The shared input remains visually hidden but is present in the
+document instead of using the `hidden` attribute, which could cause browsers to
+ignore the programmatic file-picker request. The existing per-control accept
+filters and upload flow remain unchanged.
+
+Release `rel-3bc34dd660fe-fb036b20a83a` deployed website Worker
+`888e2493-1b80-4e71-ae66-19b8133682c3` at 100% traffic. Full Tier 1 preflight
+passed 39 gates, production smoke passed 10/10, and live isolated Firefox
+Developer Edition acceptance passed 5/5 for image and file selection, previews,
+uploads, and feed rendering. No StudioFlow source changed, no production
+schema migration ran, and no owner browser or data was used. See
+[Community feed media picker repair](300-COMPLETED-WORK/2026-12-25-COMMUNITY-MEDIA-PICKER-REPAIR.md).
+
 ## 2026-12-25 — StudioFlow Intro and Outro media persistence repair
 
 Status: **DEPLOYED AND LIVE VERIFIED.**
