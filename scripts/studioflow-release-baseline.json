@@ -1,17 +1,17 @@
 {
   "schemaVersion": 1,
   "recordedDirective": "2026-12-24-STUDIOFLOW-VOICE-FX-AND-LAYOUT-REPAIR",
-  "description": "Release baseline for the StudioFlow Voice FX activation, video layout editor, single-participant layout framing repair, saved custom-layout catalog, transparent stage editor, full-frame geometry editor, durable Cinema editing and layout manager. Voice FX resolves mounted worklet assets at runtime, survives suspended Firefox startup until a user gesture activates the processor, applies output gain to the processed graph, and exposes explicit activation feedback. The video layout editor remains usable when a clip row is selected, scene-menu editing focuses the live layout controls, and custom video rows expose the same edit action. Single-participant stages preserve the selected split, grid, spotlight, news, or cinema framing instead of being flattened by the generic count-1 reset, and Cinema leaves the real stage background visible without a dark gradient. The custom layout editor lets creators add camera, dynamic guest-grid, and media slots, drag and resize them, use snapping and keyboard nudging, save the resulting geometry into the scene and compositor, aligns its geometry canvas to the full program frame, keeps the real program stage visible instead of covering it with a dark edit-mode layer, opens Cinema with its actual letterboxed camera geometry, keeps failed saves open for retry, restores saved custom layouts into the tray during workspace hydration, and provides layout visibility and ordering management. Existing microphone, destination, scene, Nova, deletion, and protected runtime behavior remains covered by the preceding baseline.",
+  "description": "Release baseline for the StudioFlow Voice FX activation, video layout editor, single-participant layout framing repair, saved custom-layout catalog, transparent stage editor, full-frame geometry editor, durable Cinema editing and layout manager, serialized layout saves, and same-origin room signaling. Voice FX resolves mounted worklet assets at runtime, survives suspended Firefox startup until a user gesture activates the processor, applies output gain to the processed graph, and exposes explicit activation feedback. The video layout editor remains usable when a clip row is selected, scene-menu editing focuses the live layout controls, and custom video rows expose the same edit action. Single-participant stages preserve the selected split, grid, spotlight, news, or cinema framing instead of being flattened by the generic count-1 reset, and Cinema leaves the real stage background visible without a dark gradient. The custom layout editor lets creators add camera, dynamic guest-grid, and media slots, drag and resize them, use snapping and keyboard nudging, save the resulting geometry into the scene and compositor, aligns its geometry canvas to the full program frame, keeps the real program stage visible instead of covering it with a dark edit-mode layer, opens Cinema with its actual letterboxed camera geometry, keeps failed saves open for retry, captures immutable save intent, verifies the returned Studio geometry and version before closing, restores saved custom layouts into the tray during workspace hydration, and provides layout visibility and ordering management. Local room signaling uses the official Worker origin instead of a retired companion port. Existing microphone, destination, scene, Nova, deletion, and protected runtime behavior remains covered by the preceding baseline.",
   "source": {
     "repository": "/Users/toddknipple/Documents/GitHub/paranormal-initiative-website",
     "directory": "creator-studio",
-    "approvedCommit": "e4b494da704870819d0b7551ffbddbb62ad885a1",
-    "previousApprovedCommit": "c754c7f98fe1f5785d4e22b79e44687296f37257"
+    "approvedCommit": "0727cb575e8eb3d9395b6b9fed1b28883adea0b7",
+    "previousApprovedCommit": "e4b494da704870819d0b7551ffbddbb62ad885a1"
   },
   "expectedAssets": {
     "javaScript": {
-      "name": "index-C3L8zBIq.js",
-      "sha256": "31ebac3b000589e8c63ee7cd3f20d377391549ae11912b1e5375c59ab39c26a5"
+      "name": "index-C96ZpRIs.js",
+      "sha256": "fde1e2cccc0df86064fbcea59c47d9fc5f55c8d867fbe5ab22321a4fde893295"
     },
     "css": {
       "name": "index-CqucDwWh.css",
