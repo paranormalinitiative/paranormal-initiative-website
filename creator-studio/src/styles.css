@@ -4027,6 +4027,12 @@ textarea {
   text-align: center;
 }
 
+.layout-editor-help.error {
+  color: #fecaca;
+  border-color: rgba(248, 113, 113, 0.72);
+  background: rgba(127, 29, 29, 0.82);
+}
+
 @media (max-width: 760px) {
   .layout-controls-row {
     gap: 5px;

@@ -52,6 +52,8 @@ type LayoutEditorProps = {
   onSaveAsNew: () => void;
   onCancel: () => void;
   onReset: () => void;
+  saving?: boolean;
+  saveError?: string;
 };
 
 const MIN_SIZE = 8;
@@ -77,7 +79,7 @@ function slotStyle(slot: StudioLayoutSlot, selected: boolean): CSSProperties {
   };
 }
 
-export function LayoutEditor({ layout, onChange, onSave, onSaveAsNew, onCancel, onReset }: LayoutEditorProps) {
+export function LayoutEditor({ layout, onChange, onSave, onSaveAsNew, onCancel, onReset, saving = false, saveError = "" }: LayoutEditorProps) {
   const canvasRef = useRef<HTMLDivElement | null>(null);
   const dragRef = useRef<DragState | null>(null);
   const [selectedId, setSelectedId] = useState(layout.slots[0]?.id ?? "camera");
@@ -189,10 +191,10 @@ export function LayoutEditor({ layout, onChange, onSave, onSaveAsNew, onCancel, 
             </div>
             }
           </div>
-          <button type="button" className="layout-editor-button" onClick={onReset}><RotateCcw size={14} /> Reset</button>
-          <button type="button" className="layout-editor-button" onClick={onCancel}><X size={14} /> Cancel</button>
-          <button type="button" className="layout-editor-button secondary" onClick={onSaveAsNew}><Save size={14} /> Save as new</button>
-          <button type="button" className="layout-editor-button primary" onClick={onSave}><Save size={14} /> Save</button>
+          <button type="button" className="layout-editor-button" onClick={onReset} disabled={saving}><RotateCcw size={14} /> Reset</button>
+          <button type="button" className="layout-editor-button" onClick={onCancel} disabled={saving}><X size={14} /> Cancel</button>
+          <button type="button" className="layout-editor-button secondary" onClick={onSaveAsNew} disabled={saving}><Save size={14} /> Save as new</button>
+          <button type="button" className="layout-editor-button primary" onClick={onSave} disabled={saving}><Save size={14} /> {saving ? "Saving…" : "Save"}</button>
         </div>
       </div>
       <div ref={canvasRef} className="layout-editor-canvas" onPointerDown={() => setSelectedId("")}>
@@ -222,7 +224,9 @@ export function LayoutEditor({ layout, onChange, onSave, onSaveAsNew, onCancel, 
           );
         })}
       </div>
-      <div className="layout-editor-help">Drag to move · Drag handles to resize · Arrow keys nudge · Shift + arrows moves faster · Blue guides snap to center and edges</div>
+      <div className={`layout-editor-help ${saveError ? "error" : ""}`} role={saveError ? "alert" : undefined}>
+        {saving ? "Saving this layout…" : saveError || "Drag to move · Drag handles to resize · Arrow keys nudge · Shift + arrows moves faster · Blue guides snap to center and edges"}
+      </div>
     </div>
   );
 }
