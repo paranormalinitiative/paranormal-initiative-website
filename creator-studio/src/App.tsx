@@ -6826,6 +6826,14 @@ function StudioView({
   const visibleLayoutOptions = orderVisibleLayouts(allLayoutOptions, layoutPreferences);
 
   useEffect(() => {
+    const refreshLayoutPreferences = () => {
+      setLayoutPreferences(normalizeLayoutPreferences(readStoredValue(storageKeys.layoutPreferences, defaultLayoutPreferences), allLayoutOptions));
+    };
+    window.addEventListener("studioflow:configuration-changed", refreshLayoutPreferences);
+    return () => window.removeEventListener("studioflow:configuration-changed", refreshLayoutPreferences);
+  }, [allLayoutOptions]);
+
+  useEffect(() => {
     const handleOpenLayoutEditor = (event: Event) => {
       const detail = (event as CustomEvent<{ newLayout?: boolean; label?: string }>).detail ?? {};
       if (detail.newLayout) {
@@ -13257,7 +13265,7 @@ function drawProgramFrame(
           <button className={teleprompterOpen ? "selected-action" : ""} onClick={() => setTeleprompterOpen(true)} title="Teleprompter">
             <BookOpenText size={22} />
           </button>
-          <button onClick={() => onOpenSettings("general")}><Settings size={22} /></button>
+          <button aria-label="Studio settings" onClick={() => onOpenSettings("general")}><Settings size={22} /></button>
           <button className={backstageRecordingState === "recording" ? "backstage-action" : ""} onClick={requestStopBackstageRecording} title="Backstage recording">
             <ClipboardList size={22} />
           </button>
