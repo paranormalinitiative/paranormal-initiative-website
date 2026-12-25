@@ -127,8 +127,13 @@
     Object.keys(KEYS).forEach(function (name) { guard[name] = localStorage.getItem(KEYS[name]); });
     return guard;
   }
-  function applyConfiguration(configuration, keyGuard) {
+  function applyConfiguration(configuration, keyGuard, layoutEpoch) {
     if (!configuration || typeof configuration !== "object") return;
+    var layoutGuard = window.__tpiLayoutSaveGuard;
+    // An old response can replace any unsaved configuration, not just the
+    // layout. Ignore it completely while an editor owns the draft, and also
+    // ignore responses started before that editor opened or closed.
+    if (layoutGuard && (layoutGuard.protected || (layoutEpoch !== undefined && layoutEpoch !== layoutGuard.epoch))) return;
     var fallback = defaults();
     Object.keys(KEYS).forEach(function (name) {
       if (keyGuard && keyGuard[name] !== localStorage.getItem(KEYS[name])) return;
@@ -283,6 +288,9 @@
     // Captured at send time — before syncMedia's upload window — so edits made
     // while the request (and its media uploads) are in flight are preserved.
     var keyGuard = captureKeyGuard();
+    var layoutEpoch = window.__tpiLayoutSaveGuard ? window.__tpiLayoutSaveGuard.epoch : 0;
+    var immutableLayoutSave = requestInit.tpiImmutableLayoutSave === true;
+    delete requestInit.tpiImmutableLayoutSave;
     var prepare = Promise.resolve();
     if (parsedBody && (isCreate || isPatch)) {
       var restoringFromBackup = isCreate && parsedBody.restoreFromBackup === true;
@@ -291,7 +299,7 @@
       // previous Studio's media assignments into the new workspace. Only
       // updates to an existing workspace may supplement their payload from
       // the active local asset state; backup restores remain explicit copies.
-      var configuration = isCreate ? (restoringFromBackup ? Object.assign({}, parsedBody.state && parsedBody.state.configuration || {}) : Object.assign({}, defaults(), parsedBody.state && parsedBody.state.configuration || {})) : Object.assign({}, parsedBody.state && parsedBody.state.configuration || {}, assetConfiguration());
+      var configuration = isCreate ? (restoringFromBackup ? Object.assign({}, parsedBody.state && parsedBody.state.configuration || {}) : Object.assign({}, defaults(), parsedBody.state && parsedBody.state.configuration || {})) : immutableLayoutSave ? Object.assign({}, parsedBody.state && parsedBody.state.configuration || {}) : Object.assign({}, parsedBody.state && parsedBody.state.configuration || {}, assetConfiguration());
       if (isCreate) {
         if (!restoringFromBackup) applyConfiguration(configuration);
         parsedBody.state = { broadcast: parsedBody.state && parsedBody.state.broadcast || { id: parsedBody.localBroadcastId, title: parsedBody.title || "Untitled Studio", description: parsedBody.description || "", scheduledAt: null, visibility: "private", status: "draft", tpiSync: null }, settings: parsedBody.state && parsedBody.state.settings || { programOrientation: "landscape", recordingDestination: "browser", keepLocalBackup: true, saveAutomatically: false, recordBackstageAutomatically: false, resumeBackstageAfterShow: false }, recording: parsedBody.state && parsedBody.state.recording || { localLibraryCount: 0, incompleteSessionCount: 0, storageMode: "browser" }, configuration: configuration };
@@ -318,7 +326,7 @@
         }
       }
       if (response.ok && /\/api\/studio\/workspaces(?:\/[^/]+)?$/.test(url)) {
-        try { var body = await response.clone().json(); if (body && body.workspace && body.workspace.state) applyConfiguration(body.workspace.state.configuration, keyGuard); } catch (error) {}
+        try { var body = await response.clone().json(); if (body && body.workspace && body.workspace.state) applyConfiguration(body.workspace.state.configuration, keyGuard, layoutEpoch); } catch (error) {}
       }
       return response;
     });

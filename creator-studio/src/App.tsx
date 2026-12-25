@@ -1547,13 +1547,13 @@ function roomGuestsKey(roomId: string) {
 }
 
 function getRoomServerBaseUrl() {
-  if (typeof window === "undefined") return "http://127.0.0.1:8788";
+  if (typeof window === "undefined") return "";
   const hostname = window.location.hostname || "127.0.0.1";
-  // The Node room server is a local-dev convenience. In production the room
-  // relay lives on the same origin under /api (functions/api room routes),
-  // so guest invite links work with no extra server or port.
-  if (hostname === "localhost" || hostname === "127.0.0.1") return "http://127.0.0.1:8788";
-  return "";
+  // The maintained Worker owns the room API in both local acceptance and
+  // production. Keep room requests same-origin so the official local Worker
+  // at 127.0.0.1:8787 is used instead of the retired companion port 8788.
+  if (hostname === "localhost" || hostname === "127.0.0.1") return window.location.origin;
+  return window.location.origin;
 }
 
 function getRtmpBridgeBaseUrl(): string | null {
@@ -6204,7 +6204,29 @@ function StudioView({
   const [layoutEditorOpen, setLayoutEditorOpen] = useState(false);
   const [layoutEditorDraft, setLayoutEditorDraft] = useState<StudioCustomLayout | null>(null);
   const [layoutEditorSaving, setLayoutEditorSaving] = useState(false);
+  const layoutEditorSavingRef = useRef(false);
+  const layoutEditorGuardRef = useRef(false);
+  const layoutEditorMountedRef = useRef(true);
   const [layoutEditorSaveError, setLayoutEditorSaveError] = useState("");
+  useEffect(() => {
+    layoutEditorMountedRef.current = true;
+    return () => {
+      layoutEditorMountedRef.current = false;
+      if (!layoutEditorGuardRef.current || layoutEditorSavingRef.current) return;
+      const bridge = (window as unknown as { __tpiStudioWorkspace?: { cancelLayoutSave?: () => boolean } }).__tpiStudioWorkspace;
+      bridge?.cancelLayoutSave?.();
+      layoutEditorGuardRef.current = false;
+    };
+  }, []);
+  useEffect(() => {
+    if (!layoutEditorOpen && !layoutEditorSaving) return;
+    const warnBeforeLeaving = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = "";
+    };
+    window.addEventListener("beforeunload", warnBeforeLeaving);
+    return () => window.removeEventListener("beforeunload", warnBeforeLeaving);
+  }, [layoutEditorOpen, layoutEditorSaving]);
   // Layout name badge flashes briefly when the layout changes, then fades out.
   const [layoutLabelVisibleUntil, setLayoutLabelVisibleUntil] = useState(0);
   // Golden seven-segment countdown ring (StreamYard-style rundown timer):
@@ -6837,6 +6859,7 @@ function StudioView({
 
   useEffect(() => {
     const handleOpenLayoutEditor = (event: Event) => {
+      if (layoutEditorSavingRef.current || !beginLayoutEditor()) return;
       const detail = (event as CustomEvent<{ newLayout?: boolean; label?: string }>).detail ?? {};
       if (detail.newLayout) {
         setLayoutEditorDraft(createDefaultCustomLayout());
@@ -8504,7 +8527,7 @@ function StudioView({
       }
       if (!item.novaPresentation) {
         showModeToast("Open this presentation in Nova and use Add to Production again to refresh its preview", "info");
-        onOpenNovaPresentation(item.novaPresentationId);
+        if (canLeaveLayoutEditor()) onOpenNovaPresentation(item.novaPresentationId);
         return;
       }
       setActiveNovaPresentation(item.novaPresentation);
@@ -8770,6 +8793,7 @@ function StudioView({
   }
 
   function openNovaEdit() {
+    if (!canLeaveLayoutEditor()) return;
     onOpenNovaEdit();
     setScenePanelAddOpen(false);
   }
@@ -9437,18 +9461,38 @@ function StudioView({
     );
   }
 
+  function beginLayoutEditor() {
+    if (exitPending) {
+      window.alert("Wait for the Studio to finish closing before editing a layout.");
+      return false;
+    }
+    const bridge = (window as unknown as {
+      __tpiStudioWorkspace?: { beginLayoutEdit?: () => boolean }
+    }).__tpiStudioWorkspace;
+    if (layoutEditorGuardRef.current) return true;
+    if (typeof bridge?.beginLayoutEdit !== "function" || !bridge.beginLayoutEdit()) {
+      setLayoutEditorSaveError("The layout editor could not open safely. Wait for any save to finish, then try Edit layout again.");
+      return false;
+    }
+    layoutEditorGuardRef.current = true;
+    setLayoutEditorSaveError("");
+    return true;
+  }
+
   function openLayoutEditor() {
     const scene = scenes.find((item) => item.id === activeSceneId && item.kind === "demo")
       ?? scenes.find((item) => item.kind === "demo");
-    if (!scene) return;
+    if (!scene || layoutEditorSavingRef.current || !beginLayoutEditor()) return;
     if (scene.id !== activeSceneId) setActiveSceneId(scene.id);
-    setLayoutEditorSaveError("");
     setLayoutEditorDraft(scene.customLayout ?? createEditablePresetLayout(scene.layout));
     setLayoutEditorOpen(true);
   }
 
   function closeLayoutEditor() {
-    if (layoutEditorSaving) return;
+    if (layoutEditorSavingRef.current) return;
+    const bridge = (window as unknown as { __tpiStudioWorkspace?: { cancelLayoutSave?: () => boolean } }).__tpiStudioWorkspace;
+    if (layoutEditorGuardRef.current && bridge?.cancelLayoutSave?.() === false) return;
+    layoutEditorGuardRef.current = false;
     setLayoutEditorDraft(null);
     setLayoutEditorOpen(false);
     setLayoutEditorSaveError("");
@@ -9473,15 +9517,17 @@ function StudioView({
   }
 
   async function saveLayoutEditor(asNew = false) {
-    if (!layoutEditorDraft || layoutEditorSaving) return;
+    if (!layoutEditorDraft || layoutEditorSavingRef.current) return;
     const name = asNew
       ? window.prompt("Name this custom layout", layoutEditorDraft.name || "Custom layout")?.trim()
       : layoutEditorDraft.name;
     if (asNew && !name) return;
+    layoutEditorSavingRef.current = true;
     setLayoutEditorSaving(true);
     setLayoutEditorSaveError("");
     const nextLayout: StudioCustomLayout = {
       ...layoutEditorDraft,
+      slots: layoutEditorDraft.slots.map((slot) => ({ ...slot })),
       id: asNew ? `custom-layout-${Date.now()}` : layoutEditorDraft.id,
       name: (name || "Custom layout").slice(0, 80)
     };
@@ -9491,47 +9537,49 @@ function StudioView({
         ? { ...scene, layout: `Custom: ${nextLayout.name}`, customLayout: nextLayout }
         : scene
     ));
-    setCustomLayouts(nextCustomLayouts);
-    writeStoredValue(storageKeys.customLayouts, nextCustomLayouts);
-    setScenes(nextScenes);
-    // Save the two layout slices before closing the editor. The workspace
-    // bridge normally debounces autosave, but a member can refresh immediately
-    // after Save as new; without this explicit save the server response could
-    // replay the previous catalog and make the new tray item disappear.
-    writeStoredValue(storageKeys.studioScenes, nextScenes);
-    window.dispatchEvent(new CustomEvent("studioflow:configuration-changed", { detail: { source: "custom-layout-editor" } }));
     const workspaceBridge = (window as unknown as {
-      __tpiStudioWorkspace?: { saveCurrent?: (options?: { force?: boolean }) => Promise<boolean> }
-    }).__tpiStudioWorkspace;
-    let saved = true;
-    let saveFailure = "";
-    try {
-      if (workspaceBridge && typeof workspaceBridge.saveCurrent === "function") {
-        saved = await workspaceBridge.saveCurrent({ force: true });
+      __tpiStudioWorkspace?: {
+        saveLayout?: (input: { sceneId: string; scenes: typeof nextScenes; customLayouts: StudioCustomLayout[]; layout: StudioCustomLayout }) => Promise<boolean>;
+        lastStatusMessage?: () => { value?: string } | null;
       }
+    }).__tpiStudioWorkspace;
+    try {
+      if (typeof workspaceBridge?.saveLayout !== "function") {
+        throw new Error("The Studio save service is unavailable. The draft is still open; try Save again.");
+      }
+      if (!layoutEditorGuardRef.current && !beginLayoutEditor()) {
+        throw new Error("The Studio could not protect this draft. Try Save again or cancel.");
+      }
+      // The bridge captures the complete save synchronously, before any await or
+      // hydration can replace the Scene and catalog with an older snapshot.
+      const save = workspaceBridge.saveLayout({ sceneId: activeSceneId, scenes: nextScenes, customLayouts: nextCustomLayouts, layout: nextLayout });
+      if (!(await save)) {
+        throw new Error(workspaceBridge.lastStatusMessage?.()?.value || "The layout could not be saved. The draft is still open; try Save again.");
+      }
+      // The bridge publishes the verified state and emits a storage event.
+      // Its hydration listeners update the Scenes and custom layout catalog.
+      layoutEditorGuardRef.current = false;
+      setLayoutEditorDraft(null);
+      setLayoutEditorOpen(false);
     } catch (error) {
-      saved = false;
-      saveFailure = error instanceof Error ? error.message : String(error);
+      setLayoutEditorSaveError(error instanceof Error ? error.message : String(error));
+    } finally {
+      layoutEditorSavingRef.current = false;
+      if (!layoutEditorMountedRef.current && layoutEditorGuardRef.current) {
+        const bridge = (window as unknown as { __tpiStudioWorkspace?: { cancelLayoutSave?: () => boolean } }).__tpiStudioWorkspace;
+        bridge?.cancelLayoutSave?.();
+        layoutEditorGuardRef.current = false;
+      }
+      if (layoutEditorMountedRef.current) setLayoutEditorSaving(false);
     }
-    if (!saved) {
-      const bridgeStatus = (window as unknown as {
-        __tpiStudioWorkspace?: { lastStatusMessage?: () => string }
-      }).__tpiStudioWorkspace;
-      setLayoutEditorSaveError(saveFailure || bridgeStatus?.lastStatusMessage?.() || "The layout could not be saved. The editor is still open; try Save again.");
-      setLayoutEditorSaving(false);
-      return;
-    }
-    setLayoutEditorSaving(false);
-    setLayoutEditorDraft(null);
-    setLayoutEditorOpen(false);
   }
 
   function editSceneLayout(item: ScenePanelItem) {
     const scene = panelScene(item) ?? scenes.find((candidate) => candidate.kind === "demo");
-    if (!scene || scene.kind !== "demo") return;
+    if (!scene || scene.kind !== "demo" || layoutEditorSavingRef.current) return;
     setScenePanelMenuId(null);
+    if (!beginLayoutEditor()) return;
     selectScene(scene);
-    setLayoutEditorSaveError("");
     setLayoutEditorDraft(scene.customLayout ?? createEditablePresetLayout(scene.layout));
     setLayoutEditorOpen(true);
   }
@@ -12656,7 +12704,16 @@ function drawProgramFrame(
     toggleBackstageRecording();
   }
 
+  function canLeaveLayoutEditor() {
+    if (!layoutEditorOpen && !layoutEditorGuardRef.current && !layoutEditorSavingRef.current) return true;
+    window.alert(layoutEditorSavingRef.current
+      ? "Wait for the layout save to finish before leaving the Studio."
+      : "Save or cancel the layout editor before leaving the Studio.");
+    return false;
+  }
+
   function exitStudio() {
+    if (!canLeaveLayoutEditor()) return;
     setExitPending(true);
     backstageManuallyStoppedRef.current = true;
 
@@ -12719,7 +12776,7 @@ function drawProgramFrame(
       <header className="studio-header">
         <LogoLockup compact />
         {tpiMode && (
-          <button className="ghost-button tpi-back-button" onClick={() => window.location.href = getTpiBackUrl(tpiMode)}>
+          <button className="ghost-button tpi-back-button" onClick={() => { if (canLeaveLayoutEditor()) window.location.href = getTpiBackUrl(tpiMode); }}>
             Back to TPI
           </button>
         )}
@@ -12837,7 +12894,7 @@ function drawProgramFrame(
                     }
                     setScenePanelMenuId((current) => current === item.id ? null : item.id);
                   }}
-                  onOpenNovaEdit={item.kind === "nova-presentation" && item.novaPresentationId ? () => { setScenePanelMenuId(null); onOpenNovaPresentation(item.novaPresentationId as string); } : undefined}
+                  onOpenNovaEdit={item.kind === "nova-presentation" && item.novaPresentationId ? () => { if (canLeaveLayoutEditor()) { setScenePanelMenuId(null); onOpenNovaPresentation(item.novaPresentationId as string); } } : undefined}
                   onEditLayout={() => editSceneLayout(item)}
                   onContextMenu={() => {
                     if (item.kind === "music") {
@@ -13148,6 +13205,7 @@ function drawProgramFrame(
             <Pencil size={15} /> Edit layout
           </button>
         </div>
+        {!layoutEditorOpen && layoutEditorSaveError && <div className="stage-error" role="alert">{layoutEditorSaveError}</div>}
         <div className="participants">
           <div
             aria-label={`${hostOnStage ? "Remove" : "Add"} ${profile.displayName || "host"} ${hostOnStage ? "from" : "to"} stage`}
@@ -13678,7 +13736,7 @@ function drawProgramFrame(
             setRecordingStorage={setRecordingStorage}
             storageDirectoryHandle={storageDirectoryHandle}
             errorText={recordingError || streamingError}
-            onOpenLibrary={onOpenLibrary}
+            onOpenLibrary={() => { if (canLeaveLayoutEditor()) onOpenLibrary(); }}
             onRestoreDefaultLibraryLocation={onRestoreDefaultLibraryLocation}
             onSelectRecordingFolder={onSelectRecordingFolder}
           />

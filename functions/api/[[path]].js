@@ -9171,18 +9171,50 @@ function normalizeNovaPresentation(value) {
   return slides.length ? { id, title, width: Math.max(1, width), height: Math.max(1, height), slides } : null;
 }
 
+// Layout geometry is part of the saved Scene, not a media asset. Keep only
+// bounded, known fields so workspace round trips cannot discard an edited
+// composition or store arbitrary client data.
+function normalizeStudioCustomLayout(value) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  const id = clean(value.id).slice(0, 120);
+  const name = cleanVideoText(value.name, 80);
+  if (!id || !name || !Array.isArray(value.slots) || value.slots.length > 50) return null;
+  const slots = value.slots.map((slot) => {
+    if (!slot || typeof slot !== "object" || Array.isArray(slot)) return null;
+    const slotId = clean(slot.id).slice(0, 120);
+    const kind = clean(slot.kind);
+    const label = cleanVideoText(slot.label, 120);
+    const { x, y, width, height, zIndex } = slot;
+    if (!slotId || !["camera", "guest-grid", "media"].includes(kind) || !label ||
+        ![x, y, width, height, zIndex].every((number) => typeof number === "number" && Number.isFinite(number)) ||
+        x < 0 || y < 0 || width <= 0 || height <= 0 || x + width > 100.000001 || y + height > 100.000001 ||
+        zIndex < -1000 || zIndex > 1000) return null;
+    return { id: slotId, kind, label, x, y, width, height, zIndex };
+  });
+  if (!slots.length || slots.some((slot) => !slot) || new Set(slots.map((slot) => slot.id)).size !== slots.length) return null;
+  return { id, name, slots };
+}
+
 function normalizeStudioConfiguration(value) {
   const source = value && typeof value === "object" && !Array.isArray(value) ? value : {};
   const style = source.styleSettings && typeof source.styleSettings === "object" ? source.styleSettings : {};
   const widgets = source.widgetSettings && typeof source.widgetSettings === "object" ? source.widgetSettings : {};
   const general = source.generalSettings && typeof source.generalSettings === "object" ? source.generalSettings : {};
   const guest = source.guestPermissionSettings && typeof source.guestPermissionSettings === "object" ? source.guestPermissionSettings : {};
-  const scenes = Array.isArray(source.studioScenes) ? source.studioScenes.slice(0, 50).map((scene, index) => ({
-    id: clean(scene && scene.id).slice(0, 100) || `scene-${index + 1}`,
-    kind: clean(scene && scene.kind).slice(0, 40) || "scene",
-    title: cleanVideoText(scene && scene.title || `Scene ${index + 1}`, 120),
-    layout: cleanVideoText(scene && scene.layout || "Speaker view", 80)
-  })) : [];
+  const scenes = Array.isArray(source.studioScenes) ? source.studioScenes.slice(0, 50).map((scene, index) => {
+    const normalized = {
+      id: clean(scene && scene.id).slice(0, 100) || `scene-${index + 1}`,
+      kind: clean(scene && scene.kind).slice(0, 40) || "scene",
+      title: cleanVideoText(scene && scene.title || `Scene ${index + 1}`, 120),
+      layout: cleanVideoText(scene && scene.layout || "Speaker view", 80)
+    };
+    const customLayout = normalizeStudioCustomLayout(scene && scene.customLayout);
+    if (customLayout) normalized.customLayout = customLayout;
+    return normalized;
+  }) : [];
+  const customLayouts = Array.isArray(source.customLayouts)
+    ? source.customLayouts.slice(0, 50).map(normalizeStudioCustomLayout).filter(Boolean)
+    : [];
   // TPI-STUDIOFLOW-135 / Nova Edit bridge: the Scenes panel allow-list must
   // match the kinds the released application writes. Every actionable row is
   // normalized here so account-backed saves round-trip exactly as local saves.
@@ -9332,6 +9364,7 @@ function normalizeStudioConfiguration(value) {
     customSound: normalizeAsset(source.customSound),
     soundVolume: Number.isFinite(Number(source.soundVolume)) ? Math.max(0, Math.min(1, Number(source.soundVolume))) : 0.72,
     studioScenes: scenes,
+    customLayouts,
     scenePanelItems,
     sceneMusicAssignments,
     bannerScrollTicker: {

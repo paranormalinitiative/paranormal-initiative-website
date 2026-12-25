@@ -93,6 +93,17 @@ export function LayoutEditor({ layout, onChange, onSave, onSaveAsNew, onCancel, 
   }, [layout.slots, selectedId]);
 
   useEffect(() => {
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      event.stopPropagation();
+      if (!saving) onCancel();
+    };
+    window.addEventListener("keydown", handleEscape, true);
+    return () => window.removeEventListener("keydown", handleEscape, true);
+  }, [onCancel, saving]);
+
+  useEffect(() => {
     const handlePointerMove = (event: PointerEvent) => {
       const drag = dragRef.current;
       const canvas = canvasRef.current;
@@ -140,6 +151,7 @@ export function LayoutEditor({ layout, onChange, onSave, onSaveAsNew, onCancel, 
   }, [layout, onChange]);
 
   function beginDrag(event: ReactPointerEvent<HTMLElement>, slot: StudioLayoutSlot, mode: "move" | "resize", handle?: Handle) {
+    if (saving) return;
     event.preventDefault();
     event.stopPropagation();
     setSelectedId(slot.id);
@@ -147,7 +159,7 @@ export function LayoutEditor({ layout, onChange, onSave, onSaveAsNew, onCancel, 
   }
 
   function nudge(event: React.KeyboardEvent<HTMLDivElement>) {
-    if (!selected) return;
+    if (!selected || saving) return;
     const amount = event.shiftKey ? 1 : 0.25;
     const changes: Record<string, number> = { ArrowLeft: -amount, ArrowRight: amount, ArrowUp: -amount, ArrowDown: amount };
     const delta = changes[event.key];
@@ -160,6 +172,7 @@ export function LayoutEditor({ layout, onChange, onSave, onSaveAsNew, onCancel, 
   }
 
   function addSlot(kind: LayoutSlotKind) {
+    if (saving) return;
     const number = layout.slots.filter((slot) => slot.kind === kind).length + 1;
     const id = `${kind}-${Date.now()}`;
     const slot: StudioLayoutSlot = kind === "media"
@@ -172,7 +185,7 @@ export function LayoutEditor({ layout, onChange, onSave, onSaveAsNew, onCancel, 
   }
 
   function removeSelected() {
-    if (!selected || layout.slots.length <= 1) return;
+    if (saving || !selected || layout.slots.length <= 1) return;
     onChange({ ...layout, slots: layout.slots.filter((slot) => slot.id !== selected.id) });
     setSelectedId(layout.slots.find((slot) => slot.id !== selected.id)?.id ?? "camera");
   }
@@ -183,7 +196,7 @@ export function LayoutEditor({ layout, onChange, onSave, onSaveAsNew, onCancel, 
         <div className="layout-editor-title"><Move size={15} /><strong>Edit layout</strong><span>{layout.name}</span></div>
         <div className="layout-editor-actions">
           <div className="layout-editor-add-wrap">
-            <button type="button" className="layout-editor-button" aria-expanded={addMenuOpen} onClick={() => setAddMenuOpen((open) => !open)}><Plus size={14} /> Add item</button>
+            <button type="button" className="layout-editor-button" aria-expanded={addMenuOpen} onClick={() => setAddMenuOpen((open) => !open)} disabled={saving}><Plus size={14} /> Add item</button>
             {addMenuOpen && <div className="layout-editor-add-menu open" role="menu">
               <button type="button" onClick={() => { addSlot("camera"); setAddMenuOpen(false); }}><Video size={14} /> Camera slot</button>
               <button type="button" onClick={() => { addSlot("guest-grid"); setAddMenuOpen(false); }}><Grid2X2 size={14} /> Dynamic camera grid</button>
@@ -224,7 +237,7 @@ export function LayoutEditor({ layout, onChange, onSave, onSaveAsNew, onCancel, 
           );
         })}
       </div>
-      <div className={`layout-editor-help ${saveError ? "error" : ""}`} role={saveError ? "alert" : undefined}>
+      <div className={`layout-editor-help ${saveError ? "error" : ""}`} role={saveError ? "alert" : undefined} style={saveError ? { display: "block" } : undefined}>
         {saving ? "Saving this layout…" : saveError || "Drag to move · Drag handles to resize · Arrow keys nudge · Shift + arrows moves faster · Blue guides snap to center and edges"}
       </div>
     </div>
