@@ -4,6 +4,29 @@ Status: ACTIVE / CANONICAL
 
 Last verified: 2026-12-25
 
+## Latest verified StudioFlow custom layout quick-edit release — 2026-12-25
+
+Release `rel-f45bfe1b9959-0232f1aec562` is live. The website release commit is
+`f45bfe1b9959a449b0a87a5c62be1fa59b834106`; the authoritative StudioFlow
+source commit is `bef20b199690915872b5bdb4e221f352dd3fa16c`; and the staged
+bundle uses `studio/assets/index-DOFs1FJy.js` and
+`studio/assets/index-CC8R9HG6.css`.
+
+Saved custom layout tray entries now expose a pencil quick-edit control. The
+control selects the saved layout, restores its persisted normalized slot
+geometry into the full-frame editor, and lets the creator drag or resize the
+existing camera, guest-grid, and media slots before saving. The existing Edit
+layout button, Save, Save as new, Cancel, and persistence behavior remain
+available.
+
+The website Worker is `a5402c17-4b65-4e9f-b8e6-b916695ba14f`, StudioFlow is
+`f906ffc7-12e3-44e6-a05f-f9def01fa241`, and Nova is
+`b76ccb35-4399-4b44-bec4-762e14b965ab`. Tier 1 preflight passed 40 certified
+gates; the official local Firefox quick-edit regression passed 41/41;
+production smoke passed 10/10; and live isolated Firefox acceptance passed
+67/67. The detailed completion record is
+`300-COMPLETED-WORK/2026-12-25-STUDIOFLOW-CUSTOM-LAYOUT-QUICK-EDIT.md`.
+
 ## Latest verified StudioFlow Intro and Outro media persistence release — 2026-12-25
 
 Release `rel-2c40694f36f3-cd5eebe980f8` is live. The website release commit is

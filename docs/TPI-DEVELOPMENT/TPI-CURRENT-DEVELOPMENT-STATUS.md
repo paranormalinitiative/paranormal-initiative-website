@@ -1,5 +1,22 @@
 # TPI Current Development Status
 
+## 2026-12-25 — StudioFlow custom layout quick edit
+
+Status: **DEPLOYED AND LIVE VERIFIED.**
+
+Saved custom layouts now show a pencil edit affordance directly beside their
+layout button. Clicking it selects that layout and reopens its saved geometry
+in the full-frame editor, so camera, guest-grid, and media slots can be moved
+or resized without recreating the layout or starting from a blank draft.
+
+Release `rel-f45bfe1b9959-0232f1aec562` deployed website Worker
+`a5402c17-4b65-4e9f-b8e6-b916695ba14f` and StudioFlow Worker
+`f906ffc7-12e3-44e6-a05f-f9def01fa241` at 100% traffic. Full Tier 1
+preflight passed 40 gates, official local Firefox acceptance passed 41/41,
+production smoke passed 10/10, and live isolated Firefox acceptance passed
+67/67. No owner Studio, browser profile, or existing recording was used. See
+[StudioFlow custom layout quick edit](300-COMPLETED-WORK/2026-12-25-STUDIOFLOW-CUSTOM-LAYOUT-QUICK-EDIT.md).
+
 ## 2026-12-25 — Community feed media picker repair
 
 Status: **DEPLOYED AND LIVE VERIFIED.**
