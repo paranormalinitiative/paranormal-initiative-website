@@ -1,5 +1,27 @@
 # TPI Current Development Status
 
+## 2026-12-25 — StudioFlow Cinema editing and save durability repair
+
+Status: **DEPLOYED AND LIVE VERIFIED.**
+
+Cinema now opens the actual Cinema composition in Edit layout: the camera is
+letterboxed over the real program background, can be clicked, dragged, and
+resized, and can be saved as a custom layout. The previous failure had two
+causes: Cinema opened with generic custom geometry, and the editor closed
+before confirming that the workspace persistence call succeeded. Save now
+writes the active Scene and custom-layout catalog, waits for persistence, and
+keeps the editor open with a retryable error when saving fails.
+
+Release `rel-026a5e7d64f3-a700dc50a93d` deployed website Worker
+`9639222f-432b-492f-ad8f-76188054fefa`, StudioFlow Worker
+`fd977cc8-f3ac-4f3f-80d4-72a6c3f2bcc8`, and Nova Worker
+`b0cc439c-c2df-4a60-849b-3131afb6686e`. The authoritative StudioFlow source
+commit is `e4b494da704870819d0b7551ffbddbb62ad885a1`, with website release
+commit `026a5e7d64f3cf0804c1c3629293558513014dc3`. Tier 1 preflight passed 40
+certified gates; the Cinema/video setup regression passed 39/39; production
+smoke passed 10/10; and live isolated Firefox acceptance passed 67/67. See
+[StudioFlow Cinema editing and save durability repair](300-COMPLETED-WORK/2026-12-25-STUDIOFLOW-CINEMA-EDIT-SAVE-REPAIR.md).
+
 ## 2026-12-24 — StudioFlow Cinema background and custom layout tray repair
 
 Status: **DEPLOYED AND LIVE VERIFIED.**

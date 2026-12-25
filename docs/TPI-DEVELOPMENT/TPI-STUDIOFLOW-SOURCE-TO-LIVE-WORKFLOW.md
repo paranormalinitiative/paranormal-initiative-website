@@ -4,6 +4,26 @@ Status: ACTIVE / CANONICAL
 
 Last verified: 2026-12-24
 
+## Latest verified StudioFlow Cinema editing and save durability release — 2026-12-25
+
+Release `rel-026a5e7d64f3-a700dc50a93d` is live. The authoritative StudioFlow
+source commit is `e4b494da704870819d0b7551ffbddbb62ad885a1`; the website
+release commit is `026a5e7d64f3cf0804c1c3629293558513014dc3`; and the staged
+bundle uses `studio/assets/index-C3L8zBIq.js` and
+`studio/assets/index-CqucDwWh.css`.
+
+Cinema now opens with its real letterboxed camera geometry in the editor, so
+the video box aligns with the live program frame and can be resized directly.
+The editor waits for the forced workspace save before closing; a failed save
+keeps the draft open and exposes the persistence error for retry. The website
+Worker is `9639222f-432b-492f-ad8f-76188054fefa`, StudioFlow is
+`fd977cc8-f3ac-4f3f-80d4-72a6c3f2bcc8`, and Nova is
+`b0cc439c-c2df-4a60-849b-3131afb6686e`. Tier 1 preflight passed 40 certified
+gates; the video setup regression passed 39/39; production smoke passed 10/10;
+and live isolated Firefox acceptance passed 67/67. The detailed completion
+record is
+`300-COMPLETED-WORK/2026-12-25-STUDIOFLOW-CINEMA-EDIT-SAVE-REPAIR.md`.
+
 ## Latest verified StudioFlow Cinema and custom layout tray repair release — 2026-12-24
 
 Cinema is live without the dark overlay that was covering the real program

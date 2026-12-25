@@ -67,6 +67,23 @@ finish with `READY`. `release:production` must finish with
 ## Latest verified release record
 
 The latest verified release is website source commit
+`026a5e7d64f3cf0804c1c3629293558513014dc3` with Creator Studio source commit
+`e4b494da704870819d0b7551ffbddbb62ad885a1`. Release
+`rel-026a5e7d64f3-a700dc50a93d` deployed on 2026-12-25. The independent
+`tpi-studioflow` service is version `fd977cc8-f3ac-4f3f-80d4-72a6c3f2bcc8`,
+`tpi-nova` is version `b0cc439c-c2df-4a60-849b-3131afb6686e`, and the website
+Worker is version `9639222f-432b-492f-ad8f-76188054fefa` at 100% traffic. The
+rollback target for the website Worker is
+`3f215dc6-ff8b-49fe-9f8e-5f4aaae8a95e`.
+
+This release passed 40 certified preflight gates, the Cinema/video setup
+regression 39/39, anonymous production smoke 10/10, and isolated live Firefox
+Developer Edition acceptance 67/67. It made no production schema migration,
+R2 deletion, Crossroads mutation, or owner browser-storage change. The
+detailed record is
+`300-COMPLETED-WORK/2026-12-25-STUDIOFLOW-CINEMA-EDIT-SAVE-REPAIR.md`.
+
+The latest verified release is website source commit
 `6c897fa10c8c9a48652cb68bf62fe2ea5c54acc1` with Creator Studio source commit
 `4688e8bdb1f6953b2ea22c58319402aae5fda05c`. Release
 `rel-6c897fa10c8c-84f8f531c2cc` deployed on 2026-12-24. The independent
