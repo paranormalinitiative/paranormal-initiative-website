@@ -1425,6 +1425,20 @@
             padding-left: 52px;
         }
 
+        /* Keep the native picker control in the document. Some browsers
+           ignore programmatic clicks on an element with the HTML hidden
+           attribute even when the click originates from a real button. */
+        .composer-file-input {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 1px;
+            height: 1px;
+            opacity: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
         .composer-media-btn {
             display: inline-flex;
             align-items: center;
@@ -3189,7 +3203,7 @@
                             </div>
                         </div>
                     </div>
-                    <input type="file" data-composer-file-input accept="image/*,video/*,.mp4,.m4v,.mov,.webm,.pdf,.txt,.csv,.json,.rtf,.doc,.docx,.odt,.xls,.xlsx,.zip,application/zip,application/x-zip-compressed" multiple hidden>
+                    <input class="composer-file-input" type="file" data-composer-file-input aria-label="Choose community media" accept="image/*,video/*,.mp4,.m4v,.mov,.webm,.pdf,.txt,.csv,.json,.rtf,.doc,.docx,.odt,.xls,.xlsx,.zip,application/zip,application/x-zip-compressed" multiple>
                 </div>
                 <div class="composer-link-row" data-composer-link-row hidden>
                     <input type="url" class="composer-link-input" data-composer-link-input placeholder="Paste a link to share (https://...)" inputmode="url">

@@ -53,6 +53,18 @@ try {
   const body = await driver.findElement(By.css("[data-composer-body]"));
   await body.sendKeys("Disposable browser media upload regression.");
   const input = await driver.findElement(By.css("[data-composer-file-input]"));
+  for (const control of [
+    { selector: "[data-media-photo]", accept: "image/*" },
+    { selector: "[data-media-video]", accept: "video/*" },
+    { selector: "[data-media-file]", accept: ".pdf,.txt,.csv,.json,.rtf,.doc,.docx,.odt,.xls,.xlsx,.zip,application/pdf,text/plain,text/csv,application/json,application/rtf,application/msword,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.oasis.opendocument.text,application/zip,application/octet-stream" }
+  ]) {
+    await driver.executeScript("var input=document.querySelector('[data-composer-file-input]'); input.dataset.tpiPickerCalls='0'; input.click=function(){ this.dataset.tpiPickerCalls=String(Number(this.dataset.tpiPickerCalls||0)+1); };", control.selector);
+    await driver.findElement(By.css(control.selector)).click();
+    const pickerState = await driver.executeScript("var input=document.querySelector('[data-composer-file-input]'); return {accept:input.getAttribute('accept'), calls:Number(input.dataset.tpiPickerCalls||0)};");
+    assert.equal(pickerState.accept, control.accept, JSON.stringify({ control, pickerState }));
+    assert.equal(pickerState.calls, 1, JSON.stringify({ control, pickerState }));
+  }
+  await driver.executeScript("var input=document.querySelector('[data-composer-file-input]'); delete input.click;");
   await input.sendKeys([resolve(root, "standards-poster.png"), resolve(root, "package.json")].join("\n"));
   await driver.executeScript("document.querySelector('[data-composer-file-input]').dispatchEvent(new Event('change',{bubbles:true}));");
   await sleep(300);
