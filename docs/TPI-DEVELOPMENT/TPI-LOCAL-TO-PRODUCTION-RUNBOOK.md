@@ -67,6 +67,23 @@ finish with `READY`. `release:production` must finish with
 ## Latest verified release record
 
 The latest verified release is website source commit
+`2c40694f36f34c3401b874c0cc9f66e65e4ef832` with Creator Studio source commit
+`a843ae3b856da7e8f5a434322e4f6e0a2804e4c8`. Release
+`rel-2c40694f36f3-cd5eebe980f8` deployed on 2026-12-25. The independent
+`tpi-studioflow` service is version `1df87eee-8bdc-41b8-96cd-328115ef64bb`,
+`tpi-nova` is version `f55de50c-5e19-4464-85c8-15e204818358`, and the website
+Worker is version `237715be-5551-49ca-add2-289cb5b18219` at 100% traffic. The
+rollback target for the website Worker is
+`d0d06d97-54e2-4742-ba7c-4c8038e0b12d`.
+
+This release passed 65 certified preflight gates, the focused Intro/Outro
+persistence regression 9/9, anonymous production smoke 10/10, and isolated
+live Firefox Developer Edition acceptance 67/67. It made no production schema
+migration, R2 deletion, Crossroads mutation, or owner browser-storage change.
+The detailed record is
+`300-COMPLETED-WORK/2026-12-25-STUDIOFLOW-INTRO-OUTRO-MEDIA-PERSISTENCE.md`.
+
+The latest verified release is website source commit
 `026a5e7d64f3cf0804c1c3629293558513014dc3` with Creator Studio source commit
 `e4b494da704870819d0b7551ffbddbb62ad885a1`. Release
 `rel-026a5e7d64f3-a700dc50a93d` deployed on 2026-12-25. The independent

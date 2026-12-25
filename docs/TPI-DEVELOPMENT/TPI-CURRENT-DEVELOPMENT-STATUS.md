@@ -1,5 +1,26 @@
 # TPI Current Development Status
 
+## 2026-12-25 — StudioFlow Intro and Outro media persistence repair
+
+Status: **DEPLOYED AND LIVE VERIFIED.**
+
+Intro and Outro assignments now survive Studio hydration and hard refresh. The
+bridge preserves valid local and account-backed references when server
+normalization omits the legacy Scene-level clip field. Local media is promoted
+to account-backed Studio storage after hydration, the workspace is patched with
+the returned server URLs, and the active Studio re-renders from the durable
+metadata. A focused disposable Firefox regression passed 9/9.
+
+Release `rel-2c40694f36f3-cd5eebe980f8` deployed website Worker
+`237715be-5551-49ca-add2-289cb5b18219`, StudioFlow Worker
+`1df87eee-8bdc-41b8-96cd-328115ef64bb`, and Nova Worker
+`f55de50c-5e19-4464-85c8-15e204818358`. The website release commit is
+`2c40694f36f34c3401b874c0cc9f66e65e4ef832`; the authoritative StudioFlow
+source commit remains `a843ae3b856da7e8f5a434322e4f6e0a2804e4c8`. Full Tier 1
+preflight passed 65 gates, production smoke passed 10/10, and live isolated
+Firefox acceptance passed 67/67. See
+[StudioFlow Intro and Outro media persistence repair](300-COMPLETED-WORK/2026-12-25-STUDIOFLOW-INTRO-OUTRO-MEDIA-PERSISTENCE.md).
+
 ## 2026-12-25 — StudioFlow layout save race and room relay repair
 
 Status: **DEPLOYED AND LIVE VERIFIED.**

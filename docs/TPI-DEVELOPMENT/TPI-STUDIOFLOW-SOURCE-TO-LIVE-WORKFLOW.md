@@ -4,6 +4,26 @@ Status: ACTIVE / CANONICAL
 
 Last verified: 2026-12-25
 
+## Latest verified StudioFlow Intro and Outro media persistence release — 2026-12-25
+
+Release `rel-2c40694f36f3-cd5eebe980f8` is live. The website release commit is
+`2c40694f36f34c3401b874c0cc9f66e65e4ef832`; the authoritative StudioFlow
+source commit is `a843ae3b856da7e8f5a434322e4f6e0a2804e4c8`; and the staged
+bundle uses `studio/assets/index-EkEgdRvL.js` and
+`studio/assets/index-CqucDwWh.css`.
+
+Intro and Outro media now survive hydration and hard refresh. The authoritative
+website bridge preserves valid local/account-backed clip references and promotes
+local IndexedDB media to account-backed Studio storage after hydration, then
+patches the selected workspace with durable server URLs. The focused persistence
+regression passed 9/9. The website Worker is
+`237715be-5551-49ca-add2-289cb5b18219`, StudioFlow is
+`1df87eee-8bdc-41b8-96cd-328115ef64bb`, and Nova is
+`f55de50c-5e19-4464-85c8-15e204818358`. Full Tier 1 preflight passed 65 gates;
+production smoke passed 10/10; and live isolated Firefox acceptance passed
+67/67. The detailed completion record is
+`300-COMPLETED-WORK/2026-12-25-STUDIOFLOW-INTRO-OUTRO-MEDIA-PERSISTENCE.md`.
+
 ## Latest verified StudioFlow layout save race and room relay release — 2026-12-25
 
 Release `rel-2a4dec4dde3f-df43922b7765` is live. The website release commit is
