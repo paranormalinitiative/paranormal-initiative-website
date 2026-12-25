@@ -343,6 +343,16 @@ try {
     const customLayoutCatalog = await js("var layouts=JSON.parse(localStorage.getItem('studioflow.customLayouts')||'[]');var button=document.querySelector('.layout-strip .layout-button[aria-label=\"Custom: TPI custom layout\"]');return {saved:layouts.some(function(layout){return layout.name==='TPI custom layout'&&layout.slots.some(function(slot){return slot.kind==='media';});}),button:!!button,pressed:button?.getAttribute('aria-pressed')||null};");
     check('custom layout editor saves geometry into the active scene', Boolean(savedCustomLayout) && savedCustomLayout.slots.some((slot) => slot.kind === 'media'), JSON.stringify(savedCustomLayout));
     check('Save as new adds the custom layout to the layout tray', customLayoutCatalog.saved && customLayoutCatalog.button && customLayoutCatalog.pressed === 'true', JSON.stringify(customLayoutCatalog));
+    const quickEditButton = await driver.findElements(By.css('.layout-custom-edit-button[aria-label="Edit Custom: TPI custom layout"]'));
+    check('saved custom layout exposes a quick edit button', quickEditButton.length === 1, `found ${quickEditButton.length}`);
+    if (quickEditButton.length) {
+      await quickEditButton[0].click();
+      await wait('quick custom layout editor', async () => (await driver.findElements(By.css('.layout-editor-overlay[role="dialog"]'))).length === 1, 5000);
+      const quickEditState = await js("var title=document.querySelector('.layout-editor-title span')?.textContent||'';var camera=document.querySelector('.layout-editor-slot.kind-camera');return {title,camera:camera?{left:camera.style.left,top:camera.style.top,width:camera.style.width,height:camera.style.height}:null};");
+      check('quick edit reopens the saved custom geometry', quickEditState.title === 'TPI custom layout' && quickEditState.camera?.left, JSON.stringify(quickEditState));
+      await button('Cancel');
+      await wait('quick custom layout editor closes', async () => (await driver.findElements(By.css('.layout-editor-overlay[role="dialog"]'))).length === 0, 5000);
+    }
     const workspaceSaveEvidence = await wait('custom layout workspace save', async () => js("var snapshots=JSON.parse(localStorage.getItem('studioflow.tpiLocalStudioSnapshots.v1')||'{}');var active=JSON.parse(localStorage.getItem('studioflow.activeBroadcastId')||'\"\"');var entry=Object.values(snapshots).find(function(item){return item&&item.state&&item.state.broadcast&&item.state.broadcast.id===active;});var layouts=entry?.state?.configuration?.customLayouts||[];return layouts.some(function(layout){return layout.name==='TPI custom layout';}) ? {snapshot:true,status:document.querySelector('.tpi-studio-status')?.textContent||'',active:active} : null;"), 15000).catch(() => null);
     check('Save as new completes the Studio persistence save', Boolean(workspaceSaveEvidence), JSON.stringify(workspaceSaveEvidence || { status: await js("return document.querySelector('.tpi-studio-status')?.textContent || ''"), snapshots: await js("return Object.keys(JSON.parse(localStorage.getItem('studioflow.tpiLocalStudioSnapshots.v1')||'{}')).length") }));
     const persistedLayoutSlices = await js("var layouts=JSON.parse(localStorage.getItem('studioflow.customLayouts')||'[]');var scenes=JSON.parse(localStorage.getItem('studioflow.studioScenes')||'[]');return {catalog:layouts.some(function(layout){return layout.name==='TPI custom layout';}),scene:scenes.some(function(scene){return scene.customLayout?.name==='TPI custom layout';})};");
@@ -355,6 +365,8 @@ try {
     check('custom layout editor adds a media slot', false, 'Edit layout button missing');
     check('custom layout editor saves geometry into the active scene', false, 'Edit layout button missing');
     check('Save as new adds the custom layout to the layout tray', false, 'Edit layout button missing');
+    check('saved custom layout exposes a quick edit button', false, 'Edit layout button missing');
+    check('quick edit reopens the saved custom geometry', false, 'Edit layout button missing');
   }
   const sceneOptions = await driver.findElements(By.css('.my-scenes-row button[aria-label="Scene options"]'));
   if (sceneOptions.length) {

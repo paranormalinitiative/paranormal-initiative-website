@@ -23,6 +23,8 @@ function check(name, run) {
 check("StudioFlow exposes an Edit layout button beside the preset tray", () => {
   assert.match(app, /aria-label="Edit custom video layout"/);
   assert.match(app, /onClick=\{openLayoutEditor\}/);
+  assert.match(app, /aria-label=\{`Edit \$\{layout\}`\}/);
+  assert.match(app, /openCustomLayoutEditor\(customLayout\)/);
 });
 check("layout editor enters a visible edit mode and supports save actions", () => {
   assert.match(app, /<LayoutEditor/);
@@ -55,6 +57,12 @@ check("saved custom layouts are cataloged beside the built-in layouts", () => {
   assert.match(app, /setCustomLayouts\(customLayoutsFromStorage\(restoredScenes\)\)/);
   assert.match(app, /visibleLayoutOptions\.map\(\(layout\)/);
   assert.match(app, /const availableCustomLayouts = customLayoutsFromStorage\(scenes\)/);
+});
+check("saved custom layouts expose a quick edit affordance", () => {
+  assert.match(app, /className="layout-custom-edit-button"/);
+  assert.match(app, /title=\{`Edit \$\{layout\}`\}/);
+  assert.match(styles, /\.layout-option\s*\{/);
+  assert.match(styles, /\.layout-custom-edit-button\s*\{/);
 });
 check("workspace hydration restores saved custom layouts into the tray", () => {
   assert.match(app, /const restoredScenes = readStoredValue<StudioScene\[\]>\(storageKeys\.studioScenes/);

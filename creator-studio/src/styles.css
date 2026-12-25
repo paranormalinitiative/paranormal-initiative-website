@@ -4095,6 +4095,36 @@ textarea {
   cursor: default;
 }
 
+.layout-option {
+  position: relative;
+  display: inline-flex;
+  flex: 0 0 auto;
+}
+
+.layout-custom-edit-button {
+  position: absolute;
+  right: -5px;
+  top: -7px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 19px;
+  height: 19px;
+  padding: 0;
+  border: 1px solid #9bc5ff;
+  border-radius: 50%;
+  background: #102b50;
+  color: #f4f8ff;
+  cursor: pointer;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+}
+
+.layout-custom-edit-button:hover,
+.layout-custom-edit-button:focus-visible {
+  background: #1b4d88;
+  outline: none;
+}
+
 .layout-button-preview {
   display: grid;
   width: 25px;

@@ -9489,6 +9489,25 @@ function StudioView({
     setLayoutEditorOpen(true);
   }
 
+  function openCustomLayoutEditor(customLayout: StudioCustomLayout) {
+    if (layoutEditorSavingRef.current || !beginLayoutEditor()) return;
+    const targetScene = scenes.find((item) => item.id === activeSceneId && item.kind === "demo")
+      ?? scenes.find((item) => item.kind === "demo" && item.customLayout?.id === customLayout.id)
+      ?? scenes.find((item) => item.kind === "demo");
+    if (!targetScene) return;
+    const layoutName = customLayoutLabel(customLayout);
+    if (targetScene.id !== activeSceneId) setActiveSceneId(targetScene.id);
+    // The pencil beside a custom layout is also a quick select action. Keep
+    // the active Scene and the editor draft on the same saved geometry so the
+    // creator can make a small adjustment without rebuilding the layout.
+    setScenes((items) => items.map((scene) => scene.id === targetScene.id && scene.kind === "demo"
+      ? { ...scene, layout: layoutName, customLayout: { ...customLayout, slots: customLayout.slots.map((slot) => ({ ...slot })) } }
+      : scene));
+    setLayoutEditorSaveError("");
+    setLayoutEditorDraft({ ...customLayout, slots: customLayout.slots.map((slot) => ({ ...slot })) });
+    setLayoutEditorOpen(true);
+  }
+
   function closeLayoutEditor() {
     if (layoutEditorSavingRef.current) return;
     const bridge = (window as unknown as { __tpiStudioWorkspace?: { cancelLayoutSave?: () => boolean } }).__tpiStudioWorkspace;
@@ -13183,22 +13202,34 @@ function drawProgramFrame(
             {visibleLayoutOptions.map((layout) => {
               const customLayout = availableCustomLayouts.find((item) => customLayoutLabel(item) === layout);
               return (
-                <button
-                  aria-label={layout}
-                  aria-pressed={activeScene?.layout === layout}
-                  className={`layout-button ${customLayout ? "custom-layout-button" : ""} ${activeScene?.layout === layout ? "selected" : ""}`}
-                  key={layout}
-                  onClick={() => updateActiveSceneLayout(layout)}
-                  title={layout}
-                  type="button"
-                >
-                  <span className={`layout-button-preview ${customLayout ? "custom" : getLayoutKey(layout)}`} aria-hidden="true">
-                    <span />
-                    <span />
-                    <span />
-                    <span />
-                  </span>
-                </button>
+                <div className={`layout-option ${customLayout ? "custom" : ""}`} key={layout}>
+                  <button
+                    aria-label={layout}
+                    aria-pressed={activeScene?.layout === layout}
+                    className={`layout-button ${customLayout ? "custom-layout-button" : ""} ${activeScene?.layout === layout ? "selected" : ""}`}
+                    onClick={() => updateActiveSceneLayout(layout)}
+                    title={layout}
+                    type="button"
+                  >
+                    <span className={`layout-button-preview ${customLayout ? "custom" : getLayoutKey(layout)}`} aria-hidden="true">
+                      <span />
+                      <span />
+                      <span />
+                      <span />
+                    </span>
+                  </button>
+                  {customLayout && (
+                    <button
+                      aria-label={`Edit ${layout}`}
+                      className="layout-custom-edit-button"
+                      onClick={(event) => { event.stopPropagation(); openCustomLayoutEditor(customLayout); }}
+                      title={`Edit ${layout}`}
+                      type="button"
+                    >
+                      <Pencil size={11} />
+                    </button>
+                  )}
+                </div>
               );
             })}
           </div>
