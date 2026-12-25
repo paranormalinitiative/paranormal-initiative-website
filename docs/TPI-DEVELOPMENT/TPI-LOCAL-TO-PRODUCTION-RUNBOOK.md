@@ -676,6 +676,18 @@ in `100-DIRECTIVES/TPI-ARCH-006-APPLICATION-SERVICE-SEPARATION.md`.
 - Never leave an unexplained modified or untracked file for the next agent.
 # Current StudioFlow layout-editor release evidence
 
+The current verified StudioFlow layout-save and room-relay release is
+`rel-2a4dec4dde3f-df43922b7765`. It passed 40/40 certification gates,
+including the 62/62 layout-save race, 7/7 backstage status, 12/12 custom
+layout editor, 1,340/1,340 responsive, and 204/204 theme checks. Live
+anonymous smoke passed 10/10 and isolated production Firefox acceptance passed
+67/67. The website Worker is
+`d0d06d97-54e2-4742-ba7c-4c8038e0b12d`, StudioFlow is
+`ce874ccc-fcac-446e-a368-37776cf4bce8`, Nova is
+`f4ffa30f-603d-4811-b45d-9e2b4478cec6`, and rollback remains
+`9639222f-432b-492f-ad8f-76188054fefa`. See
+`300-COMPLETED-WORK/2026-12-25-STUDIOFLOW-LAYOUT-SAVE-RACE-AND-ROOM-RELAY-REPAIR.md`.
+
 The 2026-12-25 StudioFlow layout-editor release was certified and deployed as
 `rel-73246b51ca6a-32a5d09db46b`. Certification passed 40/40 gates, including
 the full-frame editor geometry and Layouts-manager contracts. Production

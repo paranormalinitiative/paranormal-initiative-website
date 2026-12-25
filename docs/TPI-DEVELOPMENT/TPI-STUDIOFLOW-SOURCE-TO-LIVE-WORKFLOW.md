@@ -4,6 +4,30 @@ Status: ACTIVE / CANONICAL
 
 Last verified: 2026-12-24
 
+## Latest verified StudioFlow layout save race and room relay release — 2026-12-25
+
+Release `rel-2a4dec4dde3f-df43922b7765` is live. The website release commit is
+`2a4dec4dde3fc2a038e700a66881ced6429e85b7`; the authoritative StudioFlow
+source commit is `a843ae3b856da7e8f5a434322e4f6e0a2804e4c8`; and the staged
+bundle uses `studio/assets/index-EkEgdRvL.js` and
+`studio/assets/index-CqucDwWh.css`.
+
+The layout editor now saves an immutable draft through the workspace bridge,
+rejects stale hydration overwrites, verifies the server geometry/version, and
+keeps failed saves open for retry. Cinema uses its real letterboxed geometry;
+custom layouts survive refresh and remain in the tray; Escape closes the
+editor; and the main program background stays visible. Backstage room signals
+now use the official same-origin Worker on port 8787, with Studio access
+authorization and Worker-compatible polling.
+
+The website Worker is `d0d06d97-54e2-4742-ba7c-4c8038e0b12d`, StudioFlow is
+`ce874ccc-fcac-446e-a368-37776cf4bce8`, and Nova is
+`f4ffa30f-603d-4811-b45d-9e2b4478cec6`. Tier 1 preflight passed 40 certified
+gates; focused layout-save, backstage, and custom-layout checks passed 62/62,
+7/7, and 12/12; production smoke passed 10/10; and live isolated Firefox
+acceptance passed 67/67. The detailed completion record is
+`300-COMPLETED-WORK/2026-12-25-STUDIOFLOW-LAYOUT-SAVE-RACE-AND-ROOM-RELAY-REPAIR.md`.
+
 ## Latest verified StudioFlow Cinema editing and save durability release — 2026-12-25
 
 Release `rel-026a5e7d64f3-a700dc50a93d` is live. The authoritative StudioFlow

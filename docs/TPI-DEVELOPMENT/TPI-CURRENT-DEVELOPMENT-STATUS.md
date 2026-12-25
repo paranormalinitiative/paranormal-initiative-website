@@ -1,5 +1,33 @@
 # TPI Current Development Status
 
+## 2026-12-25 — StudioFlow layout save race and room relay repair
+
+Status: **DEPLOYED AND LIVE VERIFIED.**
+
+The Cinema/custom-layout save path now captures an immutable draft before any
+await, protects it from stale workspace hydration, verifies the returned
+geometry and Studio version, and leaves the editor open with a retryable error
+when persistence is rejected. Escape now closes the editor safely. The real
+Cinema background remains visible, and saved custom layouts remain in the
+layout tray after refresh and Studio switching.
+
+Backstage status now uses the official same-origin Worker on port 8787 instead
+of the retired 8788 companion endpoint. Room guest/status/signal routes use
+Studio access authorization, and the Worker-compatible signal path polls
+without trying to open an unavailable same-origin EventSource route.
+
+Release `rel-2a4dec4dde3f-df43922b7765` deployed website Worker
+`d0d06d97-54e2-4742-ba7c-4c8038e0b12d`, StudioFlow Worker
+`ce874ccc-fcac-446e-a368-37776cf4bce8`, and Nova Worker
+`f4ffa30f-603d-4811-b45d-9e2b4478cec6`. The website release commit is
+`2a4dec4dde3fc2a038e700a66881ced6429e85b7`; the authoritative StudioFlow
+source commit is `a843ae3b856da7e8f5a434322e4f6e0a2804e4c8`. Tier 1 preflight
+passed 40 certified gates, including the 62/62 layout-save race test, 7/7
+backstage status test, 12/12 custom-layout contract, 1,340/1,340 responsive
+checks, and 204/204 theme checks. Production smoke passed 10/10 and live
+isolated Firefox acceptance passed 67/67. See
+[StudioFlow layout save race and room relay repair](300-COMPLETED-WORK/2026-12-25-STUDIOFLOW-LAYOUT-SAVE-RACE-AND-ROOM-RELAY-REPAIR.md).
+
 ## 2026-12-25 — StudioFlow Cinema editing and save durability repair
 
 Status: **DEPLOYED AND LIVE VERIFIED.**
