@@ -276,6 +276,49 @@
       return { configuration: next, changed: replacements.some(function (asset, index) { return assets[index] && asset !== assets[index].asset; }) };
     });
   }
+  var mediaHydrationInFlight = {};
+  function hasLocalMediaReferences(configuration) {
+    var pending = false;
+    visitAssets(configuration, function (asset) {
+      if (asset && text(asset.blobKey) && !(text(asset.serverAssetId) && text(asset.serverUrl))) pending = true;
+    });
+    return pending;
+  }
+  function syncHydratedWorkspace(workspace) {
+    if (!workspace || !text(workspace.id) || !workspace.state || !workspace.state.configuration) return;
+    var workspaceId = text(workspace.id);
+    if (mediaHydrationInFlight[workspaceId] || (window.__tpiLayoutSaveGuard && window.__tpiLayoutSaveGuard.protected)) return;
+    var configuration = assetConfiguration();
+    if (!hasLocalMediaReferences(configuration)) return;
+    mediaHydrationInFlight[workspaceId] = true;
+    var keyGuard = captureKeyGuard();
+    var layoutEpoch = window.__tpiLayoutSaveGuard ? window.__tpiLayoutSaveGuard.epoch : 0;
+    syncMedia(workspaceId, configuration).then(function (result) {
+      if (!result.changed) return null;
+      var state = Object.assign({}, workspace.state, { configuration: result.configuration });
+      return originalFetch("/api/studio/workspaces/" + encodeURIComponent(workspaceId), {
+        method: "PATCH",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title: workspace.title,
+          description: workspace.description || "",
+          state: state,
+          expectedVersion: workspace.version
+        })
+      }).then(function (response) {
+        return response.text().then(function (raw) {
+          var body = {}; try { body = raw ? JSON.parse(raw) : {}; } catch (error) {}
+          if (!response.ok || !body.workspace) throw new Error(body.error || "Studio media could not be saved.");
+          applyConfiguration(body.workspace.state && body.workspace.state.configuration, keyGuard, layoutEpoch);
+          window.dispatchEvent(new CustomEvent("tpi:studio-media-synced", { detail: { workspace: body.workspace } }));
+          return body.workspace;
+        });
+      });
+    }).catch(function (error) {
+      window.dispatchEvent(new CustomEvent("tpi:studio-media-sync-failed", { detail: { workspaceId: workspaceId, error: error } }));
+    }).finally(function () { delete mediaHydrationInFlight[workspaceId]; });
+  }
   var originalFetch = window.fetch.bind(window);
   window.fetch = function (input, init) {
     var url = typeof input === "string" ? input : (input && input.url) || "";
@@ -331,5 +374,6 @@
       return response;
     });
   };
+  window.addEventListener("tpi:workspace-hydrated", function (event) { syncHydratedWorkspace(event && event.detail && event.detail.workspace); });
   normalizeStoredStudioScenes();
 })();

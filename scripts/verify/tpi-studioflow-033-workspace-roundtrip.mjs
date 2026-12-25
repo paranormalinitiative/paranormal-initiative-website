@@ -178,6 +178,11 @@ async function localConfiguration() {
   return await js("var raw=localStorage.getItem('studioflow.videoClipSlots'), orient=localStorage.getItem('studioflow.programOrientation'); var slots=null, settings=null; try{slots=raw?JSON.parse(raw):null}catch(e){} try{settings=orient?JSON.parse(orient):null}catch(e){} return { slots:slots, orientation:settings && typeof settings === 'object' ? settings.orientation || null : settings || null }; ");
 }
 async function enterStudioIfNeeded() {
+  const savedStudio = await driver.findElements(By.xpath("//button[normalize-space()='Enter Studio']")).catch(() => []);
+  if (savedStudio.length) {
+    await savedStudio[0].click();
+    await sleep(900);
+  }
   const enter = await driver.findElements(By.xpath("//button[contains(normalize-space(.),'Enter studio')]")).catch(() => []);
   if (enter.length) {
     await enter[0].click();
@@ -223,6 +228,12 @@ async function runBrowserRoundTrip() {
     await driver.get(`${base}/studio/`);
     await js("localStorage.clear(); localStorage.setItem('studioflow.tpiActiveStudioId.v1', arguments[0]); localStorage.setItem('studioflow.route', JSON.stringify('studio'));", idA);
     await driver.navigate().refresh();
+    const savedStudio = await waitFor("saved Studio card", async () => {
+      const buttons = await driver.findElements(By.xpath("//button[normalize-space()='Enter Studio']"));
+      return buttons[0] || null;
+    });
+    await savedStudio.click();
+    await sleep(900);
     await waitFor("StudioFlow video and audio panels", async () => (await count("[data-tpi-video-organization]")) === 1 && (await count("[data-tpi-audio-soundboards]")) === 1, 45_000);
     await enterStudioIfNeeded();
     check("browser opens Studio A through the real workspace bridge", (await activeStudioId()) === idA);

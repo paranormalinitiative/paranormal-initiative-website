@@ -25,6 +25,7 @@
     "verify:studioflow-030-browser": "node scripts/verify/tpi-studioflow-030-browser.mjs",
     "verify:studioflow-031-music-pads": "node scripts/verify/tpi-studioflow-031-music-pads.mjs",
     "verify:studioflow-033-roundtrip": "node scripts/verify/tpi-studioflow-033-workspace-roundtrip.mjs",
+    "verify:studioflow-intro-outro-persistence": "node scripts/verify/tpi-studioflow-intro-outro-persistence.mjs",
     "verify:studioflow-034-mutation": "node scripts/verify/tpi-studioflow-034-mutation-regression.mjs",
     "verify:studioflow-035-recording-storage": "node scripts/verify/tpi-studioflow-035-recording-storage.mjs",
     "verify:studioflow-036-video-timers": "node scripts/verify/tpi-studioflow-036-video-timers.mjs",
