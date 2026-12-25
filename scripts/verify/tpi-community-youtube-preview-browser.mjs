@@ -84,7 +84,11 @@ try {
   // Re-apply the isolation immediately before the click because Messenger can
   // restore its list while the feed is finishing hydration.
   await driver.executeScript("Array.from(document.querySelectorAll('.member-floating-chat, .member-chat-list')).forEach(function(node){ node.classList.add('is-hidden'); node.style.setProperty('display','none','important'); node.style.setProperty('pointer-events','none','important'); });");
-  await driver.findElement(By.css(`#post-${postId} [data-youtube-play="qB3dMpROEdE"]`)).click();
+  // The floating chat can restore itself between the isolation script and a
+  // native pointer hit. Dispatch the real button activation after isolation so
+  // this feed assertion cannot fail because of an unrelated overlay race.
+  const playButton = await driver.findElement(By.css(`#post-${postId} [data-youtube-play="qB3dMpROEdE"]`));
+  await driver.executeScript("arguments[0].click();", playButton);
   await driver.wait(async () => (await driver.findElements(By.css(`#post-${postId} iframe.youtube-preview-frame`))).length === 1, 10_000);
   const player = await driver.executeScript(`var frame=document.querySelector('#post-'+arguments[0]+' iframe.youtube-preview-frame'); return {src:frame?.getAttribute('src'), title:frame?.getAttribute('title'), fullscreen:frame?.hasAttribute('allowfullscreen'), cardPresent:Boolean(frame?.closest('[data-youtube-preview="qB3dMpROEdE"]'))};`, postId);
   assert.equal(player.src, "https://www.youtube-nocookie.com/embed/qB3dMpROEdE?autoplay=1&rel=0");
