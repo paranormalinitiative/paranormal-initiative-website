@@ -187,10 +187,10 @@ for (const [name, expected] of Object.entries({
 }
 
 for (const [name, expected] of Object.entries({
-  anonymous: [401, 401, 401, 403],
+  anonymous: [401, 401, 401, 401],
   member: [403, 403, 403, 403],
   contributor: [403, 403, 403, 403],
-  creator: ["allowed", "allowed", 403, 403],
+  creator: ["allowed", "allowed", 403, "allowed"],
 })) {
   const actorName = name === "anonymous" ? null : name;
   const results = await Promise.all([
