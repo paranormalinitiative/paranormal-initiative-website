@@ -2,7 +2,7 @@
 
 Status: ACTIVE / CANONICAL
 
-Last verified: 2026-12-24
+Last verified: 2026-12-25
 
 ## Latest verified StudioFlow layout save race and room relay release — 2026-12-25
 
