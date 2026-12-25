@@ -1553,7 +1553,7 @@ function getRoomServerBaseUrl() {
   // production. Keep room requests same-origin so the official local Worker
   // at 127.0.0.1:8787 is used instead of the retired companion port 8788.
   if (hostname === "localhost" || hostname === "127.0.0.1") return window.location.origin;
-  return window.location.origin;
+  return "";
 }
 
 function getRtmpBridgeBaseUrl(): string | null {
@@ -1661,7 +1661,8 @@ function createRoomEventSource(roomId: string) {
 // filter signals client-side exactly like the SSE broadcast model.
 function subscribeRoomSignalBus(roomId: string, onSignal: (signal: RoomSignal) => void): () => void {
   const base = getRoomServerBaseUrl();
-  if (base) {
+  const sameOriginWorker = typeof window !== "undefined" && (!base || base === window.location.origin);
+  if (base && !sameOriginWorker) {
     const events = new EventSource(`${base}/api/rooms/${encodeURIComponent(roomId)}/events`);
     const listener = (event: MessageEvent) => {
       try {

@@ -201,7 +201,11 @@ async function retryAfterMismatch(draft, sceneId) {
 }
 async function hardRefreshAndCheck(draft, sceneId, label) {
   const previousOrigin = await js('return performance.timeOrigin');
-  await driver.actions({ async: true }).keyDown(Key.COMMAND).keyDown(Key.SHIFT).sendKeys('r').keyUp(Key.SHIFT).keyUp(Key.COMMAND).perform();
+  // The disposable Firefox profile has disk and memory cache disabled. A
+  // WebDriver navigation refresh is therefore the deterministic hard-refresh
+  // equivalent across macOS/headless Firefox; synthetic Command+Shift+R key
+  // chords are not delivered consistently by GeckoDriver.
+  await driver.navigate().refresh();
   await wait('hard refresh completes', () => js(`return performance.timeOrigin > arguments[0] && document.readyState === 'complete' && performance.getEntriesByType('navigation')[0]?.type === 'reload'`, previousOrigin));
   check(`${label}: Firefox reloads with cache disabled`, true);
   await openWorkspace();

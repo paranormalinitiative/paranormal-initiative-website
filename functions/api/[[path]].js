@@ -270,18 +270,19 @@ export async function onRequest(context) {
     // credential (no website account). Same API shape as the local dev
     // room server so the frontend uses one code-scoped room id
     // (`show-<code>`; see 0024_studioflow_invite_codes.sql).
-    // Creator Studio preview is owner/admin-only. This covers the room relay,
-    // invite-code lifecycle, guest-token minting, and livestream controls so
-    // direct API calls cannot bypass the Worker gate or expose session state.
+    // The room relay is Creator Studio functionality, not an Administration
+    // Center route. Keep invite-code administration staff-gated, while the
+    // authenticated Creator Studio host can publish and read room presence and
+    // signals through the same Worker origin.
     if (request.method === "GET" && path === "/room-codes/current") return requireAdmin(request, env, () => handleRoomCodeCurrent(env));
     if (request.method === "POST" && path === "/room-codes/current/close") return requireAdmin(request, env, () => handleRoomCodeClose(env));
     if (request.method === "GET" && path.match(/^\/room-codes\/[^/]+$/)) return requireAdmin(request, env, () => handleRoomCodeValidate(path, env));
-    if (request.method === "GET" && path.match(/^\/rooms\/([^/]+)\/guests$/)) return requireAdmin(request, env, () => handleRoomListGuests(path, env));
-    if (request.method === "POST" && path.match(/^\/rooms\/([^/]+)\/guests$/)) return requireAdmin(request, env, () => handleRoomUpsertGuest(path, request, env));
-    if (request.method === "DELETE" && path.match(/^\/rooms\/([^/]+)\/guests\/[^/]+$/)) return requireAdmin(request, env, () => handleRoomRemoveGuest(path, env));
-    if (request.method === "GET" && path.match(/^\/rooms\/([^/]+)\/status$/)) return requireAdmin(request, env, () => handleRoomStatus(path, env));
-    if (request.method === "POST" && path.match(/^\/rooms\/([^/]+)\/signals$/)) return requireAdmin(request, env, () => handleRoomPostSignal(path, request, env));
-    if (request.method === "GET" && path.match(/^\/rooms\/([^/]+)\/signals$/)) return requireAdmin(request, env, () => handleRoomGetSignals(path, request, env));
+    if (request.method === "GET" && path.match(/^\/rooms\/([^/]+)\/guests$/)) return requireStudioAccess(request, env, () => handleRoomListGuests(path, env));
+    if (request.method === "POST" && path.match(/^\/rooms\/([^/]+)\/guests$/)) return requireStudioAccess(request, env, () => handleRoomUpsertGuest(path, request, env));
+    if (request.method === "DELETE" && path.match(/^\/rooms\/([^/]+)\/guests\/[^/]+$/)) return requireStudioAccess(request, env, () => handleRoomRemoveGuest(path, env));
+    if (request.method === "GET" && path.match(/^\/rooms\/([^/]+)\/status$/)) return requireStudioAccess(request, env, () => handleRoomStatus(path, env));
+    if (request.method === "POST" && path.match(/^\/rooms\/([^/]+)\/signals$/)) return requireStudioAccess(request, env, () => handleRoomPostSignal(path, request, env));
+    if (request.method === "GET" && path.match(/^\/rooms\/([^/]+)\/signals$/)) return requireStudioAccess(request, env, () => handleRoomGetSignals(path, request, env));
     if (request.method === "GET" && path === "/studio/rooms") return requireStudioAccess(request, env, user => handleListStudioRooms(request, env, user));
     if (request.method === "POST" && path === "/studio/rooms") return requireStudioAccess(request, env, user => handleCreateStudioRoom(request, env, user));
     if (request.method === "POST" && path.match(/^\/studio\/rooms\/[^/]+\/guest-token$/)) return requireStudioAccess(request, env, user => handleStudioGuestToken(path, request, env, user));
