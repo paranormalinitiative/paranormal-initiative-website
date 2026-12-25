@@ -51,7 +51,8 @@ check("custom geometry is shared with the compositor", () => {
 check("saved custom layouts are cataloged beside the built-in layouts", () => {
   assert.match(app, /customLayouts: "studioflow\.customLayouts"/);
   assert.match(app, /const allLayoutOptions = \[\.\.\.layoutOptions, \.\.\.customLayoutOptions\]/);
-  assert.match(app, /setCustomLayouts\(nextCustomLayouts\)/);
+  assert.match(app, /customLayouts: nextCustomLayouts/);
+  assert.match(app, /setCustomLayouts\(customLayoutsFromStorage\(restoredScenes\)\)/);
   assert.match(app, /visibleLayoutOptions\.map\(\(layout\)/);
   assert.match(app, /const availableCustomLayouts = customLayoutsFromStorage\(scenes\)/);
 });
@@ -61,15 +62,16 @@ check("workspace hydration restores saved custom layouts into the tray", () => {
   assert.match(app, /customLayoutsFromStorage\(restoredScenes\)/);
 });
 check("saving a custom layout persists both layout slices before closing", () => {
-  assert.match(app, /writeStoredValue\(storageKeys\.studioScenes, nextScenes\)/);
-  assert.match(app, /workspaceBridge\.saveCurrent\(\{ force: true \}\)/);
+  assert.match(app, /workspaceBridge\.saveLayout\(\{ sceneId: activeSceneId, scenes: nextScenes, customLayouts: nextCustomLayouts, layout: nextLayout \}\)/);
+  assert.match(app, /layoutEditorGuardRef\.current = false;/);
   assert.match(app, /setLayoutEditorSaving\(true\)/);
   assert.match(app, /The layout could not be saved/);
 });
 check("Cinema opens as an editable preset and keeps failed saves open", () => {
   assert.match(app, /function createEditablePresetLayout\(layout\?: string\)/);
   assert.match(app, /scene\.customLayout \?\? createEditablePresetLayout\(scene\.layout\)/);
-  assert.match(app, /if \(!saved\)[\s\S]*?setLayoutEditorSaveError/);
+  assert.match(app, /if \(?!\(await save\)\)/);
+  assert.match(app, /setLayoutEditorSaveError\(error instanceof Error \? error\.message : String\(error\)\)/);
 });
 check("editor geometry uses the full program frame", () => {
   assert.match(styles, /\.layout-editor-canvas\s*\{[\s\S]*?position: absolute;[\s\S]*?inset: 0;/);
