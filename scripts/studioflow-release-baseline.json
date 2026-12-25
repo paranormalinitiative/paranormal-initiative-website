@@ -5,13 +5,13 @@
   "source": {
     "repository": "/Users/toddknipple/Documents/GitHub/paranormal-initiative-website",
     "directory": "creator-studio",
-    "approvedCommit": "9a7bbb0a46c0abbb9780542774c0d91d6331194a",
-    "previousApprovedCommit": "4688e8bdb1f6953b2ea22c58319402aae5fda05c"
+    "approvedCommit": "c754c7f98fe1f5785d4e22b79e44687296f37257",
+    "previousApprovedCommit": "9a7bbb0a46c0abbb9780542774c0d91d6331194a"
   },
   "expectedAssets": {
     "javaScript": {
-      "name": "index-COBLp3Sp.js",
-      "sha256": "de649b8cfc5de64d600eb0e7fe7354644a3c5e8942c1c2d428f2ee39b701f28a"
+      "name": "index-CJuc2Ldz.js",
+      "sha256": "06291dfd4838e6c43fa67306ddabb30a0b0e31740d7476dd5ad60803df872ed6"
     },
     "css": {
       "name": "index-_10N92R1.css",
