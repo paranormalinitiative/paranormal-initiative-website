@@ -52,7 +52,7 @@ check("saved custom layouts are cataloged beside the built-in layouts", () => {
   assert.match(app, /customLayouts: "studioflow\.customLayouts"/);
   assert.match(app, /const allLayoutOptions = \[\.\.\.layoutOptions, \.\.\.customLayoutOptions\]/);
   assert.match(app, /setCustomLayouts\(nextCustomLayouts\)/);
-  assert.match(app, /allLayoutOptions\.map\(\(layout\)/);
+  assert.match(app, /visibleLayoutOptions\.map\(\(layout\)/);
   assert.match(app, /const availableCustomLayouts = customLayoutsFromStorage\(scenes\)/);
 });
 check("workspace hydration restores saved custom layouts into the tray", () => {
@@ -63,6 +63,19 @@ check("workspace hydration restores saved custom layouts into the tray", () => {
 check("saving a custom layout persists both layout slices before closing", () => {
   assert.match(app, /writeStoredValue\(storageKeys\.studioScenes, nextScenes\)/);
   assert.match(app, /workspaceBridge\.saveCurrent\(\{ force: true \}\)/);
+});
+check("editor geometry uses the full program frame", () => {
+  assert.match(styles, /\.layout-editor-canvas\s*\{[\s\S]*?position: absolute;[\s\S]*?inset: 0;/);
+  assert.match(styles, /\.layout-editor-toolbar\s*\{[\s\S]*?position: relative;[\s\S]*?z-index: 3;/);
+  assert.match(styles, /\.layout-editor-help\s*\{[\s\S]*?position: absolute;/);
+});
+check("layout settings manage visibility, order, and custom editor entry", () => {
+  assert.match(app, /label="Layouts"/);
+  assert.match(app, /function LayoutSettings/);
+  assert.match(app, /New custom layout/);
+  assert.match(app, /aria-label=\{`Use \$\{label\}`\}/);
+  assert.match(app, /Move \$\{label\} up/);
+  assert.match(app, /studioflow:open-layout-editor/);
 });
 check("Cinema layout leaves the real stage background visible", () => {
   assert.match(styles, /\.program-live-grid\.layout-cinema[\s\S]*?background: transparent;/);

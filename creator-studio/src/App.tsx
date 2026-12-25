@@ -626,7 +626,7 @@ type RoomCodeValidation = {
   roomId?: string;
 };
 
-type SettingsTab = "general" | "camera" | "audio" | "visual" | "recording" | "storage" | "hotkeys" | "guests" | "voice-fx";
+type SettingsTab = "general" | "camera" | "audio" | "visual" | "recording" | "storage" | "hotkeys" | "guests" | "voice-fx" | "layouts";
 type SceneKind = "intro" | "demo" | "outro";
 type StageLayoutKey = "speaker" | "split" | "grid" | "spotlight" | "screen" | "pip" | "news" | "cinema";
 
@@ -993,6 +993,7 @@ const storageKeys = {
   videoClips: "studioflow.videoClips",
   scenePanelItems: "studioflow.scenePanelItems",
   customLayouts: "studioflow.customLayouts",
+  layoutPreferences: "studioflow.layoutPreferences",
   videoTimerTheme: "studioflow.videoTimerTheme",
   videoTimerDuration: "studioflow.videoTimerDuration",
   recordingStorage: "studioflow.recordingStorage.v1"
@@ -1015,6 +1016,27 @@ const layoutOptions = [
   "News layout",
   "Cinema layout"
 ];
+
+type LayoutPreferences = {
+  order: string[];
+  hidden: string[];
+};
+
+const defaultLayoutPreferences: LayoutPreferences = { order: [...layoutOptions], hidden: [] };
+
+function normalizeLayoutPreferences(value: unknown, available: string[] = layoutOptions): LayoutPreferences {
+  if (!value || typeof value !== "object") return { order: [...available], hidden: [] };
+  const candidate = value as Partial<LayoutPreferences>;
+  const storedOrder = Array.isArray(candidate.order) ? candidate.order.filter((item): item is string => typeof item === "string") : [];
+  const storedHidden = Array.isArray(candidate.hidden) ? candidate.hidden.filter((item): item is string => typeof item === "string") : [];
+  const order = [...storedOrder.filter((item) => available.includes(item)), ...available.filter((item) => !storedOrder.includes(item))];
+  return { order, hidden: storedHidden.filter((item) => available.includes(item)) };
+}
+
+function orderVisibleLayouts(available: string[], preferences: LayoutPreferences) {
+  const normalized = normalizeLayoutPreferences(preferences, available);
+  return normalized.order.filter((item) => !normalized.hidden.includes(item));
+}
 
 function customLayoutLabel(layout: StudioCustomLayout) {
   return `Custom: ${layout.name}`;
@@ -6289,6 +6311,9 @@ function StudioView({
   const [customLayouts, setCustomLayouts] = useState<StudioCustomLayout[]>(() =>
     customLayoutsFromStorage(readStoredValue(storageKeys.studioScenes, defaultStudioScenes))
   );
+  const [layoutPreferences, setLayoutPreferences] = useState<LayoutPreferences>(() =>
+    normalizeLayoutPreferences(readStoredValue(storageKeys.layoutPreferences, defaultLayoutPreferences))
+  );
   const [scenePanelItems, setScenePanelItems] = useState<ScenePanelItem[]>(() =>
     normalizeScenePanelItems(readStoredValue(storageKeys.scenePanelItems, null), readStoredValue(storageKeys.studioScenes, defaultStudioScenes))
   );
@@ -6798,6 +6823,33 @@ function StudioView({
   const availableCustomLayouts = customLayoutsFromStorage(scenes);
   const customLayoutOptions = availableCustomLayouts.map(customLayoutLabel);
   const allLayoutOptions = [...layoutOptions, ...customLayoutOptions];
+  const visibleLayoutOptions = orderVisibleLayouts(allLayoutOptions, layoutPreferences);
+
+  useEffect(() => {
+    const handleOpenLayoutEditor = (event: Event) => {
+      const detail = (event as CustomEvent<{ newLayout?: boolean; label?: string }>).detail ?? {};
+      if (detail.newLayout) {
+        setLayoutEditorDraft(createDefaultCustomLayout());
+        setLayoutEditorOpen(true);
+        return;
+      }
+      const requested = detail.label
+        ? availableCustomLayouts.find((item) => customLayoutLabel(item) === detail.label)
+        : undefined;
+      const scene = requested
+        ? scenes.find((item) => item.kind === "demo" && item.customLayout?.id === requested.id)
+        : scenes.find((item) => item.id === activeSceneId && item.kind === "demo") ?? scenes.find((item) => item.kind === "demo");
+      if (scene) {
+        if (scene.id !== activeSceneId) setActiveSceneId(scene.id);
+        setLayoutEditorDraft(requested ? { ...requested, slots: requested.slots.map((slot) => ({ ...slot })) } : scene.customLayout ?? createDefaultCustomLayout());
+      } else {
+        setLayoutEditorDraft(createDefaultCustomLayout());
+      }
+      setLayoutEditorOpen(true);
+    };
+    window.addEventListener("studioflow:open-layout-editor", handleOpenLayoutEditor);
+    return () => window.removeEventListener("studioflow:open-layout-editor", handleOpenLayoutEditor);
+  }, [activeSceneId, availableCustomLayouts, scenes]);
 
   useEffect(() => {
     if (!extraCameraOpen) return;
@@ -7171,6 +7223,14 @@ function StudioView({
   }, [customLayouts]);
 
   useEffect(() => {
+    const normalized = normalizeLayoutPreferences(layoutPreferences, allLayoutOptions);
+    const serialized = JSON.stringify(normalized);
+    if (window.localStorage.getItem(storageKeys.layoutPreferences) === serialized) return;
+    window.localStorage.setItem(storageKeys.layoutPreferences, serialized);
+    window.dispatchEvent(new CustomEvent("studioflow:configuration-changed", { detail: { source: "layout-preferences" } }));
+  }, [layoutPreferences, allLayoutOptions]);
+
+  useEffect(() => {
     setScenePanelItems((current) => {
       const normalized = normalizeScenePanelItems(current, scenes);
       return JSON.stringify(normalized) === JSON.stringify(current) ? current : normalized;
@@ -7271,9 +7331,9 @@ function StudioView({
       if (!meta && !event.shiftKey && code === "KeyL") {
         event.preventDefault();
         const currentLayout = activeScene?.layout ?? "Speaker view";
-        const currentIndex = allLayoutOptions.indexOf(currentLayout);
-        const nextLayout = allLayoutOptions[(currentIndex + 1) % allLayoutOptions.length];
-        updateActiveSceneLayout(nextLayout);
+        const currentIndex = visibleLayoutOptions.indexOf(currentLayout);
+        const nextLayout = visibleLayoutOptions[(currentIndex + 1 + visibleLayoutOptions.length) % visibleLayoutOptions.length];
+        if (nextLayout) updateActiveSceneLayout(nextLayout);
         return;
       }
     }
@@ -13012,7 +13072,7 @@ function drawProgramFrame(
         </div>
         <div className="layout-controls-row">
           <div ref={layoutStripRef} className="layout-strip" aria-label="Video layout editor" data-tpi-layout-editor="true" tabIndex={-1}>
-            {allLayoutOptions.map((layout) => {
+            {visibleLayoutOptions.map((layout) => {
               const customLayout = availableCustomLayouts.find((item) => customLayoutLabel(item) === layout);
               return (
                 <button
@@ -16314,6 +16374,32 @@ function SettingsModal({
   onClose: () => void;
 }) {
   const [tab, setTab] = useState<SettingsTab>(initialTab);
+  const [layoutRevision, setLayoutRevision] = useState(0);
+  const [layoutPreferences, setLayoutPreferences] = useState<LayoutPreferences>(() =>
+    normalizeLayoutPreferences(readStoredValue(storageKeys.layoutPreferences, defaultLayoutPreferences))
+  );
+  const layoutCustomLayouts = customLayoutsFromStorage(readStoredValue(storageKeys.studioScenes, defaultStudioScenes));
+  const settingsLayoutOptions = [...layoutOptions, ...layoutCustomLayouts.map(customLayoutLabel)];
+
+  useEffect(() => {
+    const refresh = () => setLayoutRevision((value) => value + 1);
+    window.addEventListener("studioflow:configuration-changed", refresh);
+    return () => window.removeEventListener("studioflow:configuration-changed", refresh);
+  }, []);
+
+  useEffect(() => {
+    const normalized = normalizeLayoutPreferences(layoutPreferences, settingsLayoutOptions);
+    const serialized = JSON.stringify(normalized);
+    if (window.localStorage.getItem(storageKeys.layoutPreferences) !== serialized) {
+      window.localStorage.setItem(storageKeys.layoutPreferences, serialized);
+      window.dispatchEvent(new CustomEvent("studioflow:configuration-changed", { detail: { source: "layout-preferences" } }));
+    }
+  }, [layoutPreferences, layoutRevision]);
+
+  const requestLayoutEditor = (newLayout = false, label?: string) => {
+    window.dispatchEvent(new CustomEvent("studioflow:open-layout-editor", { detail: { newLayout, label } }));
+    onClose();
+  };
 
   useEffect(() => {
     if ((tab === "camera" || tab === "audio" || tab === "visual") && (media.state === "idle" || media.state === "error")) {
@@ -16338,6 +16424,7 @@ function SettingsModal({
           <SettingsTabButton icon={<HardDrive size={17} />} label="Recording & Storage" active={tab === "storage"} onClick={() => setTab("storage")} />
           <SettingsTabButton icon={<KeyboardIcon />} label="Hotkeys" active={tab === "hotkeys"} onClick={() => setTab("hotkeys")} />
           <SettingsTabButton icon={<Users size={17} />} label="Guests" active={tab === "guests"} onClick={() => setTab("guests")} />
+          <SettingsTabButton icon={<LayoutGrid size={17} />} label="Layouts" active={tab === "layouts"} onClick={() => setTab("layouts")} />
         </aside>
         <section className="settings-content">
           {tab === "general" && (
@@ -16370,6 +16457,16 @@ function SettingsModal({
           )}
           {tab === "hotkeys" && <HotkeySettings />}
           {tab === "guests" && <GuestSettings guestPermissions={guestPermissions} setGuestPermissions={setGuestPermissions} />}
+          {tab === "layouts" && (
+            <LayoutSettings
+              layoutOptions={settingsLayoutOptions}
+              customLayouts={layoutCustomLayouts}
+              layoutPreferences={layoutPreferences}
+              setLayoutPreferences={setLayoutPreferences}
+              onEditLayout={(label) => requestLayoutEditor(false, label)}
+              onNewLayout={() => requestLayoutEditor(true)}
+            />
+          )}
         </section>
       </div>
     </div>
@@ -16388,6 +16485,71 @@ function SettingsTabButton({
   onClick: () => void;
 }) {
   return <button className={active ? "active" : ""} onClick={onClick}>{icon}{label}</button>;
+}
+
+function LayoutSettings({
+  layoutOptions,
+  customLayouts,
+  layoutPreferences,
+  setLayoutPreferences,
+  onEditLayout,
+  onNewLayout
+}: {
+  layoutOptions: string[];
+  customLayouts: StudioCustomLayout[];
+  layoutPreferences: LayoutPreferences;
+  setLayoutPreferences: React.Dispatch<React.SetStateAction<LayoutPreferences>>;
+  onEditLayout: (label?: string) => void;
+  onNewLayout: () => void;
+}) {
+  const ordered = normalizeLayoutPreferences(layoutPreferences, layoutOptions).order;
+  const customLabels = new Set(customLayouts.map(customLayoutLabel));
+  const updatePreferences = (next: LayoutPreferences) => setLayoutPreferences(normalizeLayoutPreferences(next, layoutOptions));
+  const move = (label: string, direction: -1 | 1) => {
+    const index = ordered.indexOf(label);
+    const target = index + direction;
+    if (index < 0 || target < 0 || target >= ordered.length) return;
+    const nextOrder = [...ordered];
+    [nextOrder[index], nextOrder[target]] = [nextOrder[target], nextOrder[index]];
+    updatePreferences({ ...layoutPreferences, order: nextOrder });
+  };
+
+  return (
+    <div className="settings-panel layout-settings-panel">
+      <div className="settings-panel-heading">
+        <strong>Layouts</strong>
+        <span>Choose the layouts shown in the stage tray and manage your custom slot designs.</span>
+      </div>
+      <button className="wide-action" type="button" onClick={onNewLayout}><Plus size={16} /> New custom layout</button>
+      <div className="layout-management-list" aria-label="Manage layouts">
+        {ordered.map((label, index) => {
+          const hidden = layoutPreferences.hidden.includes(label);
+          const custom = customLabels.has(label);
+          return (
+            <div className={`layout-management-row${hidden ? " disabled" : ""}`} key={label}>
+              <span className="layout-management-grip" aria-hidden="true">⋮⋮</span>
+              <span className={`layout-management-preview ${custom ? "custom" : getLayoutKey(label)}`} aria-hidden="true"><span /><span /><span /><span /></span>
+              <label className="layout-management-toggle">
+                <input
+                  type="checkbox"
+                  checked={!hidden}
+                  onChange={() => updatePreferences({ ...layoutPreferences, hidden: hidden ? layoutPreferences.hidden.filter((item) => item !== label) : [...layoutPreferences.hidden, label] })}
+                  aria-label={`Use ${label}`}
+                />
+                <span><strong>{label}</strong><small>{custom ? "Custom layout" : "Built-in layout"}</small></span>
+              </label>
+              <div className="layout-management-actions">
+                <button type="button" onClick={() => move(label, -1)} disabled={index === 0} aria-label={`Move ${label} up`}>↑</button>
+                <button type="button" onClick={() => move(label, 1)} disabled={index === ordered.length - 1} aria-label={`Move ${label} down`}>↓</button>
+                {custom && <button type="button" onClick={() => onEditLayout(label)}>Edit</button>}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+      <p className="settings-note">Use Edit layout to move and resize camera, guest-grid, and media slots directly on the program frame. Disabled layouts stay saved and can be restored here.</p>
+    </div>
+  );
 }
 
 function GeneralSettings({

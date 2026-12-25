@@ -3809,6 +3809,8 @@ textarea {
 }
 
 .layout-editor-toolbar {
+  position: relative;
+  z-index: 3;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -3904,13 +3906,13 @@ textarea {
 }
 
 .layout-editor-canvas {
-  position: relative;
-  flex: 1;
-  min-height: 0;
-  margin: 10px auto 7px;
-  width: min(100%, 1080px);
-  aspect-ratio: 16 / 9;
-  max-height: calc(100% - 104px);
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  width: auto;
+  height: auto;
+  margin: 0;
+  max-height: none;
   border: 1px dashed rgba(182, 124, 255, 0.72);
   background: linear-gradient(90deg, rgba(182, 124, 255, 0.12) 1px, transparent 1px), linear-gradient(rgba(182, 124, 255, 0.12) 1px, transparent 1px), transparent;
   background-size: 10% 10%;
@@ -4014,6 +4016,11 @@ textarea {
 .layout-editor-guide.horizontal { left: 0; right: 0; height: 1px; }
 
 .layout-editor-help {
+  position: absolute;
+  z-index: 3;
+  right: 12px;
+  bottom: 8px;
+  left: 12px;
   align-self: center;
   color: #c4d0e4;
   font-size: 11px;
@@ -6331,6 +6338,104 @@ textarea {
 .settings-group {
   display: grid;
   gap: 12px;
+}
+
+.layout-settings-panel {
+  max-width: 900px;
+}
+
+.layout-management-list {
+  display: grid;
+  gap: 8px;
+}
+
+.layout-management-row {
+  display: grid;
+  grid-template-columns: 18px 54px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  padding: 8px 10px;
+  border: 1px solid #35415c;
+  border-radius: 8px;
+  background: #151c2a;
+}
+
+.layout-management-row.disabled {
+  opacity: 0.55;
+}
+
+.layout-management-grip {
+  color: #8d9bb5;
+  font-size: 18px;
+  letter-spacing: -5px;
+  user-select: none;
+}
+
+.layout-management-preview {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 3px;
+  width: 54px;
+  height: 38px;
+  padding: 4px;
+  border-radius: 6px;
+  background: #68748b;
+}
+
+.layout-management-preview span {
+  min-width: 0;
+  min-height: 0;
+  border-radius: 2px;
+  background: #1a2232;
+}
+
+.layout-management-preview.speaker span:first-child,
+.layout-management-preview.cinema span:first-child,
+.layout-management-preview.custom span:first-child { grid-column: 1 / -1; grid-row: 1 / -1; }
+.layout-management-preview.spotlight span:first-child { grid-column: 2; grid-row: 1 / -1; }
+.layout-management-preview.news span:first-child { grid-column: 1; grid-row: 1 / -1; }
+.layout-management-preview.screen span:first-child { grid-column: 1 / -1; grid-row: 1 / -1; }
+.layout-management-preview.pip span:first-child { grid-column: 1 / -1; grid-row: 1 / -1; }
+
+.layout-management-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.layout-management-toggle span {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.layout-management-toggle small {
+  color: var(--muted);
+}
+
+.layout-management-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.layout-management-actions button {
+  min-width: 30px;
+  min-height: 30px;
+  padding: 4px 7px;
+  border: 1px solid #465574;
+  border-radius: 5px;
+  background: #202b40;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.layout-management-actions button:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
 }
 
 .radio-row,
