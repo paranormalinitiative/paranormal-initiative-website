@@ -2,7 +2,28 @@
 
 Status: ACTIVE / CANONICAL
 
-Last verified: 2026-12-25
+Last verified: 2026-12-26
+
+## Latest verified StudioFlow avatar audio fallback and voice ring release — 2026-12-26
+
+Release `rel-3657814c3a0e-a4e211eadce9` is live. The website release commit
+is `3657814c3a0eb0f2fff20743375bde8a6f4a7485`; the authoritative StudioFlow
+source commit is `5a514fa8d0ca573ad60c71d771a26a72c0114b94`; and the staged
+bundle uses `studio/assets/index-CnFqhszL.js` and
+`studio/assets/index-CQdBpcw6.css`.
+
+Uploaded avatars now preload during Studio startup, automatically enable the
+camera-off Audio avatars fallback when restored or saved, render as circular
+avatars, and remain paired with the live `programMicLevel` voice ring. The
+ring animates while the speaking state is active in the live DOM stage and in
+the recording compositor.
+
+The website Worker is `d5c1a9a9-1e8e-45da-9cc0-4e3723b36de3`, StudioFlow is
+`91ab96a1-a338-4fb6-8289-007e783f077c`, and Nova is
+`e574a548-255d-4552-a27f-915007ef5ed2`. Tier 1 preflight passed 40 gates;
+the focused avatar/audio regression passed 11/11; production smoke was 10/10;
+and live isolated Firefox acceptance was 67/67. The detailed completion record
+is `300-COMPLETED-WORK/2026-12-26-STUDIOFLOW-AVATAR-AUDIO-FALLBACK-AND-VOICE-RING.md`.
 
 ## Latest verified StudioFlow custom layout quick-edit release — 2026-12-25
 
