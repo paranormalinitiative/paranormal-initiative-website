@@ -121,6 +121,18 @@ try {
   `);
   check('camera-off stage uses the uploaded avatar', cameraOffState.avatarSource.startsWith('blob:') && cameraOffState.cameraOff, JSON.stringify(cameraOffState));
   check('camera-off participant card omits the redundant microphone status icon', !cameraOffState.micStatusVisible && !cameraOffState.micButtonLabel.includes('Start mic'), JSON.stringify(cameraOffState));
+  const stageVoiceRing = await js(`
+    const wrapper = document.querySelector('.program-live-grid .program-live-avatar-wrap, .stage-share-rail .program-live-avatar-wrap');
+    const avatar = wrapper?.querySelector('.program-live-avatar');
+    const style = wrapper ? getComputedStyle(wrapper) : null;
+    return {
+      present: Boolean(wrapper && avatar),
+      voiceActive: Boolean(wrapper?.classList.contains('voice-active')),
+      ringOpacity: style?.getPropertyValue('--voice-ring-opacity').trim() || '',
+      ringScale: style?.getPropertyValue('--voice-ring-scale').trim() || ''
+    };
+  `);
+  check('on-stage camera-off host exposes a voice-reactive avatar ring', stageVoiceRing.present && stageVoiceRing.ringOpacity && stageVoiceRing.ringScale, JSON.stringify(stageVoiceRing));
   check('camera-off participant still exposes the Voice FX panel', await js("return !!document.querySelector('[data-studio-panel-tab=\"Voice FX\"]');"));
 } catch (error) {
   checks.push({ name: 'avatar/audio regression completed', passed: false, detail: error instanceof Error ? error.message : String(error) });

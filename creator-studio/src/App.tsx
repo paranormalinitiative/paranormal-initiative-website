@@ -805,6 +805,7 @@ type StudioCompositeState = {
   shiftVideosForOverlays: boolean;
   showAudioAvatars: boolean;
   cameraEnabled: boolean;
+  programMicLevel: number;
   cameraMirrored: boolean;
   visualEffects: VisualEffectsSettings;
   customBackgroundUrl?: string;
@@ -6088,6 +6089,30 @@ function StudioAvatar({ src, name, className = "program-live-avatar" }: { src: s
   );
 }
 
+function ReactiveStudioAvatar({
+  src,
+  name,
+  level,
+  className = "program-live-avatar"
+}: {
+  src: string | null;
+  name: string;
+  level: number;
+  className?: string;
+}) {
+  const clampedLevel = Math.max(0, Math.min(1, level));
+  const speaking = clampedLevel > 0.08;
+  const ringStyle = {
+    "--voice-ring-scale": `${(1 + clampedLevel * 0.12).toFixed(3)}`,
+    "--voice-ring-opacity": `${(0.62 + clampedLevel * 0.33).toFixed(3)}`
+  } as CSSProperties;
+  return (
+    <span className={`program-live-avatar-wrap${speaking ? " voice-active" : ""}`} style={ringStyle}>
+      <StudioAvatar src={src} name={name} className={className} />
+    </span>
+  );
+}
+
 function StudioView({
   broadcast,
   media,
@@ -6870,6 +6895,7 @@ function StudioView({
     shiftVideosForOverlays: true,
     showAudioAvatars: true,
     cameraEnabled: media.cameraEnabled,
+    programMicLevel: media.programMicLevel,
     cameraMirrored,
     visualEffects,
     customBackgroundUrl: customBackground?.previewUrl,
@@ -6917,6 +6943,7 @@ function StudioView({
   // While screen sharing, the shared media is the program centerpiece and the
   // people rail docks to the left over it (StreamYard behavior).
   const stageHasHost = hostOnStage;
+  const hostVoiceLevel = media.micEnabled ? media.programMicLevel : 0;
   const screenShareActive = Boolean(media.screenStream);
   const stagedGuests = guestPresences.filter((guest) => stagedGuestIds.includes(guest.id));
   const stageHasRemoteGuests = stagedGuests.length > 0 && !media.screenStream;
@@ -8229,6 +8256,7 @@ function StudioView({
       shiftVideosForOverlays: generalSettings.shiftVideosForOverlays,
       showAudioAvatars: generalSettings.showAudioAvatars,
       cameraEnabled: media.cameraEnabled,
+      programMicLevel: media.programMicLevel,
       cameraMirrored,
       visualEffects,
       customBackgroundUrl: customBackground?.previewUrl,
@@ -8250,7 +8278,7 @@ function StudioView({
       stagedGuests: stagedGuestComposites,
       userStream: media.userStream
     };
-  }, [activeBanner, activeComment, activeCustomLayout, activeNovaPresentation, activeNovaSlideIndex, activeOverlay?.previewUrl, activeScene, activeVideoClipUrl, avatarUrl, cameraMirrored, customBackground?.previewUrl, customBackgroundIsVideo, customLogo?.previewUrl, extraCameraOnStage, generalSettings.showAudioAvatars, generalSettings.showInformativeMessages, generalSettings.shiftVideosForOverlays, hostOnStage, layoutLabelVisibleUntil, logoPlacement, media.cameraEnabled, media.extraCameraStream, media.screenStream, media.userStream, preRecordedVideoUrl, presentedMedia, presentedPdfCanvas, profile, ringTimer.duration, ringTimer.theme, scrollAcrossTicker, selectedBackground, showLogo, stagedGuestComposites, styleSettings, visualEffects, widgetNow, widgetSettings]);
+  }, [activeBanner, activeComment, activeCustomLayout, activeNovaPresentation, activeNovaSlideIndex, activeOverlay?.previewUrl, activeScene, activeVideoClipUrl, avatarUrl, cameraMirrored, customBackground?.previewUrl, customBackgroundIsVideo, customLogo?.previewUrl, extraCameraOnStage, generalSettings.showAudioAvatars, generalSettings.showInformativeMessages, generalSettings.shiftVideosForOverlays, hostOnStage, layoutLabelVisibleUntil, logoPlacement, media.cameraEnabled, media.extraCameraStream, media.programMicLevel, media.screenStream, media.userStream, preRecordedVideoUrl, presentedMedia, presentedPdfCanvas, profile, ringTimer.duration, ringTimer.theme, scrollAcrossTicker, selectedBackground, showLogo, stagedGuestComposites, styleSettings, visualEffects, widgetNow, widgetSettings]);
 
   // Ring timer lifecycle: the canvas draws its own fade-out after zero, then
   // the timer returns to idle.
@@ -10601,6 +10629,29 @@ function StudioView({
     context.restore();
   }
 
+  function drawVoiceRing(
+    context: CanvasRenderingContext2D,
+    rect: { x: number; y: number; width: number; height: number },
+    level: number,
+    color: string
+  ) {
+    const clampedLevel = Math.max(0, Math.min(1, level));
+    if (clampedLevel <= 0.08) return;
+    const pulse = (Math.sin(performance.now() / 120) + 1) / 2;
+    const diameter = Math.min(Math.min(rect.width, rect.height) * 0.48, 250);
+    const radius = diameter / 2 + 10 + clampedLevel * 12 + pulse * (2 + clampedLevel * 5);
+    context.save();
+    context.strokeStyle = color;
+    context.lineWidth = 3 + clampedLevel * 4;
+    context.globalAlpha = 0.6 + clampedLevel * 0.35;
+    context.shadowColor = color;
+    context.shadowBlur = 12 + clampedLevel * 16;
+    context.beginPath();
+    context.arc(rect.x + rect.width / 2, rect.y + rect.height / 2, radius, 0, Math.PI * 2);
+    context.stroke();
+    context.restore();
+  }
+
   function drawBanner(
     context: CanvasRenderingContext2D,
     banner: StudioBanner,
@@ -10843,6 +10894,7 @@ function StudioView({
       style: StudioStyleSettings;
       showAudioAvatar: boolean;
       avatarUrl?: string | null;
+      audioLevel?: number;
       video: ProgramVideoSource | null;
     },
     rect: { x: number; y: number; width: number; height: number }
@@ -10860,6 +10912,9 @@ function StudioView({
       context.fillRect(rect.x, rect.y, rect.width, rect.height);
     }
     context.restore();
+    if (!participant.cameraEnabled && participant.showAudioAvatar) {
+      drawVoiceRing(context, rect, participant.audioLevel ?? 0, participant.style.accentColor);
+    }
     drawNameLabel(
       context,
       rect.x + 22,
@@ -10881,6 +10936,7 @@ function StudioView({
       style: StudioStyleSettings;
       showAudioAvatar: boolean;
       avatarUrl?: string | null;
+      audioLevel?: number;
       video: ProgramVideoSource | null;
     }>,
     width: number,
@@ -11463,6 +11519,7 @@ function drawProgramFrame(
           style: state.styleSettings,
           avatarUrl: state.avatarUrl,
           showAudioAvatar: state.showAudioAvatars,
+          audioLevel: state.programMicLevel,
           video: cameraSource
         }]
       : [];
@@ -13153,7 +13210,7 @@ function drawProgramFrame(
                       ) : (
                         <StreamVideo stream={media.cameraEnabled ? media.userStream : null} className={`program-live-video ${cameraMirrored ? "mirrored" : ""}`} style={{ filter: visualEffectsFilter(visualEffects) }} />
                       )}
-                      {generalSettings.showAudioAvatars && (!media.userStream || !media.cameraEnabled) && <StudioAvatar src={avatarUrl} name={profile.displayName} className={`program-live-avatar ${styleSettings.cameraFallbackStyle}`} />}
+                      {generalSettings.showAudioAvatars && (!media.userStream || !media.cameraEnabled) && <ReactiveStudioAvatar src={avatarUrl} name={profile.displayName} level={hostVoiceLevel} className={`program-live-avatar ${styleSettings.cameraFallbackStyle}`} />}
                       {styleSettings.showDisplayNames && (
                         <div className={`program-live-nameplate ${styleSettings.nameplateStyle} theme-${styleSettings.theme} ${styleSettings.roundedCorners ? "" : "square"}`} style={getStyleCssVariables(styleSettings)}>
                           <strong>{profile.displayName}</strong>
@@ -13195,7 +13252,7 @@ function drawProgramFrame(
                   ) : (
                     <StreamVideo stream={media.cameraEnabled ? media.userStream : null} className={`program-live-video ${cameraMirrored ? "mirrored" : ""}`} />
                   )}
-                  {generalSettings.showAudioAvatars && (!media.userStream || !media.cameraEnabled) && <StudioAvatar src={avatarUrl} name={profile.displayName} className={`program-live-avatar ${styleSettings.cameraFallbackStyle}`} />}
+                  {generalSettings.showAudioAvatars && (!media.userStream || !media.cameraEnabled) && <ReactiveStudioAvatar src={avatarUrl} name={profile.displayName} level={hostVoiceLevel} className={`program-live-avatar ${styleSettings.cameraFallbackStyle}`} />}
                   {styleSettings.showDisplayNames && (
                     <div className={`program-live-nameplate ${styleSettings.nameplateStyle} theme-${styleSettings.theme} ${styleSettings.roundedCorners ? "" : "square"}`} style={getStyleCssVariables(styleSettings)}>
                       <strong>{profile.displayName}</strong>
