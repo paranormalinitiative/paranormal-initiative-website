@@ -4326,6 +4326,21 @@ textarea {
   overflow: visible;
 }
 
+/* The host options control is a participant-card control, not a scene-card
+   control. The shared scene-menu rule hides it by default, which made the
+   StreamYard-style three-dot menu exist in the DOM but disappear from the
+   creator's card. Keep it visible and above the Add to stage affordance. */
+.owner-participant-card .scene-menu-trigger {
+  z-index: 12;
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.owner-participant-card .scene-menu-trigger:hover,
+.owner-participant-card .scene-menu-trigger:focus-visible {
+  background: #323849;
+}
+
 .owner-participant-card .participant-video,
 .owner-participant-card::after {
   border-radius: 7px;
@@ -4519,6 +4534,12 @@ textarea {
   padding: 0 7px;
   border-radius: 999px;
   background: rgba(5, 6, 10, 0.76);
+}
+
+.owner-participant-card .participant-status {
+  right: 40px;
+  z-index: 11;
+  pointer-events: none;
 }
 
 .remote-guest-card .participant-status {
