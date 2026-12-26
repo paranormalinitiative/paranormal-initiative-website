@@ -4,23 +4,23 @@ Status: ACTIVE / CANONICAL
 
 Last verified: 2026-12-26
 
-## Latest verified StudioFlow avatar audio fallback and voice ring release — 2026-12-26
+## Latest verified StudioFlow microphone-driven avatar ring correction — 2026-12-26
 
-Release `rel-3657814c3a0e-a4e211eadce9` is live. The website release commit
-is `3657814c3a0eb0f2fff20743375bde8a6f4a7485`; the authoritative StudioFlow
-source commit is `5a514fa8d0ca573ad60c71d771a26a72c0114b94`; and the staged
-bundle uses `studio/assets/index-CnFqhszL.js` and
-`studio/assets/index-CQdBpcw6.css`.
+Release `rel-e057da51c7ce-2266a9386e1d` is live. The website release commit
+is `e057da51c7ce39dd4d8a8bb6a80a544c08ea621c`; the authoritative StudioFlow
+source commit is `4e8e8b8db0fa54aac6a5836244a11b59aecd9022`; and the staged
+bundle uses `studio/assets/index-CEjUoijp.js` and
+`studio/assets/index-CY-eS6nD.css`.
 
 Uploaded avatars now preload during Studio startup, automatically enable the
 camera-off Audio avatars fallback when restored or saved, render as circular
 avatars, and remain paired with the live `programMicLevel` voice ring. The
-ring animates while the speaking state is active in the live DOM stage and in
-the recording compositor.
+ring has no autonomous animation: its scale and opacity move only with the
+current microphone level in the live DOM stage and recording compositor.
 
-The website Worker is `d5c1a9a9-1e8e-45da-9cc0-4e3723b36de3`, StudioFlow is
-`91ab96a1-a338-4fb6-8289-007e783f077c`, and Nova is
-`e574a548-255d-4552-a27f-915007ef5ed2`. Tier 1 preflight passed 40 gates;
+The website Worker is `1a9b3d13-2460-424b-b41f-907fd1494296`, StudioFlow is
+`aef141a3-0457-4388-82ba-d1d2ad3a33ab`, and Nova is
+`5add2ed7-e3b5-457e-9058-1b117277d8b3`. Tier 1 preflight passed 40 gates;
 the focused avatar/audio regression passed 11/11; production smoke was 10/10;
 and live isolated Firefox acceptance was 67/67. The detailed completion record
 is `300-COMPLETED-WORK/2026-12-26-STUDIOFLOW-AVATAR-AUDIO-FALLBACK-AND-VOICE-RING.md`.
