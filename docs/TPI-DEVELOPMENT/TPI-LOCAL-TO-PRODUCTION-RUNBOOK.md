@@ -782,3 +782,8 @@ version is `ecea15ca-863a-4fdc-9312-4cb78beb3ba2`, StudioFlow is
 `31b158d4-e2cf-4ac6-afda-536a81283a95`, and rollback remains
 `4f0bf1fa-e34e-4d1a-abec-68b5d9c31d53`. See
 `300-COMPLETED-WORK/2026-12-26-NOVA-STANDALONE-HOST-LINK-CORRECTION.md`.
+
+The clickable Nova Help guide follow-up was deployed as
+`rel-f811574396da-4e0f6ee6f9e4`. The guide now exposes direct links to Nova,
+Nova Help, and Apps & Studio Help. Live Firefox verified all three links and
+confirmed that `/paper-editor.html` is absent from the guide.
