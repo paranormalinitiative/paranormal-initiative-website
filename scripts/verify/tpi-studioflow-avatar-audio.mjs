@@ -82,6 +82,7 @@ try {
   const hostCard = await driver.findElement(By.css('.owner-participant-card'));
   const hostOnStage = await hostCard.getAttribute('class');
   if (!hostOnStage.includes('on-stage')) await hostCard.click();
+  check('host three-dot menu button is visible above the stage overlay', await js("const button = document.querySelector('.owner-participant-card [aria-label=\"Host options\"]'); const style = button && getComputedStyle(button); return !!(button && button.getClientRects().length && style.opacity !== '0' && Number(style.zIndex) >= 10);"));
   await driver.findElement(By.css('.owner-participant-card [aria-label="Host options"]')).click();
   await wait('host menu', async () => js("return !!document.querySelector('.host-participant-action-menu');"));
   check('host menu exposes Edit avatar', await js("return Array.from(document.querySelectorAll('.host-participant-action-menu button')).some((button) => button.textContent.trim() === 'Edit avatar');"));
