@@ -133,6 +133,73 @@
         ]
       },
       {
+        id: "public-feature-walkthroughs",
+        category: "getting-started",
+        title: "Public TPI feature walkthroughs",
+        excerpt: "A practical tour of the public website, Member Home, community tools, media, research areas, StudioFlow, and Nova.",
+        updated: "December 26, 2026",
+        popular: true,
+        body: [
+          { type: "p", text: "Use this guide when you want to know exactly where a public TPI feature lives and what should happen after you select it. Each walkthrough follows the same pattern: where to go, what to click, what happens next, and what to do if the control is missing or fails." },
+          { type: "h2", text: "Member Home and navigation" },
+          { type: "walkthrough", title: "Open your member workspace", steps: [
+            { where: "Member Login", action: "Sign in, then select Member Home from the member shell.", result: "Member Home opens with your feed, identity, activity, shortcuts, and community navigation.", fix: "If the page loops or looks stale, refresh once, then sign out and back in to the intended account." },
+            { where: "Left navigation", action: "Choose a section under TPI, Video & Studio, Community, Content Tools, or You.", result: "The selected public feature opens in the same member session.", fix: "A missing link usually means the account does not have that feature entitlement or the feature is not live yet." }
+          ] },
+          { type: "h2", text: "Profile and account settings" },
+          { type: "walkthrough", title: "Update your member identity", steps: [
+            { where: "You → Profile", action: "Open Profile, choose Update Profile, and edit your name, bio, avatar, banner, or public details.", result: "Your public profile updates without changing your private account credentials.", fix: "If a photo does not save, keep the original file, note the format and browser, and use member support." },
+            { where: "You → Settings", action: "Open Settings for password, theme, Messenger blocks, and account preferences.", result: "The preference is saved to your member account and may follow you across TPI pages.", fix: "Never send a password or recovery code to support; report only the visible message and account username." }
+          ] },
+          { type: "h2", text: "Community Feed" },
+          { type: "walkthrough", title: "Create a useful post", steps: [
+            { where: "Member Home → Feed", action: "Select the post composer, write the context, then use Photo, Video, File, or Link when you need an attachment.", result: "The selected media is staged for the post and a link may receive a preview when its source provides safe metadata.", fix: "If the picker does not open, refresh once and check browser permissions. If a preview is unavailable, keep the clickable URL and report the post URL." },
+            { where: "Post actions", action: "Publish, then use Comment, Reaction, Share, or the post menu to participate or edit when available.", result: "The post appears in the feed and its activity remains connected to the original post.", fix: "Edit the original when possible instead of publishing a duplicate correction." }
+          ] },
+          { type: "h2", text: "Messenger, Friends, and notifications" },
+          { type: "walkthrough", title: "Start and manage a private conversation", steps: [
+            { where: "Community → Chat", action: "Open Messenger, select a friend or search for a member, and open the intended thread.", result: "The conversation opens in Chats and can be revisited later.", fix: "Confirm the avatar and username before sending anything private." },
+            { where: "Thread controls", action: "Send text or approved attachments; use block, mute, leave, or report controls when needed.", result: "The selected boundary applies to that conversation or member relationship.", fix: "Do not paste passwords, recovery codes, or private client material into a message." },
+            { where: "Community → Friends / Notifications", action: "Review requests, connections, and activity alerts from the member navigation.", result: "You can accept, decline, remove, or follow the linked activity without exposing private profile data.", fix: "Report suspicious or stale notifications with the text, time, and page link." }
+          ] },
+          { type: "h2", text: "Media, saved items, and files" },
+          { type: "walkthrough", title: "Find, save, upload, and return to media", steps: [
+            { where: "Video & Studio / Photos & video", action: "Open TPI Videos, Reels, ParaTube, or a post containing media and use the available player or preview controls.", result: "The media opens in its intended public or member-only context.", fix: "Use the direct fallback link when an external host blocks embedding; do not download from an unfamiliar destination." },
+            { where: "You → Saved Items or Watch History", action: "Choose Save on supported content, then return through Saved Items or Watch History.", result: "Your return shortcut is stored separately from the original item’s visibility or permissions.", fix: "If the item is gone, the source may have changed or become unavailable; report the title and page." },
+            { where: "Community composer / Messenger / Shared Files", action: "Choose Photo, Video, File, or Link and wait for the selected file or URL to appear before sending or posting.", result: "The attachment is associated with the post, message, or shared-file destination.", fix: "Check file type, size, permissions, and browser picker behavior before retrying." }
+          ] },
+          { type: "h2", text: "Events and live video" },
+          { type: "walkthrough", title: "Find and evaluate an event", steps: [
+            { where: "Community → Events", action: "Open Events, review the featured item or event cards, and use category, location, distance, and date information.", result: "The directory shows current event details and a source link when available.", fix: "If a date is invalid or stale, do not rely on the card; report the event title and source URL." },
+            { where: "Event card or Live Video", action: "Select View Event or the live-video entry and read the access, time, and participation instructions before joining.", result: "You are taken to the event source or the current TPI live-video state.", fix: "Coming Soon is an availability state, not an invitation to bypass access controls." }
+          ] },
+          { type: "h2", text: "Research and education" },
+          { type: "walkthrough", title: "Learn, search, and document responsibly", steps: [
+            { where: "TPI → Education Center / Ghostology", action: "Choose a lesson or field guide and follow its reading, reflection, and safety sections in order.", result: "The lesson gives you terminology, method, context, and limits before field application.", fix: "Treat a lesson as method guidance, not as proof of a paranormal conclusion." },
+            { where: "TPI → Repository / Haunted Locations / Search", action: "Search by source, title, location, or topic and compare the record with its context and date.", result: "You can open the supporting material and keep a traceable research path.", fix: "Separate an account, an analysis, and an unresolved question in your notes." },
+            { where: "TPI → Paranormal Teams / Standards & Ethics", action: "Review team information, permissions, safety standards, and conduct expectations before participating.", result: "You understand the participation path without assuming a badge or listing grants authority.", fix: "Use member support for application questions and reporting for conduct or privacy concerns." }
+          ] },
+          { type: "h2", text: "StudioFlow Creator Studio" },
+          { type: "walkthrough", title: "Open and use StudioFlow", steps: [
+            { where: "Video & Studio → TPI Creator Studio", action: "Open Creator Studio with the eligible member account and choose a Studio or create one when prompted.", result: "StudioFlow opens with scenes, the program stage, production controls, and studio media.", fix: "If access is denied or a control is absent, verify the account entitlement; do not clear browser storage or delete a Studio." },
+            { where: "Scenes and program stage", action: "Select a scene, add yourself or a guest, choose a layout, and use Edit layout for camera or media placement.", result: "The selected scene becomes the program view and saved layout geometry remains available after refresh.", fix: "Save the layout before switching Studios; report the visible state if a save fails." },
+            { where: "Media assets / Voice FX / Recording", action: "Load intro/outro media, choose assets, test microphone and camera, then record or go live only after the stage preview is correct.", result: "The production uses the selected scene, media, audio settings, and destination state.", fix: "Keep recordings backed up and never troubleshoot a valuable Studio by deleting its data." }
+          ] },
+          { type: "h2", text: "Nova Editorial Workspace" },
+          { type: "walkthrough", title: "Open Nova and begin editorial work", steps: [
+            { where: "Member Home → Content Tools", action: "Select Nova Editorial Workspace in the left navigation.", result: "The standalone Nova application opens at nova.paranormalinitiative.com.", fix: "If the link or workspace is missing, the current account does not have contributor access or the session is stale." },
+            { where: "Nova → Documents or Slides", action: "Choose New document, open an existing draft, or switch to Slides for presentation work.", result: "Nova stores structured editorial work in the selected workspace.", fix: "If Nova shows an access gate, sign in with the intended approved account and do not attempt to bypass it." },
+            { where: "Editorial workflow", action: "Save a draft, follow the review path, and publish only when the content and destination are ready.", result: "The work moves through the available editorial state instead of being treated as an unreviewed public page.", fix: "Use the Nova Help guide for the exact editor workflow and member support for access problems." }
+          ] },
+          { type: "h2", text: "Groups, Pages, and staged features" },
+          { type: "walkthrough", title: "Know what is actually available", steps: [
+            { where: "Member navigation", action: "Use only controls that appear for the current account and release.", result: "Public help matches the live product instead of promising a feature that is still being designed.", fix: "If a guide says a feature is planned, do not look for a hidden route or try to create it through another tool." },
+            { where: "Pages and Groups", action: "At present, TPI does not expose a live public Create Group or Create Page workflow.", result: "There is no honest step-by-step group creation process to follow yet.", fix: "When Groups are released, this section should be replaced with a real permission, creation, moderation, and deletion walkthrough." },
+            { where: "Help Center → Member support", action: "Report a missing or confusing public control with the URL, account type, browser, visible message, and expected result.", result: "The issue can be routed without exposing credentials or private member data.", fix: "Do not use the protected Administration Center or Help Desk unless you are authorized staff." }
+          ] }
+        ]
+      },
+      {
         id: "recover-account",
         category: "account-access",
         title: "Login, recovery & security",

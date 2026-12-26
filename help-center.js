@@ -280,6 +280,9 @@
     return article.body.map(function (block) {
       if (block.type === "h2") return '<h2>' + escapeHtml(block.text) + '</h2>';
       if (block.type === "ul" || block.type === "ol") return '<' + block.type + '>' + block.items.map(function (item) { return '<li>' + escapeHtml(item) + '</li>'; }).join("") + '</' + block.type + '>';
+      if (block.type === "walkthrough") return '<section class="hc-walkthrough"><h3>' + escapeHtml(block.title || "Walkthrough") + '</h3><ol>' + (block.steps || []).map(function (step) {
+        return '<li><div class="hc-walkthrough-step"><span class="hc-walkthrough-where">' + escapeHtml(step.where || "Where") + '</span><strong>' + escapeHtml(step.action || "") + '</strong><span><b>What happens:</b> ' + escapeHtml(step.result || "") + '</span><span><b>If it does not work:</b> ' + escapeHtml(step.fix || "") + '</span></div></li>';
+      }).join("") + '</ol></section>';
       if (block.type === "callout") return '<aside class="hc-callout" data-tone="' + escapeHtml(block.tone || "info") + '"><span class="hc-callout-title">' + escapeHtml(block.title) + '</span><p>' + escapeHtml(block.text) + '</p></aside>';
       if (block.type === "image") {
         var callouts = Array.isArray(block.callouts) ? block.callouts : [];
