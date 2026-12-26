@@ -284,9 +284,9 @@ try {
   const hostOptions = await driver.findElements(By.css('.owner-participant-card .scene-menu-trigger'));
   if (hostOptions.length) {
     await hostOptions[0].click();
-    const hostMenu = await wait('host options menu', async () => js("var menu=document.querySelector('.owner-participant-card .host-participant-action-menu'); return menu && getComputedStyle(menu).display !== 'none' ? menu : null"), 5000).catch(() => null);
-    const hostMenuLayout = await js("var menu=document.querySelector('.owner-participant-card .host-participant-action-menu'), card=document.querySelector('.owner-participant-card'), mr=menu&&menu.getBoundingClientRect(), cr=card&&card.getBoundingClientRect(); return {visible:!!(menu&&mr&&mr.width&&mr.height),buttons:menu?menu.querySelectorAll('button').length:0,belowCard:!!(mr&&cr&&mr.bottom>cr.bottom),withinViewport:!!(mr&&mr.left>=0&&mr.right<=innerWidth+1&&mr.bottom<=innerHeight+1)};");
-    check('host three-dot menu opens with all editing actions visible', Boolean(hostMenu) && hostMenuLayout.visible && hostMenuLayout.buttons >= 6 && hostMenuLayout.withinViewport, JSON.stringify(hostMenuLayout));
+    const hostMenu = await wait('host options menu', async () => js("var menu=document.querySelector('.host-participant-action-menu'); return menu && getComputedStyle(menu).display !== 'none' && getComputedStyle(menu).visibility !== 'hidden' ? menu : null"), 5000).catch(() => null);
+    const hostMenuLayout = await js("var menu=document.querySelector('.host-participant-action-menu'), card=document.querySelector('.owner-participant-card'), mr=menu&&menu.getBoundingClientRect(), cr=card&&card.getBoundingClientRect(); return {visible:!!(menu&&mr&&mr.width&&mr.height),buttons:menu?menu.querySelectorAll('button').length:0,detached:!!(menu&&card&&!card.contains(menu)),belowCard:!!(mr&&cr&&mr.bottom>cr.bottom),withinViewport:!!(mr&&mr.left>=0&&mr.right<=innerWidth+1&&mr.bottom<=innerHeight+1)};");
+    check('host three-dot menu floats above the card with all editing actions visible', Boolean(hostMenu) && hostMenuLayout.visible && hostMenuLayout.buttons >= 6 && hostMenuLayout.detached && hostMenuLayout.withinViewport, JSON.stringify(hostMenuLayout));
     await js("document.body.click();");
   } else {
     check('host three-dot menu opens with all editing actions visible', false, 'host menu trigger missing');

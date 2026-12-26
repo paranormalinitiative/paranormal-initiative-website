@@ -6217,6 +6217,9 @@ function StudioView({
   const programStageRef = useRef<HTMLDivElement | null>(null);
   const studioScripts = teleprompterScripts.filter((script) => !script.studioId || script.studioId === teleprompterStudioId);
   const [hostMenuOpen, setHostMenuOpen] = useState(false);
+  const hostMenuTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const hostMenuRef = useRef<HTMLDivElement | null>(null);
+  const [hostMenuPlacement, setHostMenuPlacement] = useState<{ top: number; left: number; maxWidth: number } | null>(null);
   // StreamYard parity: the host joins backstage (small tile under the stage)
   // and only appears in the program after clicking "Add to stage". That keeps
   // the stage clean for backgrounds, lower thirds, and branding until then.
@@ -6228,6 +6231,67 @@ function StudioView({
   const layoutEditorGuardRef = useRef(false);
   const layoutEditorMountedRef = useRef(true);
   const [layoutEditorSaveError, setLayoutEditorSaveError] = useState("");
+  const positionHostMenu = useCallback(() => {
+    const trigger = hostMenuTriggerRef.current;
+    const menu = hostMenuRef.current;
+    if (!trigger || !menu) return;
+    const anchor = trigger.getBoundingClientRect();
+    const viewportMargin = 12;
+    const gap = 6;
+    const viewportWidth = window.innerWidth;
+    const viewportHeight = window.innerHeight;
+    const maxWidth = Math.max(0, viewportWidth - viewportMargin * 2);
+    menu.style.maxWidth = `${maxWidth}px`;
+    const menuWidth = menu.offsetWidth;
+    const menuHeight = menu.offsetHeight;
+    const left = Math.min(
+      Math.max(anchor.right - menuWidth, viewportMargin),
+      Math.max(viewportMargin, viewportWidth - viewportMargin - menuWidth)
+    );
+    const roomBelow = viewportHeight - anchor.bottom - gap - viewportMargin;
+    const roomAbove = anchor.top - gap - viewportMargin;
+    const preferredTop = menuHeight <= roomBelow || roomAbove < roomBelow
+      ? anchor.bottom + gap
+      : anchor.top - gap - menuHeight;
+    const top = Math.min(
+      Math.max(preferredTop, viewportMargin),
+      Math.max(viewportMargin, viewportHeight - viewportMargin - menuHeight)
+    );
+    setHostMenuPlacement({ top: Math.round(top), left: Math.round(left), maxWidth: Math.round(maxWidth) });
+  }, []);
+  useLayoutEffect(() => {
+    if (!hostMenuOpen) {
+      setHostMenuPlacement(null);
+      return;
+    }
+    positionHostMenu();
+    const handleViewportChange = () => positionHostMenu();
+    window.addEventListener("resize", handleViewportChange);
+    window.addEventListener("scroll", handleViewportChange, true);
+    return () => {
+      window.removeEventListener("resize", handleViewportChange);
+      window.removeEventListener("scroll", handleViewportChange, true);
+    };
+  }, [hostMenuOpen, positionHostMenu]);
+  useEffect(() => {
+    if (!hostMenuOpen) return;
+    const handlePointerDown = (event: PointerEvent) => {
+      const target = event.target;
+      if (target instanceof Node && (hostMenuTriggerRef.current?.contains(target) || hostMenuRef.current?.contains(target))) return;
+      setHostMenuOpen(false);
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setHostMenuOpen(false);
+      hostMenuTriggerRef.current?.focus();
+    };
+    document.addEventListener("pointerdown", handlePointerDown, true);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", handlePointerDown, true);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [hostMenuOpen]);
   useEffect(() => {
     layoutEditorMountedRef.current = true;
     return () => {
@@ -13314,10 +13378,10 @@ function drawProgramFrame(
             <span className="participant-stage-action">{hostOnStage ? "Remove" : "Add to stage"}</span>
             <span>{profile.displayName}</span>
             {profile.headline && <small>{profile.headline}</small>}
-            <span className="participant-status">{media.micEnabled ? <Mic size={15} /> : <MicOff size={15} />}</span>
             <button
               aria-label="Host options"
               className="scene-menu-trigger"
+              ref={hostMenuTriggerRef}
               style={{ position: "absolute", right: 6, top: 6 }}
               onClick={(event) => {
                 event.stopPropagation();
@@ -13326,8 +13390,19 @@ function drawProgramFrame(
             >
               <MoreVertical size={15} />
             </button>
-            {hostMenuOpen && (
-              <div className="scene-action-menu host-participant-action-menu" style={{ right: 6, top: 32, zIndex: 10 }} onClick={(event) => event.stopPropagation()}>
+            {hostMenuOpen && typeof document !== "undefined" && createPortal(
+              <div
+                ref={hostMenuRef}
+                className="scene-action-menu host-participant-action-menu"
+                style={{
+                  top: hostMenuPlacement?.top ?? 0,
+                  left: hostMenuPlacement?.left ?? 0,
+                  maxWidth: `${hostMenuPlacement?.maxWidth ?? Math.max(0, window.innerWidth - 24)}px`,
+                  visibility: hostMenuPlacement ? "visible" : "hidden",
+                  zIndex: 1000
+                }}
+                onClick={(event) => event.stopPropagation()}
+              >
                 <button onClick={() => {
                   const nextName = window.prompt("Display name", profile.displayName);
                   if (nextName !== null) setProfile((current) => ({ ...current, displayName: nextName }));
@@ -13339,7 +13414,7 @@ function drawProgramFrame(
                 <button onClick={() => { media.toggleCamera(); setHostMenuOpen(false); }}>{media.cameraEnabled ? <VideoOff size={16} /> : <Video size={16} />} {media.cameraEnabled ? "Stop camera" : "Start camera"}</button>
                 <button onClick={() => { media.toggleMic(); setHostMenuOpen(false); }}>{media.micEnabled ? <MicOff size={16} /> : <Mic size={16} />} {media.micEnabled ? "Stop mic" : "Start mic"}</button>
               </div>
-            )}
+            , document.body)}
           </div>
           {guestPresences.map((guest) => {
             const staged = stagedGuestIds.includes(guest.id);

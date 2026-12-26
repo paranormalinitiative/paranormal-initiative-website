@@ -22,6 +22,8 @@ assert.match(app, /voiceFx\.processedTrack/);
 assert.match(styles, /\.program-live-avatar\.image/);
 assert.match(styles, /\.participant-avatar\.image/);
 assert.match(styles, /\.owner-participant-card \.scene-menu-trigger[\s\S]*?opacity: 1/);
-assert.match(styles, /\.owner-participant-card \.participant-status[\s\S]*?right: 40px/);
+assert.match(styles, /\.host-participant-action-menu[\s\S]*?position: fixed/);
+assert.match(styles, /\.remote-guest-card \.participant-status/);
+assert.doesNotMatch(app, /<span className="participant-status">\{media\.micEnabled/);
 
 console.log("Avatar upload and camera-off audio path checks passed.");

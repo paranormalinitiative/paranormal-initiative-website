@@ -111,17 +111,16 @@ try {
   const cameraOffState = await js(`
     const card = document.querySelector('.owner-participant-card');
     const image = card?.querySelector('.participant-avatar.image');
-    const status = card?.querySelector('.participant-status');
     const video = card?.querySelector('video.participant-video');
     return {
       avatarSource: image?.getAttribute('src') || '',
       cameraOff: !video?.srcObject,
-      micStatusVisible: Boolean(status),
+      micStatusVisible: Boolean(card?.querySelector('.participant-status')),
       micButtonLabel: Array.from(document.querySelectorAll('.host-participant-action-menu button')).find((button) => button.textContent.includes('mic'))?.textContent || ''
     };
   `);
   check('camera-off stage uses the uploaded avatar', cameraOffState.avatarSource.startsWith('blob:') && cameraOffState.cameraOff, JSON.stringify(cameraOffState));
-  check('camera-off stage keeps the microphone status visible', cameraOffState.micStatusVisible && !cameraOffState.micButtonLabel.includes('Start mic'), JSON.stringify(cameraOffState));
+  check('camera-off participant card omits the redundant microphone status icon', !cameraOffState.micStatusVisible && !cameraOffState.micButtonLabel.includes('Start mic'), JSON.stringify(cameraOffState));
   check('camera-off participant still exposes the Voice FX panel', await js("return !!document.querySelector('[data-studio-panel-tab=\"Voice FX\"]');"));
 } catch (error) {
   checks.push({ name: 'avatar/audio regression completed', passed: false, detail: error instanceof Error ? error.message : String(error) });

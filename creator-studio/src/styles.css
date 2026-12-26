@@ -4347,13 +4347,12 @@ textarea {
 }
 
 .host-participant-action-menu {
-  right: 6px;
-  left: auto;
-  /* The participant tray sits near the bottom of the studio shell. Open the
-     menu upward so all actions remain inside the viewport instead of being
-     clipped below the tray. */
-  top: auto !important;
-  bottom: 6px;
+  position: fixed;
+  /* The menu is portaled to document.body and positioned from the trigger's
+     viewport rect. It must not participate in the participant-card layout. */
+  right: auto;
+  bottom: auto;
+  z-index: 1000;
   min-width: 220px;
 }
 
@@ -4534,12 +4533,6 @@ textarea {
   padding: 0 7px;
   border-radius: 999px;
   background: rgba(5, 6, 10, 0.76);
-}
-
-.owner-participant-card .participant-status {
-  right: 40px;
-  z-index: 11;
-  pointer-events: none;
 }
 
 .remote-guest-card .participant-status {
