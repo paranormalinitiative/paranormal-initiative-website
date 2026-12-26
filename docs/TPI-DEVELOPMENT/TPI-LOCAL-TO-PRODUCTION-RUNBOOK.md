@@ -22,6 +22,18 @@ manually copy an old bundle, or skip Firefox Developer Edition acceptance.
 - Production R2: `tpi-contributor-media`
 - Default acceptance browser: Firefox Developer Edition
 
+## Latest verified Nova Help Center release — 2026-12-26
+
+Release `rel-7e57a51ded62-981d5a733822` is live. The website source commit is
+`7e57a51ded620e0e670d92f87e6133a405dec101` and the website Worker version is
+`de2704df-9d8d-4309-9cbf-a2d3dba8d7b3` at 100% traffic. Nova TPI Help now
+answers how to open the Nova editor with the exact `Member Home → Content
+Tools → Nova Editorial Workspace` path and links to the editor, its Help guide,
+and Apps & Studio Help. Full Tier 1 preflight passed 39 gates, anonymous
+production smoke passed 10/10, and focused disposable Firefox production
+acceptance passed 7/7. The detailed completion record is
+`300-COMPLETED-WORK/2026-12-26-NOVA-HELP-EDITORIAL-WORKSPACE-NAVIGATION.md`.
+
 For StudioFlow source ownership and the distinction between source commits,
 website commits, GitHub pushes, development previews, and production deploys,
 also follow `TPI-STUDIOFLOW-SOURCE-TO-LIVE-WORKFLOW.md`.
