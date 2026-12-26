@@ -1597,6 +1597,7 @@ details summary {
   border-radius: 50%;
   opacity: 0;
   transform: scale(0.94);
+  transition: opacity 80ms linear, transform 80ms linear, box-shadow 80ms linear;
   pointer-events: none;
 }
 
@@ -1619,22 +1620,13 @@ details summary {
 .program-live-avatar-wrap.voice-active::before {
   opacity: var(--voice-ring-opacity, 0.85);
   transform: scale(var(--voice-ring-scale, 1));
-  animation: program-avatar-voice-ring 420ms ease-in-out infinite alternate;
+  animation: none;
 }
 
 .program-live-avatar-wrap.voice-active::after {
-  opacity: 0.35;
-  animation: program-avatar-voice-ring-outer 620ms ease-out infinite;
-}
-
-@keyframes program-avatar-voice-ring {
-  from { transform: scale(0.96); }
-  to { transform: scale(1.05); }
-}
-
-@keyframes program-avatar-voice-ring-outer {
-  from { opacity: 0.55; transform: scale(0.94); }
-  to { opacity: 0; transform: scale(1.14); }
+  opacity: var(--voice-ring-outer-opacity, 0.35);
+  transform: scale(var(--voice-ring-outer-scale, 1));
+  animation: none;
 }
 
 .program-live-avatar.standard {

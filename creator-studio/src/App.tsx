@@ -6124,7 +6124,9 @@ function ReactiveStudioAvatar({
   const speaking = clampedLevel > 0.08;
   const ringStyle = {
     "--voice-ring-scale": `${(1 + clampedLevel * 0.12).toFixed(3)}`,
-    "--voice-ring-opacity": `${(0.62 + clampedLevel * 0.33).toFixed(3)}`
+    "--voice-ring-opacity": `${(0.62 + clampedLevel * 0.33).toFixed(3)}`,
+    "--voice-ring-outer-scale": `${(1 + clampedLevel * 0.18).toFixed(3)}`,
+    "--voice-ring-outer-opacity": `${(0.18 + clampedLevel * 0.32).toFixed(3)}`
   } as CSSProperties;
   return (
     <span className={`program-live-avatar-wrap${speaking ? " voice-active" : ""}`} style={ringStyle}>

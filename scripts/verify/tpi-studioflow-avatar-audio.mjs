@@ -141,12 +141,12 @@ try {
     if (!wrapper) return { animation: '', duration: '' };
     // Firefox's fake microphone supplies a live track but no audible speech.
     // Exercise the same voice-active state that programMicLevel sets while a
-    // person is speaking, then verify that the visual ring actually animates.
+    // person is speaking, then verify that the ring has no autonomous pulse.
     wrapper.classList.add('voice-active');
     const style = getComputedStyle(wrapper, '::before');
     return { animation: style.animationName, duration: style.animationDuration };
   `);
-  check('voice ring animates in the speaking state', speakingRing.animation === 'program-avatar-voice-ring' && speakingRing.duration !== '0s', JSON.stringify(speakingRing));
+  check('voice ring has no autonomous animation in the speaking state', speakingRing.animation === 'none' && speakingRing.duration === '0s', JSON.stringify(speakingRing));
   check('on-stage camera-off host avatar is circular', stageVoiceRing.borderRadius === '999px', JSON.stringify(stageVoiceRing));
   check('camera-off participant still exposes the Voice FX panel', await js("return !!document.querySelector('[data-studio-panel-tab=\"Voice FX\"]');"));
 } catch (error) {
