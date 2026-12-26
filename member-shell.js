@@ -466,7 +466,7 @@
     }
 
     function loadPublicHelpData() {
-      return loadPublicScript('script[data-tpi-help-center-data]', "help-center-data.js?v=4", "data-tpi-help-center-data", "TPI_HELP_CENTER")
+      return loadPublicScript('script[data-tpi-help-center-data]', "help-center-data.js?v=5", "data-tpi-help-center-data", "TPI_HELP_CENTER")
         .then(function() {
           return loadPublicScript('script[data-tpi-mystic-public-knowledge]', "mystic-public-knowledge.js?v=2", "data-tpi-mystic-public-knowledge", "TPI_MYSTIC_PUBLIC_KNOWLEDGE");
         });
@@ -520,7 +520,7 @@
       });
     }
     return loadScript('script[data-tpi-help-center-data]', "help-center-data.js?v=4", "data-tpi-help-center-data", "TPI_HELP_CENTER")
-      .then(function() { return loadScript('script[data-tpi-nova-assistant]', "nova-help-center.js?v=3", "data-tpi-nova-assistant", "TPINovaHelpCenter"); })
+      .then(function() { return loadScript('script[data-tpi-nova-assistant]', "nova-help-center.js?v=4", "data-tpi-nova-assistant", "TPINovaHelpCenter"); })
       .then(function() { if (window.TPINovaHelpCenter) window.TPINovaHelpCenter.mount(); });
   }
 

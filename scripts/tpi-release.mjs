@@ -501,6 +501,10 @@ async function preflight() {
     }
     if (impact.changedFiles.some(path => /help-center/i.test(path))) {
       run("Targeted Help Center separation regression", "npm", ["run", "verify:help-center-separation"], { timing: { bucket: "certification" } });
+      run("Targeted Nova Editorial Workspace Help Firefox regression", "npm", ["run", "verify:nova-help-navigation-firefox"], {
+        env: { TPI_NOVA_HELP_BASE_URL: "http://127.0.0.1:8787" },
+        timing: { bucket: "certification", browser: true },
+      });
     }
   }
   // Site-wide visual protection is shared by every release profile. Route

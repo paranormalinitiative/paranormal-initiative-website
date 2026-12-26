@@ -236,12 +236,16 @@
         id: "nova-editorial-workspace",
         category: "apps-studio",
         title: "Use the Nova Editorial Workspace",
-        excerpt: "Understand where contributor writing, review, and publishing workflows fit into TPI.",
-        updated: "November 14, 2026",
+        excerpt: "Open the Nova Editorial Workspace from Member Home and learn the contributor writing, review, and publishing path.",
+        updated: "December 26, 2026",
+        popular: true,
         body: [
-          { type: "p", text: "Nova is TPI’s contributor-oriented editorial workspace. Access is role-gated because it can involve draft content, review, and publishing workflows." },
+          { type: "p", text: "The Nova editor is called the Nova Editorial Workspace. It is TPI’s contributor-oriented writing, review, and publishing workspace." },
+          { type: "h2", text: "Open the Nova Editorial Workspace" },
+          { type: "ol", items: ["Sign in to the member account that has contributor access.", "Open Member Home and look at the left navigation.", "Under Content Tools, select Nova Editorial Workspace. This opens the editor at paper-editor.html."] },
+          { type: "p", text: "Direct links: Open Nova Editorial Workspace at /paper-editor.html, read this Nova Editorial Workspace Help guide at /help-center-article.html?id=nova-editorial-workspace, or browse the Apps & Studio Help section at /help-center-category.html?id=apps-studio." },
           { type: "h2", text: "If you cannot open Nova" },
-          { type: "p", text: "Confirm that you are signed in to the intended member account and that your contributor access is active. If the access gate appears for the wrong role, use member support and include the page URL and account username." }
+          { type: "p", text: "Confirm that you are signed in to the intended member account and that your contributor access is active. If Content Tools or Nova Editorial Workspace is not visible, your account does not currently have the required contributor capability. Use member support and include the page URL and account username; never try to bypass the access gate." }
         ]
       },
       {
@@ -277,11 +281,11 @@
         category: "getting-started",
         title: "Home Page and Member Home",
         excerpt: "Use your TPI home page to reach the feed, activity, profile, saved content, settings, and community shortcuts.",
-        updated: "November 14, 2026",
+        updated: "December 26, 2026",
         body: [
           { type: "p", text: "Member Home is the signed-in starting point for your TPI activity. It keeps your community feed, recent activity, member identity, saved items, and key shortcuts in one place." },
           { type: "h2", text: "What lives where" },
-          { type: "ul", items: ["Home: your member-facing activity and community starting point.", "Profile: your public member identity, bio, photo, and profile details.", "Saved and Watch History: your personal reading and viewing shortcuts.", "Settings: account, theme, privacy, Messenger blocks, and preferences.", "Help Center: member instructions, policies, and reporting routes."] },
+          { type: "ul", items: ["Home: your member-facing activity and community starting point.", "Profile: your public member identity, bio, photo, and profile details.", "Saved and Watch History: your personal reading and viewing shortcuts.", "Content Tools: Nova Editorial Workspace, when contributor access is active.", "Settings: account, theme, privacy, Messenger blocks, and preferences.", "Help Center: member instructions, policies, and reporting routes."] },
           { type: "h2", text: "If something is missing" },
           { type: "p", text: "Check that you are signed in to the intended account, refresh once, and search the Help Center by the feature name. If the control is still missing, use member support rather than trying an administrative route." }
         ]
@@ -291,11 +295,11 @@
         category: "getting-started",
         title: "Understand the member navigation",
         excerpt: "What the TPI left navigation means and which areas are public, member-only, contributor-only, or staff-only.",
-        updated: "November 14, 2026",
+        updated: "December 26, 2026",
         body: [
           { type: "p", text: "The left navigation is organized by the kind of task you are trying to do: learn about TPI, use media and apps, participate in the community, manage your own member space, or get help." },
           { type: "h2", text: "Navigation groups" },
-          { type: "ul", items: ["TPI: public information, Education Center, Repository, Haunted Locations, teams, standards, and search.", "Video & Studio: TPI media, Reels, and Creator Studio when your account is eligible.", "Community: events, ParaNews, ParaTube, Chat, Friends, and reporting.", "Content Tools: Nova Editorial Workspace only when contributor access is active.", "You: Profile, Saved, Watch History, Settings, Help Center, and Log Out."] },
+          { type: "ul", items: ["TPI: public information, Education Center, Repository, Haunted Locations, teams, standards, and search.", "Video & Studio: TPI media, Reels, and Creator Studio when your account is eligible.", "Community: events, ParaNews, ParaTube, Chat, Friends, and reporting.", "Content Tools: Nova Editorial Workspace only when contributor access is active. To open it, go to Member Home, open the left navigation, and select Nova Editorial Workspace under Content Tools.", "You: Profile, Saved, Watch History, Settings, Help Center, and Log Out."] },
           { type: "p", text: "Some links are intentionally hidden until the server confirms the account’s access. That is expected and protects member and staff boundaries." }
         ]
       },
