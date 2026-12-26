@@ -770,3 +770,15 @@ website Worker version is `4f0bf1fa-e34e-4d1a-abec-68b5d9c31d53`, StudioFlow is
 `53e0caa8-6877-4d4d-ac5d-12205252d071`, and rollback remains
 `de2704df-9d8d-4309-9cbf-a2d3dba8d7b3`. See
 `300-COMPLETED-WORK/2026-12-26-NOVA-HELP-VISUAL-WALKTHROUGH.md`.
+
+The 2026-12-26 Nova standalone-host link correction was certified and deployed
+as `rel-b74dae23fa6e-12784145922e`. Help Center and Ask Nova now link to
+`https://nova.paranormalinitiative.com/`; the old `/paper-editor.html` route is
+retained only as a protected compatibility alias for existing bookmarks. Full
+preflight passed 39 gates, live anonymous smoke passed 10/10, and live Firefox
+confirmed the new link with no legacy link present. The active website Worker
+version is `ecea15ca-863a-4fdc-9312-4cb78beb3ba2`, StudioFlow is
+`a32f89ce-45c7-4eac-bf32-0ba7d8cf03e7`, Nova is
+`31b158d4-e2cf-4ac6-afda-536a81283a95`, and rollback remains
+`4f0bf1fa-e34e-4d1a-abec-68b5d9c31d53`. See
+`300-COMPLETED-WORK/2026-12-26-NOVA-STANDALONE-HOST-LINK-CORRECTION.md`.
