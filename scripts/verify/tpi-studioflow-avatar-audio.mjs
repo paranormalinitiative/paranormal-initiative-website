@@ -129,10 +129,12 @@ try {
       present: Boolean(wrapper && avatar),
       voiceActive: Boolean(wrapper?.classList.contains('voice-active')),
       ringOpacity: style?.getPropertyValue('--voice-ring-opacity').trim() || '',
-      ringScale: style?.getPropertyValue('--voice-ring-scale').trim() || ''
+      ringScale: style?.getPropertyValue('--voice-ring-scale').trim() || '',
+      borderRadius: avatar ? getComputedStyle(avatar).borderRadius : ''
     };
   `);
   check('on-stage camera-off host exposes a voice-reactive avatar ring', stageVoiceRing.present && stageVoiceRing.ringOpacity && stageVoiceRing.ringScale, JSON.stringify(stageVoiceRing));
+  check('on-stage camera-off host avatar is circular', stageVoiceRing.borderRadius === '999px', JSON.stringify(stageVoiceRing));
   check('camera-off participant still exposes the Voice FX panel', await js("return !!document.querySelector('[data-studio-panel-tab=\"Voice FX\"]');"));
 } catch (error) {
   checks.push({ name: 'avatar/audio regression completed', passed: false, detail: error instanceof Error ? error.message : String(error) });

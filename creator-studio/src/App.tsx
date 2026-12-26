@@ -2360,6 +2360,20 @@ export function App() {
     });
   }, []);
 
+  // Keep the camera-off fallback warm before it is needed. This avoids the
+  // first camera toggle waiting on IndexedDB/blob decoding while the stage is
+  // already live.
+  useEffect(() => {
+    if (!avatarUrl) return;
+    const preload = new window.Image();
+    preload.decoding = "async";
+    preload.src = avatarUrl;
+    return () => {
+      preload.onload = null;
+      preload.onerror = null;
+    };
+  }, [avatarUrl]);
+
   useEffect(() => () => {
     if (avatarUrl) URL.revokeObjectURL(avatarUrl);
   }, [avatarUrl]);
@@ -3775,6 +3789,7 @@ export function App() {
           onSave={async (blob) => {
             const url = await saveAvatarImage(blob);
             setAvatarUrl(url);
+            setGeneralSettings((current) => ({ ...current, showAudioAvatars: true }));
           }}
           onRemove={async () => {
             await deleteAvatarImage();

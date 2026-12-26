@@ -20,6 +20,8 @@ assert.match(app, /function ReactiveStudioAvatar/);
 assert.match(app, /program-live-avatar-wrap/);
 assert.match(app, /programMicLevel: media\.programMicLevel/);
 assert.match(app, /drawVoiceRing\(/);
+assert.match(app, /const preload = new window\.Image\(\)/);
+assert.match(app, /setGeneralSettings\(\(current\) => \(\{ \.\.\.current, showAudioAvatars: true \}\)\)/);
 assert.match(app, /media\.userStream\?\.getAudioTracks\(\)/);
 assert.match(app, /getProgramAudioInputs/);
 assert.match(app, /voiceFx\.processedTrack/);
