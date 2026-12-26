@@ -281,7 +281,15 @@
       if (block.type === "h2") return '<h2>' + escapeHtml(block.text) + '</h2>';
       if (block.type === "ul" || block.type === "ol") return '<' + block.type + '>' + block.items.map(function (item) { return '<li>' + escapeHtml(item) + '</li>'; }).join("") + '</' + block.type + '>';
       if (block.type === "callout") return '<aside class="hc-callout" data-tone="' + escapeHtml(block.tone || "info") + '"><span class="hc-callout-title">' + escapeHtml(block.title) + '</span><p>' + escapeHtml(block.text) + '</p></aside>';
-      if (block.type === "image") return '<figure class="hc-guide-figure"><img src="' + escapeHtml(block.src) + '" alt="' + escapeHtml(block.alt || "") + '" loading="lazy"><figcaption>' + escapeHtml(block.caption || "") + '</figcaption></figure>';
+      if (block.type === "image") {
+        var callouts = Array.isArray(block.callouts) ? block.callouts : [];
+        var overlay = callouts.length ? '<svg class="hc-guide-arrows" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs><marker id="hc-arrowhead" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="currentColor"></path></marker></defs>' + callouts.map(function (callout) {
+          return '<line x1="' + Number(callout.labelX) + '" y1="' + Number(callout.labelY) + '" x2="' + Number(callout.x) + '" y2="' + Number(callout.y) + '" marker-end="url(#hc-arrowhead)"></line><circle class="hc-guide-pin" cx="' + Number(callout.x) + '" cy="' + Number(callout.y) + '" r="2.35"></circle><circle class="hc-guide-number" cx="' + Number(callout.labelX) + '" cy="' + Number(callout.labelY) + '" r="3.8"></circle><text x="' + Number(callout.labelX) + '" y="' + Number(callout.labelY) + '" text-anchor="middle" dominant-baseline="central">' + escapeHtml(callout.number || "") + '</text>';
+        }).join("") + '</svg>' : '';
+        var calloutList = callouts.length ? '<ol class="hc-guide-callout-list">' + callouts.map(function (callout) { return '<li><span>' + escapeHtml(callout.number || "") + '</span>' + escapeHtml(callout.text || "") + '</li>'; }).join("") + '</ol>' : '';
+        var ratio = block.width && block.height ? ' style="--hc-guide-ratio: ' + Number(block.width) + ' / ' + Number(block.height) + ';"' : '';
+        return '<figure class="hc-guide-figure"><div class="hc-guide-canvas"' + ratio + '><img src="' + escapeHtml(block.src) + '" alt="' + escapeHtml(block.alt || "") + '" loading="lazy">' + overlay + '</div><figcaption>' + escapeHtml(block.caption || "") + '</figcaption>' + calloutList + '</figure>';
+      }
       if (block.type === "link") return '<p><a class="hc-guide-link" href="' + escapeHtml(block.href || "#") + '">' + escapeHtml(block.text || block.href || "Open link") + '</a></p>';
       return '<p>' + escapeHtml(block.text) + '</p>';
     }).join("");

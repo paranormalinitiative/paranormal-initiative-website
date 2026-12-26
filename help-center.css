@@ -159,8 +159,17 @@ body.help-center-page {
 .hc-article-body li { margin: 8px 0; padding-left: 3px; }
 .hc-article-body li::marker { color: var(--accent); font-weight: 900; }
 .hc-guide-figure { margin: 24px 0; padding: 10px; background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 13px; }
-.hc-guide-figure img { display: block; width: 100%; max-height: 620px; object-fit: contain; background: var(--bg-surface); border-radius: 8px; }
+.hc-guide-canvas { position: relative; width: 100%; max-width: 760px; aspect-ratio: var(--hc-guide-ratio, 16 / 9); overflow: hidden; background: var(--bg-surface); border-radius: 8px; }
+.hc-guide-canvas img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.hc-guide-arrows { position: absolute; inset: 0; width: 100%; height: 100%; color: #f5c451; pointer-events: none; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .8)); }
+.hc-guide-arrows line { stroke: currentColor; stroke-width: .75; }
+.hc-guide-pin { fill: #f5c451; stroke: #16211c; stroke-width: .65; }
+.hc-guide-number { fill: #f5c451; stroke: #16211c; stroke-width: .65; }
+.hc-guide-arrows text { fill: #16211c; font-size: 4px; font-weight: 900; }
 .hc-guide-figure figcaption { padding: 10px 4px 2px; color: var(--text-tertiary); font-size: 11px; line-height: 1.5; }
+.hc-guide-callout-list { display: grid; gap: 7px; margin: 12px 4px 2px; padding: 0; list-style: none; }
+.hc-guide-callout-list li { display: flex; align-items: flex-start; gap: 8px; margin: 0; color: var(--text-secondary); font-size: 12px; line-height: 1.45; }
+.hc-guide-callout-list li > span { display: inline-grid; flex: 0 0 20px; place-items: center; width: 20px; height: 20px; color: #16211c; background: #f5c451; border-radius: 50%; font-size: 11px; font-weight: 900; }
 .hc-callout { margin: 24px 0; padding: 16px 18px; background: color-mix(in srgb, var(--accent) 10%, var(--bg-card)); border: 1px solid var(--accent-border); border-left: 3px solid var(--accent); border-radius: 10px; }
 .hc-callout[data-tone="warning"] { --accent: #e9a144; --accent-border: rgba(233, 161, 68, .34); background: rgba(233, 161, 68, .09); }
 .hc-callout-title { display: block; margin-bottom: 4px; color: var(--text-primary); font-size: 12px; font-weight: 850; }
