@@ -25,6 +25,7 @@ const mystic = read("mystic-help-center.js");
 const mysticKnowledge = read("mystic-public-knowledge.js");
 const memberShell = read("member-shell.js");
 const mysticCss = read("mystic-help-center.css");
+const helpCss = read("help-center.css");
 const nova = read("nova-help-center.js");
 const novaCss = read("nova-help-center.css");
 const wrangler = read("wrangler.toml");
@@ -105,6 +106,11 @@ check("Nova has separate public and protected retrieval boundaries", nova.includ
 check("Nova is mounted on every protected Help Desk page", internalHelpPages.every((file) => read(file).includes('src="nova-help-center.js?v=4"') && read(file).includes('nova-help-center.css?v=3')) && sharedShell.includes("INTERNAL") && nova.includes("internal-help-center-article.html"));
 check("Nova public pages do not load internal Help Desk data", publicHelpPages.every((file) => !read(file).includes("internal-help-center-data.js")) && novaCss.includes("hc-nova"));
 check("Nova answers the Editorial Workspace navigation question with direct links", publicData.includes('title: "Use the Nova Editorial Workspace"') && publicData.includes("Open Member Home and look at the left navigation.") && publicData.includes("Under Content Tools, select Nova Editorial Workspace.") && nova.includes("The editor is called the <strong>Nova Editorial Workspace</strong>") && nova.includes('href=\"/paper-editor.html\"') && nova.includes('href=\"/help-center-article.html?id=nova-editorial-workspace\"') && nova.includes('href=\"/help-center-category.html?id=apps-studio\"'));
+check("Nova Editorial Workspace guide includes visual walkthroughs", [
+  "assets/help-center/nova/nova-member-home-content-tools.png",
+  "assets/help-center/nova/nova-editorial-workspace.png",
+  "assets/help-center/nova/nova-contributor-access-gate.png"
+].every((asset) => existsSync(join(root, asset)) && publicData.includes(asset)) && sharedShell.includes('block.type === "image"') && helpCss.includes(".hc-guide-figure"));
 check("Nova renders approved public source URLs as clickable links", nova.includes("source.url") && nova.includes("url.charAt(0) === \"/\""));
 const includes = read("includes.js");
 check("Nova and Mystic load through the shared sitewide include", includes.includes("initGlobalAssistants") && includes.includes("isInternalAssistantSurface") && includes.includes("mystic-help-center.js") && includes.includes("nova-help-center.js") && includes.includes("document.body.dataset.tpiAssistantAudience"));
