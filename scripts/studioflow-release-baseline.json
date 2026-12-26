@@ -1,21 +1,21 @@
 {
   "schemaVersion": 1,
   "recordedDirective": "2026-12-24-STUDIOFLOW-VOICE-FX-AND-LAYOUT-REPAIR",
-  "description": "Release baseline for the StudioFlow Voice FX activation, video layout editor, single-participant layout framing repair, saved custom-layout catalog, transparent stage editor, full-frame geometry editor, durable Cinema editing and layout manager, serialized layout saves, and same-origin room signaling. Voice FX resolves mounted worklet assets at runtime, survives suspended Firefox startup until a user gesture activates the processor, applies output gain to the processed graph, and exposes explicit activation feedback. The video layout editor remains usable when a clip row is selected, scene-menu editing focuses the live layout controls, and custom video rows expose the same edit action. Single-participant stages preserve the selected split, grid, spotlight, news, or cinema framing instead of being flattened by the generic count-1 reset, and Cinema leaves the real stage background visible without a dark gradient. The custom layout editor lets creators add camera, dynamic guest-grid, and media slots, drag and resize them, use snapping and keyboard nudging, save the resulting geometry into the scene and compositor, aligns its geometry canvas to the full program frame, keeps the real program stage visible instead of covering it with a dark edit-mode layer, opens Cinema with its actual letterboxed camera geometry, keeps failed saves open for retry, captures immutable save intent, verifies the returned Studio geometry and version before closing, restores saved custom layouts into the tray during workspace hydration, and provides layout visibility and ordering management. Local room signaling uses the official Worker origin instead of a retired companion port. Existing microphone, destination, scene, Nova, deletion, and protected runtime behavior remains covered by the preceding baseline.",
+  "description": "Release baseline for the StudioFlow Voice FX activation, video layout editor, single-participant layout framing repair, saved custom-layout catalog, transparent stage editor, full-frame geometry editor, durable Cinema editing and layout manager, serialized layout saves, same-origin room signaling, and uploaded camera-off avatar support. Voice FX resolves mounted worklet assets at runtime, survives suspended Firefox startup until a user gesture activates the processor, applies output gain to the processed graph, and exposes explicit activation feedback. The video layout editor remains usable when a clip row is selected, scene-menu editing focuses the live layout controls, and custom video rows expose the same edit action. Single-participant stages preserve the selected split, grid, spotlight, news, or cinema framing instead of being flattened by the generic count-1 reset, and Cinema leaves the real stage background visible without a dark gradient. The custom layout editor lets creators add camera, dynamic guest-grid, and media slots, drag and resize them, use snapping and keyboard nudging, save the resulting geometry into the scene and compositor, aligns its geometry canvas to the full program frame, keeps the real program stage visible instead of covering it with a dark edit-mode layer, opens Cinema with its actual letterboxed camera geometry, keeps failed saves open for retry, captures immutable save intent, verifies the returned Studio geometry and version before closing, restores saved custom layouts into the tray during workspace hydration, and provides layout visibility and ordering management. Avatar uploads persist locally, appear in setup, the live stage, participant tiles, screen-share rails, and the recording compositor when the camera is off while the microphone and Voice FX program path remain active. Local room signaling uses the official Worker origin instead of a retired companion port. Existing microphone, destination, scene, Nova, deletion, and protected runtime behavior remains covered by the preceding baseline.",
   "source": {
     "repository": "/Users/toddknipple/Documents/GitHub/paranormal-initiative-website",
     "directory": "creator-studio",
-    "approvedCommit": "bef20b199690915872b5bdb4e221f352dd3fa16c",
-    "previousApprovedCommit": "a843ae3b856da7e8f5a434322e4f6e0a2804e4c8"
+    "approvedCommit": "61c2da742271489a44106fa47427c7d35e859e8f",
+    "previousApprovedCommit": "bef20b199690915872b5bdb4e221f352dd3fa16c"
   },
   "expectedAssets": {
     "javaScript": {
-      "name": "index-DOFs1FJy.js",
-      "sha256": "da2bed60eea75d8ee5f18bc045ae45fe71510ee66f207d35a3b52c5dbbdee6cb"
+      "name": "index-DHqUhpRH.js",
+      "sha256": "2f97ec4ac1cf9b53af3afae8d2cccde2d843c1025b285f9299aa8ffc6b4c0a02"
     },
     "css": {
-      "name": "index-CC8R9HG6.css",
-      "sha256": "c9db99971b6f39c0b4f32d8a3248a4fddf1d78257b4f73f6939ef9a9b956aa3c"
+      "name": "index-B20zWypL.css",
+      "sha256": "2b2552b0e28206acbd380864f1211d54139caa362a820992f3f3617d6c3c3132"
     }
   },
   "productionSchemaRequirements": {
