@@ -282,6 +282,7 @@
       if (block.type === "ul" || block.type === "ol") return '<' + block.type + '>' + block.items.map(function (item) { return '<li>' + escapeHtml(item) + '</li>'; }).join("") + '</' + block.type + '>';
       if (block.type === "callout") return '<aside class="hc-callout" data-tone="' + escapeHtml(block.tone || "info") + '"><span class="hc-callout-title">' + escapeHtml(block.title) + '</span><p>' + escapeHtml(block.text) + '</p></aside>';
       if (block.type === "image") return '<figure class="hc-guide-figure"><img src="' + escapeHtml(block.src) + '" alt="' + escapeHtml(block.alt || "") + '" loading="lazy"><figcaption>' + escapeHtml(block.caption || "") + '</figcaption></figure>';
+      if (block.type === "link") return '<p><a class="hc-guide-link" href="' + escapeHtml(block.href || "#") + '">' + escapeHtml(block.text || block.href || "Open link") + '</a></p>';
       return '<p>' + escapeHtml(block.text) + '</p>';
     }).join("");
   }

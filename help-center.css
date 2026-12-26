@@ -154,6 +154,7 @@ body.help-center-page {
 .hc-article-body { padding-top: 24px; color: var(--text-secondary); font-size: 15px; line-height: 1.75; }
 .hc-article-body h2 { margin: 32px 0 10px; color: var(--text-primary); font-size: 21px; letter-spacing: -.03em; line-height: 1.2; }
 .hc-article-body p { margin: 0 0 16px; }
+.hc-guide-link { color: var(--accent); font-weight: 800; }
 .hc-article-body ul, .hc-article-body ol { margin: 0 0 20px; padding-left: 24px; }
 .hc-article-body li { margin: 8px 0; padding-left: 3px; }
 .hc-article-body li::marker { color: var(--accent); font-weight: 900; }

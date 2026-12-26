@@ -245,7 +245,10 @@
           { type: "image", src: "/assets/help-center/nova/nova-member-home-content-tools.png", alt: "The TPI member navigation with Content Tools and Nova Editorial Workspace visible.", caption: "Where to go: in Member Home, scroll the left navigation to Content Tools." },
           { type: "ol", items: ["Sign in to the member account that has contributor access.", "Open Member Home and look at the left navigation.", "Under Content Tools, select Nova Editorial Workspace. This opens the standalone Nova application at nova.paranormalinitiative.com."] },
           { type: "image", src: "/assets/help-center/nova/nova-editorial-workspace.png", alt: "The Nova Editorial Workspace Documents view.", caption: "What happens next: Nova opens to the Editorial Workspace, where Documents and Slides are available according to your access." },
-          { type: "p", text: "Direct links: Open Nova Editorial Workspace at https://nova.paranormalinitiative.com/, read this Nova Editorial Workspace Help guide at /help-center-article.html?id=nova-editorial-workspace, or browse the Apps & Studio Help section at /help-center-category.html?id=apps-studio." },
+          { type: "p", text: "Use the direct link below, or continue with the navigation steps above." },
+          { type: "link", href: "https://nova.paranormalinitiative.com/", text: "Open Nova Editorial Workspace" },
+          { type: "link", href: "/help-center-article.html?id=nova-editorial-workspace", text: "Read Nova Editorial Workspace Help" },
+          { type: "link", href: "/help-center-category.html?id=apps-studio", text: "Browse Apps & Studio Help" },
           { type: "h2", text: "If you cannot open Nova" },
           { type: "image", src: "/assets/help-center/nova/nova-contributor-access-gate.png", alt: "The Contributor Tools access gate with Sign In and Create Free Account options.", caption: "Common problem: this access gate means the current session is not authorized for the Editorial Workspace." },
           { type: "p", text: "Confirm that you are signed in to the intended member account and that your contributor access is active. If Content Tools or Nova Editorial Workspace is not visible, your account does not currently have the required contributor capability. Use member support and include the page URL and account username; never try to bypass the access gate." }
