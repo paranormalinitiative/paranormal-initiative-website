@@ -1,0 +1,25 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+const [app, styles] = await Promise.all([
+  readFile(new URL("../src/App.tsx", import.meta.url), "utf8"),
+  readFile(new URL("../src/styles.css", import.meta.url), "utf8")
+]);
+
+assert.match(app, /function AvatarEditorModal/);
+assert.match(app, /type="file"/);
+assert.match(app, /accept="image\/png,image\/jpeg,image\/webp"/);
+assert.match(app, /indexedDB\.open\(avatarDbName/);
+assert.match(app, /avatarUrl=\{avatarUrl\}/);
+assert.match(app, /This avatar will be used when your camera is off/);
+assert.match(app, /avatarUrl\?: string/);
+assert.match(app, /drawAvatarInRect\([^\n]*participant\.avatarUrl/);
+assert.match(app, /getAvatarImage\(avatarUrl\)/);
+assert.match(app, /<StudioAvatar src=\{avatarUrl\}/);
+assert.match(app, /media\.userStream\?\.getAudioTracks\(\)/);
+assert.match(app, /getProgramAudioInputs/);
+assert.match(app, /voiceFx\.processedTrack/);
+assert.match(styles, /\.program-live-avatar\.image/);
+assert.match(styles, /\.participant-avatar\.image/);
+
+console.log("Avatar upload and camera-off audio path checks passed.");

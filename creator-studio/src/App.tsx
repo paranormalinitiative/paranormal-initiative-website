@@ -819,6 +819,7 @@ type StudioCompositeState = {
   showStartedAt: number;
   hostOnStage: boolean;
   profile: StudioProfile;
+  avatarUrl?: string | null;
   screenStream: MediaStream | null;
   extraCameraStream: MediaStream | null;
   extraCameraOnStage: boolean;
@@ -1887,7 +1888,10 @@ async function loadAvatarImage(): Promise<string | null> {
     const blob = await new Promise<Blob | null>((resolve, reject) => {
       const transaction = db.transaction(avatarStoreName, "readonly");
       const request = transaction.objectStore(avatarStoreName).get("user-avatar");
-      request.onsuccess = () => resolve(request.result instanceof Blob ? request.result : null);
+      request.onsuccess = () => {
+        const value = request.result;
+        resolve(value && typeof value.arrayBuffer === "function" && typeof value.size === "number" ? value as Blob : null);
+      };
       request.onerror = () => reject(request.error ?? new Error("Could not load avatar."));
     });
     db.close();
@@ -2354,6 +2358,10 @@ export function App() {
       if (url) setAvatarUrl(url);
     });
   }, []);
+
+  useEffect(() => () => {
+    if (avatarUrl) URL.revokeObjectURL(avatarUrl);
+  }, [avatarUrl]);
 
   useEffect(() => {
     loadStorageDirectoryHandle().then((handle) => {
@@ -3384,6 +3392,7 @@ export function App() {
           profile={profile}
           setProfile={setProfile}
           voiceFx={hostVoiceFx}
+          avatarUrl={avatarUrl}
           recordingPreferences={recordingPreferences}
           rtmpDestination={rtmpDestination}
           setRtmpDestination={setRtmpDestination}
@@ -6071,12 +6080,21 @@ function SetupView({
   );
 }
 
+function StudioAvatar({ src, name, className = "program-live-avatar" }: { src: string | null; name: string; className?: string }) {
+  return src ? (
+    <img className={`${className} image`.trim()} src={src} alt={`${name} avatar`} />
+  ) : (
+    <div className={className}>{getInitials(name || "Guest")}</div>
+  );
+}
+
 function StudioView({
   broadcast,
   media,
   profile,
   setProfile,
   voiceFx,
+  avatarUrl,
   recordingPreferences,
   rtmpDestination,
   setRtmpDestination,
@@ -6118,6 +6136,7 @@ function StudioView({
   profile: StudioProfile;
   setProfile: React.Dispatch<React.SetStateAction<StudioProfile>>;
   voiceFx: VoiceFxController;
+  avatarUrl: string | null;
   recordingPreferences: RecordingPreferences;
   rtmpDestination: RtmpDestinationConfig;
   setRtmpDestination: React.Dispatch<React.SetStateAction<RtmpDestinationConfig>>;
@@ -6741,6 +6760,8 @@ function StudioView({
   }, []);
   const customBackgroundImageRef = useRef<HTMLImageElement | null>(null);
   const customBackgroundImageUrlRef = useRef<string | null>(null);
+  const avatarImageRef = useRef<HTMLImageElement | null>(null);
+  const avatarImageUrlRef = useRef<string | null>(null);
   const customLogoImageRef = useRef<HTMLImageElement | null>(null);
   const customLogoImageUrlRef = useRef<string | null>(null);
   const overlayImageRefs = useRef<Record<string, HTMLImageElement>>({});
@@ -6797,6 +6818,7 @@ function StudioView({
     logoPlacement,
     hostOnStage,
     profile,
+    avatarUrl,
     screenStream: media.screenStream,
     extraCameraStream: media.extraCameraStream,
     extraCameraOnStage: false,
@@ -8151,6 +8173,7 @@ function StudioView({
       logoPlacement,
       hostOnStage,
       profile,
+      avatarUrl,
       screenStream: media.screenStream,
       extraCameraStream: media.extraCameraStream,
       extraCameraOnStage,
@@ -8163,7 +8186,7 @@ function StudioView({
       stagedGuests: stagedGuestComposites,
       userStream: media.userStream
     };
-  }, [activeBanner, activeComment, activeCustomLayout, activeNovaPresentation, activeNovaSlideIndex, activeOverlay?.previewUrl, activeScene, activeVideoClipUrl, cameraMirrored, customBackground?.previewUrl, customBackgroundIsVideo, customLogo?.previewUrl, extraCameraOnStage, generalSettings.showAudioAvatars, generalSettings.showInformativeMessages, generalSettings.shiftVideosForOverlays, hostOnStage, layoutLabelVisibleUntil, logoPlacement, media.cameraEnabled, media.extraCameraStream, media.screenStream, media.userStream, preRecordedVideoUrl, presentedMedia, presentedPdfCanvas, profile, ringTimer.duration, ringTimer.theme, scrollAcrossTicker, selectedBackground, showLogo, stagedGuestComposites, styleSettings, visualEffects, widgetNow, widgetSettings]);
+  }, [activeBanner, activeComment, activeCustomLayout, activeNovaPresentation, activeNovaSlideIndex, activeOverlay?.previewUrl, activeScene, activeVideoClipUrl, avatarUrl, cameraMirrored, customBackground?.previewUrl, customBackgroundIsVideo, customLogo?.previewUrl, extraCameraOnStage, generalSettings.showAudioAvatars, generalSettings.showInformativeMessages, generalSettings.shiftVideosForOverlays, hostOnStage, layoutLabelVisibleUntil, logoPlacement, media.cameraEnabled, media.extraCameraStream, media.screenStream, media.userStream, preRecordedVideoUrl, presentedMedia, presentedPdfCanvas, profile, ringTimer.duration, ringTimer.theme, scrollAcrossTicker, selectedBackground, showLogo, stagedGuestComposites, styleSettings, visualEffects, widgetNow, widgetSettings]);
 
   // Ring timer lifecycle: the canvas draws its own fade-out after zero, then
   // the timer returns to idle.
@@ -10469,7 +10492,8 @@ function StudioView({
     width: number,
     height: number,
     name: string,
-    style: StudioStyleSettings
+    style: StudioStyleSettings,
+    avatarUrl?: string | null
   ) {
     context.save();
     const frameRadius = getBroadcastRadius(style, 18);
@@ -10485,17 +10509,31 @@ function StudioView({
       context.globalAlpha = 1;
     }
     const radius = Math.min(92, Math.max(52, Math.min(width, height) * 0.14));
-    if (style.cameraFallbackStyle === "avatar") {
+    const avatarImage = getAvatarImage(avatarUrl);
+    if (avatarImage?.complete && avatarImage.naturalWidth > 0) {
+      const diameter = Math.min(Math.min(width, height) * 0.48, 250);
+      const imageScale = Math.max(diameter / avatarImage.naturalWidth, diameter / avatarImage.naturalHeight);
+      const imageWidth = avatarImage.naturalWidth * imageScale;
+      const imageHeight = avatarImage.naturalHeight * imageScale;
+      context.save();
+      context.beginPath();
+      context.arc(x + width / 2, y + height / 2, diameter / 2, 0, Math.PI * 2);
+      context.clip();
+      context.drawImage(avatarImage, x + (width - imageWidth) / 2, y + (height - imageHeight) / 2, imageWidth, imageHeight);
+      context.restore();
+    } else if (style.cameraFallbackStyle === "avatar") {
       context.fillStyle = style.accentColor;
       drawRoundedRect(context, x + width / 2 - radius, y + height / 2 - radius, radius * 2, radius * 2, radius);
     } else {
       context.fillStyle = "rgba(107, 114, 128, 0.78)";
       drawRoundedRect(context, x + width / 2 - radius, y + height / 2 - radius, radius * 2, radius * 2, style.cameraFallbackStyle === "standard" ? radius : 18);
     }
-    context.fillStyle = "#f6f7fb";
-    context.font = getBroadcastFont(style, 800, Math.max(28, radius * 0.54));
-    context.textAlign = "center";
-    context.fillText(getInitials(name || "Guest"), x + width / 2, y + height / 2 + radius * 0.18);
+    if (!avatarImage?.complete || avatarImage.naturalWidth === 0) {
+      context.fillStyle = "#f6f7fb";
+      context.font = getBroadcastFont(style, 800, Math.max(28, radius * 0.54));
+      context.textAlign = "center";
+      context.fillText(getInitials(name || "Guest"), x + width / 2, y + height / 2 + radius * 0.18);
+    }
     context.restore();
   }
 
@@ -10740,6 +10778,7 @@ function StudioView({
       name: string;
       style: StudioStyleSettings;
       showAudioAvatar: boolean;
+      avatarUrl?: string | null;
       video: ProgramVideoSource | null;
     },
     rect: { x: number; y: number; width: number; height: number }
@@ -10751,7 +10790,7 @@ function StudioView({
     if (participant.cameraEnabled && participant.hasFrame && participant.video) {
       drawVideoInRect(context, participant.video, rect.x, rect.y, rect.width, rect.height, "cover", participant.mirrored, visualEffectsFilter(compositeStateRef.current.visualEffects));
     } else if (participant.showAudioAvatar) {
-      drawAvatarInRect(context, rect.x, rect.y, rect.width, rect.height, participant.name, participant.style);
+      drawAvatarInRect(context, rect.x, rect.y, rect.width, rect.height, participant.name, participant.style, participant.avatarUrl);
     } else {
       context.fillStyle = "#171d2a";
       context.fillRect(rect.x, rect.y, rect.width, rect.height);
@@ -10777,6 +10816,7 @@ function StudioView({
       name: string;
       style: StudioStyleSettings;
       showAudioAvatar: boolean;
+      avatarUrl?: string | null;
       video: ProgramVideoSource | null;
     }>,
     width: number,
@@ -10799,6 +10839,16 @@ function StudioView({
     image.src = url;
     customBackgroundImageRef.current = image;
     customBackgroundImageUrlRef.current = url;
+    return image;
+  }
+
+  function getAvatarImage(url: string | null | undefined) {
+    if (!url) return null;
+    if (avatarImageRef.current && avatarImageUrlRef.current === url) return avatarImageRef.current;
+    const image = new window.Image();
+    image.src = url;
+    avatarImageRef.current = image;
+    avatarImageUrlRef.current = url;
     return image;
   }
 
@@ -11334,6 +11384,7 @@ function drawProgramFrame(
         headline: guest.headline,
         name: guest.displayName || "Guest",
         style: state.styleSettings,
+        avatarUrl: undefined,
         showAudioAvatar: state.showAudioAvatars,
         video
       };
@@ -11346,6 +11397,7 @@ function drawProgramFrame(
           mirrored: state.cameraMirrored,
           name: state.profile.displayName || "Todd Wayne",
           style: state.styleSettings,
+          avatarUrl: state.avatarUrl,
           showAudioAvatar: state.showAudioAvatars,
           video: cameraSource
         }]
@@ -11358,6 +11410,7 @@ function drawProgramFrame(
         headline: "",
         name: "Extra camera",
         style: state.styleSettings,
+        avatarUrl: undefined,
         showAudioAvatar: false,
         video: extraCameraVideo
       });
@@ -11433,8 +11486,8 @@ function drawProgramFrame(
       const railGap = 18;
       const railMarginTop = 48;
       const railParticipants = [
-        ...guestParticipants.map((participant) => ({ video: participant.video, mirrored: false, cameraEnabled: participant.cameraEnabled, name: participant.name, headline: participant.headline, style: participant.style, showAudioAvatar: participant.showAudioAvatar })),
-        ...(state.hostOnStage ? [{ video: cameraSource, mirrored: state.cameraMirrored, cameraEnabled: state.cameraEnabled, name: state.profile.displayName || "Todd Wayne", headline: state.profile.headline, style: state.styleSettings, showAudioAvatar: state.showAudioAvatars }] : []),
+        ...guestParticipants.map((participant) => ({ video: participant.video, mirrored: false, cameraEnabled: participant.cameraEnabled, name: participant.name, headline: participant.headline, style: participant.style, showAudioAvatar: participant.showAudioAvatar, avatarUrl: participant.avatarUrl })),
+        ...(state.hostOnStage ? [{ video: cameraSource, mirrored: state.cameraMirrored, cameraEnabled: state.cameraEnabled, name: state.profile.displayName || "Todd Wayne", headline: state.profile.headline, style: state.styleSettings, showAudioAvatar: state.showAudioAvatars, avatarUrl: state.avatarUrl }] : []),
         ...(state.extraCameraOnStage && extraCameraVideo ? [{ video: extraCameraVideo, mirrored: false, cameraEnabled: true, name: "Extra camera", headline: "", style: state.styleSettings, showAudioAvatar: false }] : [])
       ];
       const railRows = Math.max(1, railParticipants.length);
@@ -11455,7 +11508,7 @@ function drawProgramFrame(
         )) {
           drawVideoInRect(context, participant.video, rect.x, rect.y, rect.width, rect.height, "cover", participant.mirrored, visualEffectsFilter(state.visualEffects));
         } else if (participant.showAudioAvatar) {
-          drawAvatarInRect(context, rect.x, rect.y, rect.width, rect.height, participant.name, participant.style);
+          drawAvatarInRect(context, rect.x, rect.y, rect.width, rect.height, participant.name, participant.style, participant.avatarUrl);
         } else {
           context.fillStyle = "#171d2a";
           context.fillRect(rect.x, rect.y, rect.width, rect.height);
@@ -13036,7 +13089,7 @@ function drawProgramFrame(
                       ) : (
                         <StreamVideo stream={media.cameraEnabled ? media.userStream : null} className={`program-live-video ${cameraMirrored ? "mirrored" : ""}`} style={{ filter: visualEffectsFilter(visualEffects) }} />
                       )}
-                      {generalSettings.showAudioAvatars && (!media.userStream || !media.cameraEnabled) && <div className={`program-live-avatar ${styleSettings.cameraFallbackStyle}`}>{getInitials(profile.displayName)}</div>}
+                      {generalSettings.showAudioAvatars && (!media.userStream || !media.cameraEnabled) && <StudioAvatar src={avatarUrl} name={profile.displayName} className={`program-live-avatar ${styleSettings.cameraFallbackStyle}`} />}
                       {styleSettings.showDisplayNames && (
                         <div className={`program-live-nameplate ${styleSettings.nameplateStyle} theme-${styleSettings.theme} ${styleSettings.roundedCorners ? "" : "square"}`} style={getStyleCssVariables(styleSettings)}>
                           <strong>{profile.displayName}</strong>
@@ -13078,7 +13131,7 @@ function drawProgramFrame(
                   ) : (
                     <StreamVideo stream={media.cameraEnabled ? media.userStream : null} className={`program-live-video ${cameraMirrored ? "mirrored" : ""}`} />
                   )}
-                  {generalSettings.showAudioAvatars && (!media.userStream || !media.cameraEnabled) && <div className={`program-live-avatar ${styleSettings.cameraFallbackStyle}`}>{getInitials(profile.displayName)}</div>}
+                  {generalSettings.showAudioAvatars && (!media.userStream || !media.cameraEnabled) && <StudioAvatar src={avatarUrl} name={profile.displayName} className={`program-live-avatar ${styleSettings.cameraFallbackStyle}`} />}
                   {styleSettings.showDisplayNames && (
                     <div className={`program-live-nameplate ${styleSettings.nameplateStyle} theme-${styleSettings.theme} ${styleSettings.roundedCorners ? "" : "square"}`} style={getStyleCssVariables(styleSettings)}>
                       <strong>{profile.displayName}</strong>
@@ -13257,7 +13310,7 @@ function drawProgramFrame(
             }}
           >
             <StreamVideo stream={media.cameraEnabled ? media.userStream : null} className={`participant-video ${cameraMirrored ? "mirrored" : ""}`} />
-            {generalSettings.showAudioAvatars && !media.cameraEnabled && <span className="participant-avatar">TW</span>}
+            {generalSettings.showAudioAvatars && !media.cameraEnabled && <StudioAvatar src={avatarUrl} name={profile.displayName} className="participant-avatar" />}
             <span className="participant-stage-action">{hostOnStage ? "Remove" : "Add to stage"}</span>
             <span>{profile.displayName}</span>
             {profile.headline && <small>{profile.headline}</small>}
@@ -17261,44 +17314,81 @@ function AvatarEditorModal({
   onClose
 }: {
   currentUrl: string | null;
-  onSave: (blob: Blob) => void;
-  onRemove: () => void;
+  onSave: (blob: Blob) => Promise<void> | void;
+  onRemove: () => Promise<void> | void;
   onClose: () => void;
 }) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(currentUrl);
   const [pendingBlob, setPendingBlob] = useState<Blob | null>(null);
+  const [pendingRemoval, setPendingRemoval] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState("");
+
+  useEffect(() => () => {
+    if (previewUrl && previewUrl !== currentUrl) URL.revokeObjectURL(previewUrl);
+  }, [currentUrl, previewUrl]);
 
   function handleFileSelect(event: React.ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
     if (!file) return;
     const blob = new Blob([file], { type: file.type });
     setPendingBlob(blob);
+    setPendingRemoval(false);
     const url = URL.createObjectURL(blob);
     setPreviewUrl(url);
   }
 
-  function handleSave() {
-    if (pendingBlob) {
-      onSave(pendingBlob);
+  async function handleSave() {
+    if (!pendingBlob && !pendingRemoval) return;
+    setSaving(true);
+    setSaveError("");
+    try {
+      if (pendingBlob) await onSave(pendingBlob);
+      else await onRemove();
+      onClose();
+    } catch (error) {
+      setSaveError(error instanceof Error ? error.message : "The avatar could not be saved.");
+      setSaving(false);
     }
-    onClose();
   }
 
-  function handleRemove() {
+  async function handleRemove() {
     setPreviewUrl(null);
     setPendingBlob(null);
-    onRemove();
-    onClose();
+    setPendingRemoval(false);
+    setSaving(true);
+    setSaveError("");
+    try {
+      await onRemove();
+      onClose();
+    } catch (error) {
+      setSaveError(error instanceof Error ? error.message : "The avatar could not be removed.");
+      setSaving(false);
+    }
   }
 
   return (
     <Modal narrow>
       <div className="modal-head">
         <h1>Edit Avatar</h1>
-        <button className="icon-button" onClick={onClose}>x</button>
+        <button className="icon-button" onClick={onClose} aria-label="Close avatar editor" disabled={saving}>x</button>
       </div>
       <div className="avatar-editor-body">
+        <p className="avatar-editor-description">This avatar will be used when your camera is off. Your microphone and Voice FX continue to work while the avatar is shown.</p>
+        <div className="avatar-editor-choices" role="group" aria-label="Avatar choices">
+          <button className={`avatar-editor-choice ${!previewUrl ? "selected" : ""}`} type="button" onClick={() => { setPreviewUrl(null); setPendingBlob(null); setPendingRemoval(Boolean(currentUrl)); }} aria-label="Use default avatar">
+            <Users size={30} />
+          </button>
+          {previewUrl && (
+            <button className="avatar-editor-choice selected" type="button" aria-label="Current uploaded avatar">
+              <img src={previewUrl} alt="Current uploaded avatar" />
+            </button>
+          )}
+          <button className="avatar-editor-choice upload" type="button" onClick={() => fileInputRef.current?.click()} aria-label="Upload avatar image">
+            <span aria-hidden="true">+</span>
+          </button>
+        </div>
         <div className="avatar-editor-preview">
           <div className="avatar-editor-circle">
             {previewUrl ? (
@@ -17316,16 +17406,15 @@ function AvatarEditorModal({
           onChange={handleFileSelect}
         />
         <div className="avatar-editor-actions">
-          <button className="wide-action" onClick={() => fileInputRef.current?.click()}>
-            {previewUrl ? "Replace Image" : "Upload Image"}
-          </button>
+          <button className="wide-action" onClick={() => fileInputRef.current?.click()} disabled={saving}>Upload or replace image</button>
           {previewUrl && (
-            <button className="outline-button" onClick={handleRemove}>Remove Image</button>
+            <button className="outline-button" onClick={handleRemove} disabled={saving}>Remove image</button>
           )}
           <div className="avatar-editor-buttons">
-            <button className="ghost-button" onClick={onClose}>Cancel</button>
-            <button className="wide-action" onClick={handleSave} disabled={!pendingBlob && previewUrl === currentUrl}>Save</button>
+            <button className="ghost-button" onClick={onClose} disabled={saving}>Cancel</button>
+            <button className="wide-action" onClick={handleSave} disabled={(!pendingBlob && !pendingRemoval) || saving}>{saving ? "Saving…" : "Save"}</button>
           </div>
+          {saveError && <div className="stage-error" role="alert">{saveError}</div>}
         </div>
       </div>
     </Modal>

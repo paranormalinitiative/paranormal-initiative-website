@@ -18,6 +18,7 @@
     "check:entry-route": "node scripts/check-entry-route.mjs",
     "check:destinations": "node scripts/check-destinations.mjs",
     "check:voice-fx": "node scripts/check-voice-fx.mjs",
+    "check:avatar-audio": "node scripts/check-avatar-audio.mjs",
     "check:visual-effects": "node scripts/check-visual-effects.mjs",
     "test:odysee-rtmp": "node scripts/test-odysee-rtmp.mjs"
   },
