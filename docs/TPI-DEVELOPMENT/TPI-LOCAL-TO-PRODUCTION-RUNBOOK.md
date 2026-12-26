@@ -760,3 +760,13 @@ verification passed anonymous smoke 10/10 and isolated Firefox acceptance
 `f44fe32e-617b-415d-9be8-c0425e521a88`. StudioFlow is
 `0cfa62e5-6531-4f25-a1a3-1cb0e0e4018a` and Nova is
 `90b3a4c1-af78-47d0-8e8a-687a9ee35833`.
+
+The 2026-12-26 Nova Help Center visual walkthrough update was certified and
+deployed as `rel-c7bc12f7edd5-c369331a09f8`. It passed the targeted Help Center
+separation and Nova Help Firefox checks, live anonymous smoke 10/10, and live
+production Firefox verification of all three walkthrough images. The active
+website Worker version is `4f0bf1fa-e34e-4d1a-abec-68b5d9c31d53`, StudioFlow is
+`31ec4f25-d4e0-44ca-a81a-9fe468fc2066`, Nova is
+`53e0caa8-6877-4d4d-ac5d-12205252d071`, and rollback remains
+`de2704df-9d8d-4309-9cbf-a2d3dba8d7b3`. See
+`300-COMPLETED-WORK/2026-12-26-NOVA-HELP-VISUAL-WALKTHROUGH.md`.
