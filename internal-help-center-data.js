@@ -3,7 +3,7 @@
   window.TPI_INTERNAL_HELP_CENTER = {
     title: "Help Desk",
     subtitle: "The Paranormal Initiative · Internal operations",
-    email: publicData.email || "paranormalinitiative@yahoo.com",
+    email: publicData.email || "theparanormalinitiative@gmail.com",
     themes: publicData.themes || [
       { id: "cryptid", label: "Cryptid & Folklore" },
       { id: "seance", label: "Gothic Séance" },

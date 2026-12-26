@@ -18,7 +18,8 @@ const excludedFiles = new Set([
 const excludedPrefixes = [
   "dist/",
   "functions/",
-  "node_modules/"
+  "node_modules/",
+  ".local-dev/"
 ];
 
 function walk(dir) {

@@ -78,6 +78,20 @@
             <h2 tabindex="-1">Account &amp; Security</h2>
             <div class="account-settings-grid">
                 <div class="account-identity-card" data-account-identity></div>
+                <article class="settings-card account-email-verification" data-email-verification-card>
+                    <p class="portal-kicker">Account security</p>
+                    <h3>Email verification</h3>
+                    <p data-email-verification-summary>Checking your email verification status…</p>
+                    <div class="email-verification-address" data-email-verification-address></div>
+                    <form data-email-verification-request hidden>
+                        <button type="submit">Send verification code</button>
+                    </form>
+                    <form data-email-verification-confirm hidden>
+                        <label><span>8-digit verification code</span><input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{8}" maxlength="8" placeholder="12345678" required></label>
+                        <button type="submit">Verify email</button>
+                    </form>
+                    <p class="access-note" data-email-verification-status role="status" aria-live="polite"></p>
+                </article>
                 <form class="member-profile-form account-username-form" data-username-form hidden>
                     <label><span>New Username</span><input name="username" type="text" autocomplete="username" pattern="[A-Za-z0-9._!#$%&amp;'*+\/=?^`\{\|\}~\-]+" title="Use letters, numbers, dashes, underscores, periods, or symbols. No spaces." spellcheck="true"></label>
                     <button type="submit">Update Username</button>

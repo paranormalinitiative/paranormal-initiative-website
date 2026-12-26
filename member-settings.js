@@ -115,6 +115,44 @@
   }
   let blocks=[], loading=false, loaded=false;
   let moderationLoaded=false, moderationLoading=false;
+  const verificationSummary=root.querySelector('[data-email-verification-summary]');
+  const verificationAddress=root.querySelector('[data-email-verification-address]');
+  const verificationRequest=root.querySelector('[data-email-verification-request]');
+  const verificationConfirm=root.querySelector('[data-email-verification-confirm]');
+  const verificationStatus=root.querySelector('[data-email-verification-status]');
+  function renderEmailVerification(user) {
+    if (!verificationSummary) return;
+    const email=String(user.correspondence || '').trim();
+    verificationAddress.textContent=email || 'No email address is set on this account.';
+    const verified=Boolean(user.emailVerified);
+    verificationSummary.textContent=verified
+      ? 'Your account email is verified and can be used for account notices.'
+      : 'Your account email has not been verified. Request a code and enter the 8-digit code sent to your inbox.';
+    verificationRequest.hidden=verified || !email;
+    verificationConfirm.hidden=verified || !email;
+    if(verified) verificationStatus.textContent='Email verified.';
+  }
+  async function loadEmailVerification() {
+    if (!verificationSummary || !window.TPIApi?.me) return;
+    try { renderEmailVerification((await window.TPIApi.me()).user || {}); }
+    catch(error) { verificationSummary.textContent='Could not load email verification status.'; verificationStatus.textContent=error.message; }
+  }
+  verificationRequest?.addEventListener('submit',async event=>{
+    event.preventDefault();
+    const button=verificationRequest.querySelector('button'); button.disabled=true; verificationStatus.textContent='Sending verification code…';
+    try { const result=await window.TPIApi.requestEmailVerification(); verificationStatus.textContent=`Verification code sent to ${result.sentTo || 'your email address'}. Check spam or promotions if it is not in your inbox.`; verificationConfirm.hidden=false; }
+    catch(error) { verificationStatus.textContent=error.message; }
+    finally { button.disabled=false; }
+  });
+  verificationConfirm?.addEventListener('submit',async event=>{
+    event.preventDefault();
+    const form=event.currentTarget; const button=form.querySelector('button'); const code=form.elements.code.value.trim();
+    button.disabled=true; verificationStatus.textContent='Checking verification code…';
+    try { await window.TPIApi.confirmEmailVerification({code}); renderEmailVerification((await window.TPIApi.me()).user || {}); verificationStatus.textContent='Email verified successfully.'; }
+    catch(error) { verificationStatus.textContent=error.message; }
+    finally { button.disabled=false; }
+  });
+  loadEmailVerification();
   window.addEventListener('hashchange',()=>navigate(true));
   navigate(false);
   root.querySelector('#settings-search').addEventListener('input', event=>{
@@ -190,6 +228,7 @@
   // Populate only public profile fields, without creating a second profile-edit form.
   window.TPIApi?.me().then(({user})=>{
     if(!user) return;
+    renderEmailVerification(user);
     root.querySelector('[data-settings-member-name]').textContent=user.displayName || user.username;
     root.querySelector('[data-settings-member-bio]').textContent=user.bio || 'Add a biography in your profile editor.';
   }).catch(()=>{});

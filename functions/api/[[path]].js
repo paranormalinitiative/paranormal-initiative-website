@@ -718,7 +718,7 @@ async function handleOwnerBootstrap(request, env) {
     clean(data.displayName || "Todd Wayne"),
     clean(data.title || "Founder / Director"),
     "owner",
-    clean(data.correspondence || "paranormalinitiative@yahoo.com"),
+    clean(data.correspondence || "theparanormalinitiative@gmail.com"),
     clean(data.affiliation || "The Paranormal Initiative - Applied Paranormal Research and Studies"),
     clean(data.organization || "Somerset Paranormal Research Society"),
     clean(data.website || ""),

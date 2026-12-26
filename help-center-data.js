@@ -1,7 +1,7 @@
 (function () {
   window.TPI_HELP_CENTER = {
     brand: "The Paranormal Initiative",
-    email: "paranormalinitiative@yahoo.com",
+    email: "theparanormalinitiative@gmail.com",
     themes: [
       { id: "cryptid", label: "Cryptid & Folklore" },
       { id: "seance", label: "Gothic Séance" },
