@@ -26,6 +26,7 @@ assert.match(app, /voiceFx\.processedTrack/);
 assert.match(styles, /\.program-live-avatar\.image/);
 assert.match(styles, /\.program-live-avatar-wrap\.voice-active::before/);
 assert.match(styles, /@keyframes program-avatar-voice-ring/);
+assert.match(styles, /\.program-live-avatar-wrap > \.program-live-avatar \{[\s\S]*?border-radius: 999px/);
 assert.match(styles, /\.participant-avatar\.image/);
 assert.match(styles, /\.owner-participant-card \.scene-menu-trigger[\s\S]*?opacity: 1/);
 assert.match(styles, /\.host-participant-action-menu[\s\S]*?position: fixed/);

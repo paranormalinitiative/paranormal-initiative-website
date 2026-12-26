@@ -1652,6 +1652,13 @@ details summary {
   background: var(--stage-accent, #1266e3);
 }
 
+/* The camera-off host treatment is circular like StreamYard, regardless of
+   the selected fallback card style. The wrapper owns the ring, so every
+   avatar rendered inside it must share the same circular silhouette. */
+.program-live-avatar-wrap > .program-live-avatar {
+  border-radius: 999px;
+}
+
 .program-live-avatar.image {
   object-fit: cover;
   overflow: hidden;
