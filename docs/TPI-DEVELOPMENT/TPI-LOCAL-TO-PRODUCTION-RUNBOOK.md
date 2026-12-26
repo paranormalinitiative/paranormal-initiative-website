@@ -2,6 +2,23 @@
 
 Status: MANDATORY / MAINTAINED
 
+## Latest verified public Help Center walkthrough release — 2026-12-26
+
+Release `rel-7d7034718ea8-1106f87e5d7e` is live. The website source commit is
+`7d7034718ea805dff699ca1d6be638927c0ccd1d` and the website Worker version is
+`aee1c6b5-4fd3-4460-8431-f98fcf4e5e4b` at 100% traffic. The public Help
+Center now includes a `Public TPI feature walkthroughs` guide covering Member
+Home, Profile, Settings, Community Feed, Messenger, Friends, notifications,
+media and files, Events, research and education, StudioFlow, and Nova. Groups
+and Pages are explicitly marked as not having a live public creation workflow
+yet. The detailed completion record is
+`300-COMPLETED-WORK/2026-12-26-PUBLIC-HELP-CENTER-FEATURE-WALKTHROUGHS.md`.
+
+Preflight passed 17 gates, Help Center separation passed 37/37, Nova Help
+Firefox navigation passed 7/7, the responsive audit passed 1,340/1,340, the
+six-theme visual family passed 204/204, and live anonymous production smoke
+passed 10/10.
+
 This is the exact release procedure for The Paranormal Initiative. Every agent
 must follow it. Do not improvise a second deployment path, deploy a dirty tree,
 manually copy an old bundle, or skip Firefox Developer Edition acceptance.
