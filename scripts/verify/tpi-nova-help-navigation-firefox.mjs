@@ -52,7 +52,7 @@ try {
   check("Nova answer is visible", answerVisible);
   check("Nova names the Editorial Workspace", result.text.includes("Nova Editorial Workspace"));
   check("Nova gives the exact Member Home navigation path", result.text.includes("Member Home") && result.text.includes("Content Tools"));
-  check("Nova links directly to the Editorial Workspace", result.links.some(item => item.href === "/paper-editor.html"));
+  check("Nova links directly to the standalone Editorial Workspace", result.links.some(item => item.href === "https://nova.paranormalinitiative.com/"));
   check("Nova links to the Editorial Workspace Help guide", result.links.some(item => item.href.includes("help-center-article.html?id=nova-editorial-workspace")));
   check("Nova links to the Apps & Studio Help section", result.links.some(item => item.href.includes("help-center-category.html?id=apps-studio")));
 
