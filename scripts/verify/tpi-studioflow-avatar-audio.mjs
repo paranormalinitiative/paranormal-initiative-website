@@ -130,10 +130,23 @@ try {
       voiceActive: Boolean(wrapper?.classList.contains('voice-active')),
       ringOpacity: style?.getPropertyValue('--voice-ring-opacity').trim() || '',
       ringScale: style?.getPropertyValue('--voice-ring-scale').trim() || '',
-      borderRadius: avatar ? getComputedStyle(avatar).borderRadius : ''
+      borderRadius: avatar ? getComputedStyle(avatar).borderRadius : '',
+      ringAnimation: wrapper ? getComputedStyle(wrapper, '::before').animationName : '',
+      ringDuration: wrapper ? getComputedStyle(wrapper, '::before').animationDuration : ''
     };
   `);
   check('on-stage camera-off host exposes a voice-reactive avatar ring', stageVoiceRing.present && stageVoiceRing.ringOpacity && stageVoiceRing.ringScale, JSON.stringify(stageVoiceRing));
+  const speakingRing = await js(`
+    const wrapper = document.querySelector('.program-live-grid .program-live-avatar-wrap, .stage-share-rail .program-live-avatar-wrap');
+    if (!wrapper) return { animation: '', duration: '' };
+    // Firefox's fake microphone supplies a live track but no audible speech.
+    // Exercise the same voice-active state that programMicLevel sets while a
+    // person is speaking, then verify that the visual ring actually animates.
+    wrapper.classList.add('voice-active');
+    const style = getComputedStyle(wrapper, '::before');
+    return { animation: style.animationName, duration: style.animationDuration };
+  `);
+  check('voice ring animates in the speaking state', speakingRing.animation === 'program-avatar-voice-ring' && speakingRing.duration !== '0s', JSON.stringify(speakingRing));
   check('on-stage camera-off host avatar is circular', stageVoiceRing.borderRadius === '999px', JSON.stringify(stageVoiceRing));
   check('camera-off participant still exposes the Voice FX panel', await js("return !!document.querySelector('[data-studio-panel-tab=\"Voice FX\"]');"));
 } catch (error) {

@@ -2356,7 +2356,12 @@ export function App() {
 
   useEffect(() => {
     loadAvatarImage().then((url) => {
-      if (url) setAvatarUrl(url);
+      if (!url) return;
+      setAvatarUrl(url);
+      // An uploaded avatar is the camera-off fallback the owner selected.
+      // Keep it ready after a reload instead of requiring a second, unrelated
+      // settings toggle before it can appear on stage.
+      setGeneralSettings((current) => current.showAudioAvatars ? current : { ...current, showAudioAvatars: true });
     });
   }, []);
 
