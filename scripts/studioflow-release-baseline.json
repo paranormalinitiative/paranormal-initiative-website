@@ -1,21 +1,21 @@
 {
   "schemaVersion": 1,
-  "recordedDirective": "2026-12-24-STUDIOFLOW-VOICE-FX-AND-LAYOUT-REPAIR",
-  "description": "Release baseline for the StudioFlow Voice FX activation, video layout editor, single-participant layout framing repair, saved custom-layout catalog, transparent stage editor, full-frame geometry editor, durable Cinema editing and layout manager, serialized layout saves, same-origin room signaling, and uploaded camera-off avatar support. Voice FX resolves mounted worklet assets at runtime, survives suspended Firefox startup until a user gesture activates the processor, applies output gain to the processed graph, and exposes explicit activation feedback. The video layout editor remains usable when a clip row is selected, scene-menu editing focuses the live layout controls, and custom video rows expose the same edit action. Single-participant stages preserve the selected split, grid, spotlight, news, or cinema framing instead of being flattened by the generic count-1 reset, and Cinema leaves the real stage background visible without a dark gradient. The custom layout editor lets creators add camera, dynamic guest-grid, and media slots, drag and resize them, use snapping and keyboard nudging, save the resulting geometry into the scene and compositor, aligns its geometry canvas to the full program frame, keeps the real program stage visible instead of covering it with a dark edit-mode layer, opens Cinema with its actual letterboxed camera geometry, keeps failed saves open for retry, captures immutable save intent, verifies the returned Studio geometry and version before closing, restores saved custom layouts into the tray during workspace hydration, and provides layout visibility and ordering management. Avatar uploads persist locally, appear in setup, the live stage, participant tiles, screen-share rails, and the recording compositor when the camera is off while the microphone and Voice FX program path remain active. Local room signaling uses the official Worker origin instead of a retired companion port. Existing microphone, destination, scene, Nova, deletion, and protected runtime behavior remains covered by the preceding baseline.",
+  "recordedDirective": "2026-12-27-STUDIOFLOW-RTMP-DESTINATIONS-AND-GREEN-ROOM",
+  "description": "Release baseline for the StudioFlow RTMP-first destination setup and Green Room documentation. Destination cards provide platform-specific setup links, remove the retired account-connection panel from the member setup flow, save reusable RTMP and RTMPS values, and preserve the existing Green Room/backstage workflow. Existing Voice FX, layout, avatar, microphone, destination relay, scene, Nova, deletion, and protected runtime behavior remains covered by the preceding baseline.",
   "source": {
     "repository": "/Users/toddknipple/Documents/GitHub/paranormal-initiative-website",
     "directory": "creator-studio",
-    "approvedCommit": "4e8e8b8db0fa54aac6a5836244a11b59aecd9022",
-    "previousApprovedCommit": "5a514fa8d0ca573ad60c71d771a26a72c0114b94"
+    "approvedCommit": "04bd61bb6a255cab87a73e5679b3c1c82814c59e",
+    "previousApprovedCommit": "4e8e8b8db0fa54aac6a5836244a11b59aecd9022"
   },
   "expectedAssets": {
     "javaScript": {
-      "name": "index-CEjUoijp.js",
-      "sha256": "0e88a9b4d9b01e574cb913279d339d22d20d5a7b8518ca920bb73f4f4a6e3748"
+      "name": "index-C_rCNLJE.js",
+      "sha256": "4c34e2e98859bcd6bdc540b950641d72717fd20cee0cfaca94c0a565c49f1c05"
     },
     "css": {
-      "name": "index-CY-eS6nD.css",
-      "sha256": "09a154a8a052e6601a01c958b60fb4c1a738b768334d8a75a415c313e80e921a"
+      "name": "index-DSbDWgl3.css",
+      "sha256": "3073a9b88aac3b6383c5e1f9ba8d84d6b200876b305bcbcc7844ce2b4d4a815e"
     }
   },
   "productionSchemaRequirements": {
