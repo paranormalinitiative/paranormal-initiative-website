@@ -5053,7 +5053,7 @@ function DestinationsView({
         </button>
       </div>
       {destinations.length === 0 ? (
-        <p className="empty-copy">No destinations saved yet. Connect YouTube or Facebook, or add an RTMP destination to use with Go Live.</p>
+        <p className="empty-copy">No destinations saved yet. Add a destination with the platform's server URL and reusable stream key to use with Go Live.</p>
       ) : (
         <div className="saved-destination-list">
           {destinations.map((destination) => (
