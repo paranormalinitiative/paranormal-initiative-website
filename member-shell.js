@@ -341,6 +341,7 @@
 
     // Set up mobile nav before badges so desktop and mobile alerts update together.
     injectMobileNav();
+    setupNewSectionBadges(user);
 
     // Notification counts belong to authenticated members. Guest pages can
     // still use the shared shell, but polling an authenticated-only endpoint
@@ -845,6 +846,36 @@
     window.addEventListener("tpi:notifications-changed", setupNotificationBadge);
     document.addEventListener("visibilitychange", function() {
       if (!document.hidden) setupNotificationBadge();
+    });
+  }
+
+  // "New" is a one-time orientation cue, not a live unread counter. Once a
+  // member opens a channel, keep that channel dismissed for that account in
+  // this browser even when the channel receives more syndicated content.
+  function setupNewSectionBadges(user) {
+    var current = getPageSlug();
+    var identity = user && !user.guest ? String(user.username || user.id || "member") : "guest";
+    var keyPrefix = "tpiNewSectionSeen:" + identity + ":";
+    var sections = ["reels", "events", "news", "paratube"];
+    function seen(section) {
+      try { return localStorage.getItem(keyPrefix + section) === "1"; } catch (e) { return false; }
+    }
+    function markSeen(section) {
+      try { localStorage.setItem(keyPrefix + section, "1"); } catch (e) {}
+      document.querySelectorAll('[data-new-section="' + section + '"]').forEach(function (badge) {
+        badge.hidden = true;
+        var link = badge.closest("a");
+        if (link) link.classList.remove("has-new-content");
+      });
+    }
+    sections.forEach(function (section) {
+      if (seen(section)) {
+        document.querySelectorAll('[data-new-section="' + section + '"]').forEach(function (badge) { badge.hidden = true; });
+      }
+      document.querySelectorAll('[data-nav="' + section + '"]').forEach(function (link) {
+        link.addEventListener("click", function () { markSeen(section); }, { once: false });
+      });
+      if (current === section) markSeen(section);
     });
   }
 
