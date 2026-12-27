@@ -783,7 +783,7 @@
     </div>
 
     <!-- EVENT CARDS -->
-    <div class="events-grid">
+    <div class="events-grid" style="visibility: hidden" aria-busy="true">
         
         <!-- Event 1 -->
         <div class="event-card" data-type="investigation">
@@ -1231,6 +1231,13 @@ async function initEvents() {
     
     // Display events
     function displayEvents(eventsToShow, append = false) {
+        // Do not expose the retired placeholder cards while the current API
+        // response is loading. The directory becomes visible only after its
+        // cards have been replaced with current upcoming events.
+        if (eventsGrid) {
+            eventsGrid.style.visibility = 'visible';
+            eventsGrid.setAttribute('aria-busy', 'false');
+        }
         if (eventsToShow.length > 0 && eventsGrid) {
             if (append) {
                 eventsGrid.innerHTML += eventsToShow.map(renderEventCard).join('');
