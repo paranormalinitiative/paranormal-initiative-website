@@ -122,6 +122,64 @@
             margin-top: 32px;
         }
 
+        .events-loading {
+            display: grid;
+            justify-items: center;
+            gap: 14px;
+            margin-top: 32px;
+            padding: 34px 24px;
+            color: var(--text-secondary);
+            text-align: center;
+            border: 1px solid color-mix(in srgb, var(--accent) 25%, transparent);
+            border-radius: 20px;
+            background: color-mix(in srgb, var(--bg-card) 78%, transparent);
+        }
+
+        .events-loading[hidden] {
+            display: none;
+        }
+
+        .events-loading-title {
+            margin: 0;
+            color: var(--text-primary);
+            font-size: 1rem;
+            font-weight: 700;
+        }
+
+        .events-loading-copy {
+            margin: 0;
+            font-size: 0.9rem;
+        }
+
+        .events-loading-bars {
+            display: flex;
+            align-items: end;
+            gap: 5px;
+            height: 28px;
+        }
+
+        .events-loading-bar {
+            width: 7px;
+            height: 12px;
+            border-radius: 999px;
+            background: var(--accent);
+            animation: events-loading-pulse 1.05s ease-in-out infinite;
+        }
+
+        .events-loading-bar:nth-child(2) { animation-delay: 0.12s; }
+        .events-loading-bar:nth-child(3) { animation-delay: 0.24s; }
+        .events-loading-bar:nth-child(4) { animation-delay: 0.36s; }
+        .events-loading-bar:nth-child(5) { animation-delay: 0.48s; }
+
+        @keyframes events-loading-pulse {
+            0%, 100% { height: 10px; opacity: 0.45; }
+            50% { height: 28px; opacity: 1; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .events-loading-bar { animation: none; opacity: 0.8; }
+        }
+
         .event-card {
             display: grid;
             background: var(--bg-card);
@@ -783,6 +841,17 @@
     </div>
 
     <!-- EVENT CARDS -->
+    <div class="events-loading" id="events-loading" role="status" aria-live="polite">
+        <div class="events-loading-bars" aria-hidden="true">
+            <span class="events-loading-bar"></span>
+            <span class="events-loading-bar"></span>
+            <span class="events-loading-bar"></span>
+            <span class="events-loading-bar"></span>
+            <span class="events-loading-bar"></span>
+        </div>
+        <p class="events-loading-title">Gathering current events…</p>
+        <p class="events-loading-copy">Checking the latest investigations, conferences, meetups, workshops, and live streams.</p>
+    </div>
     <div class="events-grid" style="visibility: hidden" aria-busy="true">
         
         <!-- Event 1 -->
@@ -1186,6 +1255,7 @@ async function initEvents() {
     const refreshed = await checkAndRefresh();
     const events = refreshed || await loadEvents();
     const eventsGrid = document.querySelector('.events-grid');
+    const eventsLoading = document.getElementById('events-loading');
     const locationInput = document.getElementById('location-input');
     const locationBtn = document.getElementById('use-my-location');
     const distanceSelect = document.getElementById('distance-select');
@@ -1238,6 +1308,7 @@ async function initEvents() {
             eventsGrid.style.visibility = 'visible';
             eventsGrid.setAttribute('aria-busy', 'false');
         }
+        if (eventsLoading) eventsLoading.hidden = true;
         if (eventsToShow.length > 0 && eventsGrid) {
             if (append) {
                 eventsGrid.innerHTML += eventsToShow.map(renderEventCard).join('');
