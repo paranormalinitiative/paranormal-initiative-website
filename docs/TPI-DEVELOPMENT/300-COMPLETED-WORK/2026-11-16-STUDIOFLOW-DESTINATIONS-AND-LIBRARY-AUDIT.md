@@ -1,5 +1,7 @@
 # TPI-STUDIOFLOW — Destinations, Recording Library, and Nova Save Audit
 
+> Current destination and Green Room instructions are maintained in [`TPI-STUDIOFLOW-RTMP-AND-GREEN-ROOM-GUIDE.md`](../TPI-STUDIOFLOW-RTMP-AND-GREEN-ROOM-GUIDE.md). This file remains historical evidence.
+
 Date: **2026-11-16**  
 Status: **AUDIT COMPLETE / DEPLOYED AND LIVE VERIFIED / PRODUCTION RELAY CONFIGURATION REQUIRED**
 

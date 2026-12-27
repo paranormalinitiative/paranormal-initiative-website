@@ -6082,6 +6082,22 @@ textarea {
   text-align: center;
 }
 
+.destination-platform-select {
+  display: flex;
+  flex: 1;
+  width: 100%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0;
+  color: inherit;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+}
+
 .destination-platform-option:hover,
 .destination-platform-option:focus-visible,
 .destination-platform-option.selected {
@@ -6106,6 +6122,14 @@ textarea {
   color: var(--muted);
   font-size: 10px;
   line-height: 1.25;
+}
+
+.destination-platform-guide {
+  color: var(--blue);
+  font-size: 11px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 .destination-capability-note {

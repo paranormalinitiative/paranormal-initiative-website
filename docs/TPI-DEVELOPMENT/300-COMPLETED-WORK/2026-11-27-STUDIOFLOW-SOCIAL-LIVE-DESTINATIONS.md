@@ -1,5 +1,7 @@
 # StudioFlow Connected YouTube and Facebook Live Destinations
 
+> Current destination and Green Room instructions are maintained in [`TPI-STUDIOFLOW-RTMP-AND-GREEN-ROOM-GUIDE.md`](../TPI-STUDIOFLOW-RTMP-AND-GREEN-ROOM-GUIDE.md). This file remains historical evidence; the current member workflow is RTMP-first.
+
 Date: **2026-11-27**  
 Status: **DEPLOYED / PROVIDER CONFIGURATION AND PROVIDER-SIDE ACCEPTANCE REQUIRED**
 

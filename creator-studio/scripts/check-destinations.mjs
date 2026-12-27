@@ -22,9 +22,9 @@ assert(source.includes("siOdysee"), "source uses the locally installed Odysee br
 assert(source.includes("https://help.odysee.tv/category-livestreaming/streamingdestination/"), "source links official Odysee livestream setup instructions");
 assert(source.includes("streamLabel"), "source persists the optional Odysee stream label");
 assert(source.includes("providerManaged"), "source supports provider-managed destinations");
-assert(source.includes("/api/social/oauth/"), "source starts the provider OAuth connection flow");
+assert(!source.includes("destination-connected-account"), "destination setup does not present the removed account-connection panel");
 assert(source.includes("/api/social/destinations/"), "source resolves provider ingest details at stream start");
-assert(source.includes("Connect account"), "source presents automatic account connection controls");
+assert(!source.includes("Connect account"), "source removes automatic account connection controls from destination setup");
 const relayReadinessCheck = source.indexOf("const bridgeBaseUrl = await requireRtmpDeliveryReady();");
 const providerIngestRequest = source.indexOf("const ingestResponse = await fetch", relayReadinessCheck);
 assert(relayReadinessCheck >= 0 && providerIngestRequest > relayReadinessCheck, "streaming checks relay readiness before creating provider ingests");

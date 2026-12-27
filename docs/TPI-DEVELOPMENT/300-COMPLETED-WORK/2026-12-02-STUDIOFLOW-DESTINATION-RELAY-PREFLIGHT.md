@@ -1,5 +1,7 @@
 # StudioFlow Destination Relay Preflight
 
+> Current destination and Green Room instructions are maintained in [`TPI-STUDIOFLOW-RTMP-AND-GREEN-ROOM-GUIDE.md`](../TPI-STUDIOFLOW-RTMP-AND-GREEN-ROOM-GUIDE.md). This file remains historical evidence.
+
 Date: **2026-12-02**
 Status: **DEPLOYED AND LIVE VERIFIED**
 

@@ -864,20 +864,21 @@ type DestinationPlatformDefinition = {
   automaticConnectionSupported: boolean;
   status: string;
   detail: string;
+  setupUrl: string;
 };
 
 const destinationPlatformCatalog: DestinationPlatformDefinition[] = [
-  { platform: "YouTube", label: "YouTube", logo: { kind: "path", path: siYoutube.path, hex: `#${siYoutube.hex}` }, manualRtmpSupported: true, automaticConnectionSupported: true, status: "Connect account or use manual RTMP", detail: "Connect YouTube once so StudioFlow can create each live broadcast automatically, or enter YouTube's RTMP details manually." },
-  { platform: "Facebook", label: "Facebook", logo: { kind: "path", path: siFacebook.path, hex: `#${siFacebook.hex}` }, manualRtmpSupported: true, automaticConnectionSupported: true, status: "Connect Page or use manual RTMP", detail: "Connect a Facebook Page once so StudioFlow can create each Facebook Live broadcast automatically, or enter Facebook's RTMPS details manually." },
-  { platform: "Rumble", label: "Rumble", logo: { kind: "path", path: siRumble.path, hex: `#${siRumble.hex}` }, manualRtmpSupported: true, automaticConnectionSupported: false, status: "Manual RTMP available", detail: "Use the RTMP details supplied by Rumble." },
-  { platform: "LinkedIn", label: "LinkedIn", logo: { kind: "path", path: siLinkedin.path, hex: `#${siLinkedin.hex}` }, manualRtmpSupported: false, automaticConnectionSupported: false, status: "Automatic connection not implemented", detail: "LinkedIn Live Events access and permissions are not configured in StudioFlow." },
-  { platform: "X", label: "X", logo: { kind: "path", path: siX.path, hex: `#${siX.hex}` }, manualRtmpSupported: false, automaticConnectionSupported: false, status: "Automatic connection not implemented", detail: "No X broadcast adapter is installed in StudioFlow." },
-  { platform: "Twitch", label: "Twitch", logo: { kind: "path", path: siTwitch.path, hex: `#${siTwitch.hex}` }, manualRtmpSupported: false, automaticConnectionSupported: false, status: "Automatic connection not implemented", detail: "No Twitch OAuth adapter is installed. Use Other Platforms only when you have valid ingest details." },
-  { platform: "Instagram", label: "Instagram Live", logo: { kind: "path", path: siInstagram.path, hex: `#${siInstagram.hex}` }, manualRtmpSupported: false, automaticConnectionSupported: false, status: "Provider setup required", detail: "Instagram live eligibility and API support have not been verified for this application." },
-  { platform: "Kick", label: "Kick", logo: { kind: "path", path: siKick.path, hex: `#${siKick.hex}` }, manualRtmpSupported: false, automaticConnectionSupported: false, status: "Automatic connection not implemented", detail: "No Kick broadcast adapter is installed in StudioFlow." },
-  { platform: "Odysee", label: "Odysee", logo: { kind: "path", path: siOdysee.path, hex: `#${siOdysee.hex}` }, manualRtmpSupported: true, automaticConnectionSupported: false, status: "Manual RTMP available", detail: "Create or schedule the livestream in Odysee, then enter the RTMP server URL and stream key supplied by Odysee." },
-  { platform: "Vimeo", label: "Vimeo", logo: { kind: "path", path: siVimeo.path, hex: `#${siVimeo.hex}` }, manualRtmpSupported: false, automaticConnectionSupported: false, status: "Provider setup required", detail: "Vimeo Live API access is limited to eligible Enterprise accounts and is not configured here." },
-  { platform: "Custom RTMP", label: "Other Platforms", logo: { kind: "broadcast" }, manualRtmpSupported: true, automaticConnectionSupported: false, status: "Manual RTMP available", detail: "Enter a valid RTMP or RTMPS server URL and stream key." }
+  { platform: "YouTube", label: "YouTube", logo: { kind: "path", path: siYoutube.path, hex: `#${siYoutube.hex}` }, manualRtmpSupported: true, automaticConnectionSupported: false, status: "YouTube setup", detail: "Create a reusable stream key once, then reuse this destination for future episodes.", setupUrl: "https://support.google.com/youtube/answer/2907883" },
+  { platform: "Facebook", label: "Facebook", logo: { kind: "path", path: siFacebook.path, hex: `#${siFacebook.hex}` }, manualRtmpSupported: true, automaticConnectionSupported: false, status: "Facebook Live setup", detail: "Create a Facebook Live broadcast, copy its RTMPS details, and save them here.", setupUrl: "https://www.facebook.com/help/1534561009906955" },
+  { platform: "Rumble", label: "Rumble", logo: { kind: "path", path: siRumble.path, hex: `#${siRumble.hex}` }, manualRtmpSupported: true, automaticConnectionSupported: false, status: "Rumble RTMP setup", detail: "Rumble Direct RTMP supports a reusable static key for future broadcasts.", setupUrl: "https://rumble.support/en/help/how-to-use-rumble-studios-direct-rtmp-feature" },
+  { platform: "LinkedIn", label: "LinkedIn", logo: { kind: "path", path: siLinkedin.path, hex: `#${siLinkedin.hex}` }, manualRtmpSupported: false, automaticConnectionSupported: false, status: "LinkedIn setup required", detail: "LinkedIn Live Events access must be enabled by LinkedIn before this destination can be configured.", setupUrl: "https://www.linkedin.com/help/linkedin" },
+  { platform: "X", label: "X", logo: { kind: "path", path: siX.path, hex: `#${siX.hex}` }, manualRtmpSupported: false, automaticConnectionSupported: false, status: "X Live setup required", detail: "X Live access and an ingest key must be enabled on the X account first.", setupUrl: "https://help.x.com/en/using-x/x-live" },
+  { platform: "Twitch", label: "Twitch", logo: { kind: "path", path: siTwitch.path, hex: `#${siTwitch.hex}` }, manualRtmpSupported: false, automaticConnectionSupported: false, status: "Twitch setup required", detail: "Twitch account setup is required before a stream key can be used.", setupUrl: "https://help.twitch.tv/s/article/broadcasting-guidelines" },
+  { platform: "Instagram", label: "Instagram Live", logo: { kind: "path", path: siInstagram.path, hex: `#${siInstagram.hex}` }, manualRtmpSupported: false, automaticConnectionSupported: false, status: "Instagram setup required", detail: "Instagram Live eligibility and provider access must be enabled first.", setupUrl: "https://help.instagram.com/292478487812558" },
+  { platform: "Kick", label: "Kick", logo: { kind: "path", path: siKick.path, hex: `#${siKick.hex}` }, manualRtmpSupported: false, automaticConnectionSupported: false, status: "Kick setup required", detail: "Kick must provide a usable stream key before this destination can be configured.", setupUrl: "https://help.kick.com/en/" },
+  { platform: "Odysee", label: "Odysee", logo: { kind: "path", path: siOdysee.path, hex: `#${siOdysee.hex}` }, manualRtmpSupported: true, automaticConnectionSupported: false, status: "Odysee RTMP setup", detail: "Odysee lets you reuse the same stream server and key for future broadcasts.", setupUrl: "https://help.odysee.tv/category-livestreaming/streamingdestination/" },
+  { platform: "Vimeo", label: "Vimeo", logo: { kind: "path", path: siVimeo.path, hex: `#${siVimeo.hex}` }, manualRtmpSupported: false, automaticConnectionSupported: false, status: "Vimeo setup required", detail: "Vimeo Live is limited to eligible accounts and is not configured in StudioFlow.", setupUrl: "https://help.vimeo.com/hc/en-us" },
+  { platform: "Custom RTMP", label: "Other Platforms", logo: { kind: "broadcast" }, manualRtmpSupported: true, automaticConnectionSupported: false, status: "Custom RTMP setup", detail: "Enter the server URL and reusable stream key supplied by the platform.", setupUrl: "https://obsproject.com/kb/streaming-with-obs-studio" }
 ];
 
 function getDestinationPlatformDefinition(platform: Destination) {
@@ -903,17 +904,46 @@ function DestinationLogo({ entry }: { entry: DestinationPlatformDefinition }) {
   );
 }
 
-function DestinationSetupInstructions() {
+function DestinationPlatformCard({
+  entry,
+  selected,
+  onSelect,
+  showAutomationLabel = false
+}: {
+  entry: DestinationPlatformDefinition;
+  selected: boolean;
+  onSelect: () => void;
+  showAutomationLabel?: boolean;
+}) {
+  return (
+    <div className={`destination-platform-option ${selected ? "selected" : ""}`} style={{ "--destination-brand": entry.logo?.kind === "path" ? entry.logo.hex : "#aab7d4" } as CSSProperties}>
+      <button
+        type="button"
+        className="destination-platform-select"
+        aria-pressed={selected}
+        aria-label={`Select ${entry.label}`}
+        onClick={onSelect}
+      >
+        <DestinationLogo entry={entry} />
+        <strong>{entry.label}</strong>
+        <small>{showAutomationLabel && entry.automaticConnectionSupported ? "Setup guide · optional account connection" : "Setup guide"}</small>
+      </button>
+      <a className="destination-platform-guide" href={entry.setupUrl} target="_blank" rel="noreferrer">How to set up</a>
+    </div>
+  );
+}
+
+function DestinationSetupInstructions({ entry }: { entry: DestinationPlatformDefinition }) {
   return (
     <div className="destination-setup-instructions">
-      <strong>Manual Odysee setup</strong>
+      <strong>{entry.label} setup steps</strong>
       <ol>
-        <li>Sign in to Odysee and create or schedule a livestream.</li>
-        <li>Open its RTMP Setup section and copy the server URL and stream key.</li>
-        <li>Return here, enter those values, and save the destination.</li>
+        <li>Open the platform guide and create or locate your livestream setup.</li>
+        <li>Copy the server URL and reusable stream key supplied by the platform.</li>
+        <li>Return here, enter those values once, and save this destination.</li>
       </ol>
-      <a href="https://help.odysee.tv/category-livestreaming/streamingdestination/" target="_blank" rel="noreferrer">
-        Open Odysee livestream setup instructions
+      <a href={entry.setupUrl} target="_blank" rel="noreferrer">
+        Open {entry.label} setup instructions
       </a>
     </div>
   );
@@ -3674,12 +3704,6 @@ export function App() {
       {destinationModal && (
         <DestinationModal
           initialConfig={editingDestination}
-          socialProviders={socialProviders}
-          socialConnections={socialConnections}
-          onConnectSocial={(provider) => {
-            const returnTo = encodeURIComponent(getTpiDestinationsReturnPath(tpiMode));
-            window.location.assign(`/api/social/oauth/${provider}/start?returnTo=${returnTo}`);
-          }}
           onClose={() => {
             setEditingDestination(null);
             setDestinationModal(false);
@@ -5038,7 +5062,7 @@ function DestinationsView({
                 <DestinationLogo entry={getDestinationPlatformDefinition(destination.platform)} />
                 <div>
                   <strong>{destination.destinationName}</strong>
-                  <span>{getDestinationPlatformDefinition(destination.platform).label} · {destination.providerManaged ? "Connected account" : getDestinationPlatformDefinition(destination.platform).manualRtmpSupported ? "Manual RTMP" : "Provider setup required"}</span>
+                  <span>{getDestinationPlatformDefinition(destination.platform).label} · Saved destination</span>
                   <small>{destination.providerManaged ? "Provider credentials stay on the TPI server" : "Stream key saved on this device"}</small>
                   <small>{destination.interactionUrl ? "Live chat link saved" : "No live chat link configured"}</small>
                 </div>
@@ -15563,17 +15587,11 @@ function buildConnectedDestinationConfig(
 function DestinationModal({
   initialConfig,
   onClose,
-  onSave,
-  socialProviders,
-  socialConnections,
-  onConnectSocial
+  onSave
 }: {
   initialConfig?: DestinationConfig | null;
   onClose: () => void;
   onSave: (config: DestinationConfig) => void;
-  socialProviders: SocialProviderInfo[];
-  socialConnections: SocialDestinationConnection[];
-  onConnectSocial: (provider: SocialProvider) => void;
 }) {
   const [destinationName, setDestinationName] = useState(initialConfig?.destinationName ?? "");
   const [platform, setPlatform] = useState<Destination | null>(initialConfig?.platform ?? null);
@@ -15582,54 +15600,36 @@ function DestinationModal({
   const [interactionUrl, setInteractionUrl] = useState(initialConfig?.interactionUrl ?? "");
   const [streamLabel, setStreamLabel] = useState(initialConfig?.streamLabel ?? "");
   const [manualMode, setManualMode] = useState(Boolean(initialConfig && !initialConfig.providerManaged));
-  const [selectedConnectionId, setSelectedConnectionId] = useState(initialConfig?.connectionId ?? "");
   const platformDefinition = platform ? getDestinationPlatformDefinition(platform) : null;
-  const socialProvider = socialProviderForPlatform(platform);
-  const providerInfo = socialProviders.find((provider) => provider.provider === socialProvider);
-  const providerConnections = socialConnections.filter((connection) => connection.provider === socialProvider);
-  const selectedConnection = providerConnections.find((connection) => connection.id === selectedConnectionId)
-    ?? providerConnections[0];
-  useEffect(() => {
-    if (socialProvider && providerInfo && !providerInfo.configured && !initialConfig?.providerManaged) {
-      setManualMode(true);
-    }
-  }, [initialConfig?.providerManaged, providerInfo, socialProvider]);
-  const automaticValid = Boolean(platform && socialProvider && selectedConnection && !manualMode);
   const manualValid = Boolean(platform && platformDefinition?.manualRtmpSupported && isDestinationConfigValid(destinationName, rtmpUrl, streamKey));
-  const valid = automaticValid || (manualMode && manualValid) || (!socialProvider && manualValid);
+  const valid = manualMode && manualValid;
   return (
     <Modal className="destination-modal" ariaLabelledBy="destination-modal-title">
       <div className="modal-head">
         <h1 id="destination-modal-title">{initialConfig ? "Edit destination" : "Add destination"}</h1>
         <button className="icon-button" onClick={onClose}>x</button>
       </div>
-      <p className="settings-note destination-modal-intro">Connect YouTube or a Facebook Page once, then StudioFlow will create the live destination when you start the show. Manual RTMP remains available for every supported endpoint.</p>
+      <p className="settings-note destination-modal-intro">Set up a destination once, save its reusable stream key, and use it for every future episode. Open the platform guide on any card for step-by-step instructions.</p>
       <div className="destination-platform-grid" role="list" aria-label="Streaming platforms">
         {destinationPlatformCatalog.map((entry) => (
-          <button
+          <DestinationPlatformCard
             key={entry.platform}
-            type="button"
-            className={`destination-platform-option ${platform === entry.platform ? "selected" : ""}`}
-            aria-pressed={platform === entry.platform}
-            aria-label={`${entry.label}. ${entry.automaticConnectionSupported ? "Account connection available" : entry.manualRtmpSupported ? "Manual RTMP available" : "Provider setup required"}`}
-            style={{ "--destination-brand": entry.logo?.kind === "path" ? entry.logo.hex : "#aab7d4" } as CSSProperties}
-            onClick={() => {
+            entry={entry}
+            selected={platform === entry.platform}
+            showAutomationLabel
+            onSelect={() => {
               setPlatform(entry.platform);
               setManualMode(!entry.automaticConnectionSupported);
               if (entry.platform !== "Custom RTMP") setDestinationName((current) => current || entry.label);
             }}
-          >
-            <DestinationLogo entry={entry} />
-            <strong>{entry.label}</strong>
-            <small>{entry.automaticConnectionSupported ? "Connect account" : entry.manualRtmpSupported ? "Manual RTMP" : "Setup required"}</small>
-          </button>
+          />
         ))}
       </div>
       {platformDefinition && (
         <div className={`destination-capability-note ${platformDefinition.manualRtmpSupported ? "available" : "unavailable"}`}>
           <strong>{platformDefinition.status}</strong>
           <span>{platformDefinition.detail}</span>
-          {platform === "Odysee" && <DestinationSetupInstructions />}
+          <DestinationSetupInstructions entry={platformDefinition} />
           {!platformDefinition.manualRtmpSupported && (
             <button className="ghost-button" type="button" onClick={() => { setPlatform("Custom RTMP"); setDestinationName((current) => current || "Other platform"); }}>
               Use Other Platforms
@@ -15637,42 +15637,8 @@ function DestinationModal({
           )}
         </div>
       )}
-      {platform && socialProvider && !manualMode && (
-        <div className="destination-connected-account">
-          <strong>{providerInfo?.configured ? `Connect ${providerInfo.label}` : `${providerInfo?.label ?? (socialProvider === "youtube" ? "YouTube" : "Facebook")} connection unavailable`}</strong>
-          {providerInfo?.configured ? (
-            providerConnections.length > 0 ? (
-              <>
-                <label>Connected account
-                  <select
-                    value={selectedConnection?.id ?? ""}
-                    onChange={(event) => {
-                      const connection = providerConnections.find((item) => item.id === event.target.value);
-                      if (connection) {
-                        setSelectedConnectionId(connection.id);
-                        setDestinationName(connection.displayName);
-                      }
-                    }}
-                  >
-                    {providerConnections.map((connection) => <option value={connection.id} key={connection.id}>{connection.displayName}</option>)}
-                  </select>
-                </label>
-                <small className="settings-note">StudioFlow keeps the provider credentials on the TPI server. Your stream key is created only when this show starts.</small>
-              </>
-            ) : (
-              <>
-                <span>Sign in with {providerInfo.label} to attach the account to StudioFlow.</span>
-                <button className="ghost-button" type="button" onClick={() => onConnectSocial(socialProvider)}>Connect {providerInfo.label}</button>
-              </>
-            )
-          ) : (
-            <span>Provider authorization is not configured for this TPI environment yet. You can still use manual RTMP below.</span>
-          )}
-          <button className="ghost-button" type="button" onClick={() => setManualMode(true)}>Use manual RTMP instead</button>
-        </div>
-      )}
       {platformDefinition?.manualRtmpSupported && platform && (
-        (manualMode || !socialProvider) && <>
+        manualMode && <>
           <DestinationFormFields
             destinationName={destinationName}
             setDestinationName={setDestinationName}
@@ -15704,21 +15670,6 @@ function DestinationModal({
             {initialConfig ? "Update destination" : "Save destination"}
           </button>
         </>
-      )}
-      {platform && socialProvider && !manualMode && selectedConnection && (
-        <button
-          className="wide-action"
-          disabled={!valid}
-          onClick={() => onSave(buildConnectedDestinationConfig(
-            destinationName || selectedConnection.displayName,
-            platform,
-            selectedConnection.id,
-            interactionUrl,
-            initialConfig?.id
-          ))}
-        >
-          {initialConfig ? "Update connected destination" : "Save connected destination"}
-        </button>
       )}
     </Modal>
   );
@@ -15772,29 +15723,22 @@ function AddDestinationInlineForm({ onSave }: { onSave: (config: DestinationConf
       <strong className="modal-field-label">Choose a destination platform</strong>
       <div className="destination-platform-grid" role="list" aria-label="Streaming platforms">
         {destinationPlatformCatalog.map((entry) => (
-          <button
+          <DestinationPlatformCard
             key={entry.platform}
-            type="button"
-            className={`destination-platform-option ${platform === entry.platform ? "selected" : ""}`}
-            aria-pressed={platform === entry.platform}
-            aria-label={`${entry.label}. ${entry.manualRtmpSupported ? "Manual RTMP available" : "Provider setup required"}`}
-            style={{ "--destination-brand": entry.logo?.kind === "path" ? entry.logo.hex : "#aab7d4" } as CSSProperties}
-            onClick={() => {
+            entry={entry}
+            selected={platform === entry.platform}
+            onSelect={() => {
               setPlatform(entry.platform);
               if (entry.platform !== "Custom RTMP") setDestinationName((current) => current || entry.label);
             }}
-          >
-            <DestinationLogo entry={entry} />
-            <strong>{entry.label}</strong>
-            <small>{entry.manualRtmpSupported ? "Manual RTMP" : "Setup required"}</small>
-          </button>
+          />
         ))}
       </div>
       {platformDefinition && (
         <div className={`destination-capability-note ${platformDefinition.manualRtmpSupported ? "available" : "unavailable"}`}>
           <strong>{platformDefinition.status}</strong>
           <span>{platformDefinition.detail}</span>
-          {platform === "Odysee" && <DestinationSetupInstructions />}
+          <DestinationSetupInstructions entry={platformDefinition} />
           {!platformDefinition.manualRtmpSupported && (
             <button className="ghost-button" type="button" onClick={() => { setPlatform("Custom RTMP"); setDestinationName((current) => current || "Other platform"); }}>
               Use Other Platforms
