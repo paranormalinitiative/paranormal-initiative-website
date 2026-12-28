@@ -1,21 +1,21 @@
 {
   "schemaVersion": 1,
-  "recordedDirective": "2026-12-27-STUDIOFLOW-CONFIGURED-DESTINATION-STATUS",
-  "description": "Release baseline for the StudioFlow RTMP-first destination setup, configured-state indicator, and Green Room documentation. Saved destination cards show a green configured check, platform name, masked server URL, and reusable-key status without exposing stream keys or implying that a destination is live. Existing Voice FX, layout, avatar, microphone, destination relay, scene, Nova, deletion, and protected runtime behavior remains covered by the preceding baseline.",
+  "recordedDirective": "2026-12-27-STUDIOFLOW-CONFIGURED-DESTINATION-EDITOR",
+  "description": "Release baseline for the StudioFlow RTMP-first destination setup. Saved destination cards and setup cards show a green configured check, platform name, masked server URL, and reusable-key status without exposing stream keys or implying that a destination is live. Selecting a configured platform hydrates its saved editor fields, and platform-specific RTMP placeholders prevent YouTube setup from displaying Facebook instructions. Existing Voice FX, layout, avatar, microphone, destination relay, scene, Nova, deletion, and protected runtime behavior remains covered by the preceding baseline.",
   "source": {
     "repository": "/Users/toddknipple/Documents/GitHub/paranormal-initiative-website",
     "directory": "creator-studio",
-    "approvedCommit": "c9c79843866fe0d9647c5c9ba5c8ac141f65142a",
-    "previousApprovedCommit": "04bd61bb6a255cab87a73e5679b3c1c82814c59e"
+    "approvedCommit": "e78a381747a772edc3c0418baf4d965b7ecc71ec",
+    "previousApprovedCommit": "c9c79843866fe0d9647c5c9ba5c8ac141f65142a"
   },
   "expectedAssets": {
     "javaScript": {
-      "name": "index-BYA93f9W.js",
-      "sha256": "46294a13c6e15227e7c52b9be5c8844f213caa319dd22aa57f730cd8b3f2fa95"
+      "name": "index-Bhi3MosZ.js",
+      "sha256": "d45c8e4727098c4c0998f6a9f768fd6b5eb7bd7ee3e62c7ea9b7a83613e59400"
     },
     "css": {
-      "name": "index-_B3r_PTS.css",
-      "sha256": "4ec88abd801b146756de2ba483da84d964d83b5420512f89342edcda5ce98a1b"
+      "name": "index-2HACQvz5.css",
+      "sha256": "15680d70d6b88bec862f72fba8258054d8067ed9f50f08fe00e3a11baba0d0d7"
     }
   },
   "productionSchemaRequirements": {
