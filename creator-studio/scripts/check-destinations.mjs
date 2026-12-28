@@ -25,6 +25,9 @@ assert(source.includes("providerManaged"), "source supports provider-managed des
 assert(!source.includes("destination-connected-account"), "destination setup does not present the removed account-connection panel");
 assert(source.includes("/api/social/destinations/"), "source resolves provider ingest details at stream start");
 assert(!source.includes("Connect account"), "source removes automatic account connection controls from destination setup");
+assert(source.includes("CheckCircle2"), "saved destinations expose a visible configured check mark");
+assert(source.includes('className="saved-destination-status"'), "saved destinations label the configured state");
+assert(source.includes("maskDestinationServerUrl"), "saved destinations mask stream server details without exposing the stream key");
 const relayReadinessCheck = source.indexOf("const bridgeBaseUrl = await requireRtmpDeliveryReady();");
 const providerIngestRequest = source.indexOf("const ingestResponse = await fetch", relayReadinessCheck);
 assert(relayReadinessCheck >= 0 && providerIngestRequest > relayReadinessCheck, "streaming checks relay readiness before creating provider ingests");

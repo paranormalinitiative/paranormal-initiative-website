@@ -219,6 +219,22 @@ h3 {
   min-width: 0;
 }
 
+.saved-destination-status {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 6px;
+  color: #86efac !important;
+  font-weight: 700;
+}
+
+.saved-destination-status svg {
+  flex: 0 0 auto;
+}
+
+.saved-destination-server {
+  color: #c5d2ea !important;
+}
+
 .destination-platform-logo {
   display: block;
   flex: 0 0 auto;

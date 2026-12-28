@@ -2,6 +2,7 @@ import { createPortal } from "react-dom";
 import {
   ArrowLeft,
   Calendar,
+  CheckCircle2,
   AlignLeft,
   BookOpenText,
   ChevronDown,
@@ -883,6 +884,17 @@ const destinationPlatformCatalog: DestinationPlatformDefinition[] = [
 
 function getDestinationPlatformDefinition(platform: Destination) {
   return destinationPlatformCatalog.find((entry) => entry.platform === platform) ?? destinationPlatformCatalog[destinationPlatformCatalog.length - 1];
+}
+
+function maskDestinationServerUrl(url: string): string {
+  const trimmed = url.trim();
+  if (!trimmed) return "Server URL not set";
+  try {
+    const parsed = new URL(trimmed);
+    return `${parsed.protocol}//${parsed.host}${parsed.pathname === "/" ? "" : parsed.pathname}`;
+  } catch {
+    return trimmed.length > 48 ? `${trimmed.slice(0, 45)}…` : trimmed;
+  }
 }
 
 function DestinationLogo({ entry }: { entry: DestinationPlatformDefinition }) {
@@ -5062,8 +5074,9 @@ function DestinationsView({
                 <DestinationLogo entry={getDestinationPlatformDefinition(destination.platform)} />
                 <div>
                   <strong>{destination.destinationName}</strong>
-                  <span>{getDestinationPlatformDefinition(destination.platform).label} · Saved destination</span>
-                  <small>{destination.providerManaged ? "Provider credentials stay on the TPI server" : "Stream key saved on this device"}</small>
+                  <span className="saved-destination-status"><CheckCircle2 size={16} aria-hidden="true" /> Configured · {getDestinationPlatformDefinition(destination.platform).label}</span>
+                  <small>{destination.providerManaged ? "Provider credentials stay on the TPI server" : "Reusable stream key saved on this device"}</small>
+                  {!destination.providerManaged && <small className="saved-destination-server">Server: {maskDestinationServerUrl(destination.rtmpUrl)}</small>}
                   <small>{destination.interactionUrl ? "Live chat link saved" : "No live chat link configured"}</small>
                 </div>
               </div>

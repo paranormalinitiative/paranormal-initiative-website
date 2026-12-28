@@ -30,8 +30,12 @@ controls the program and starts the external live stream from StudioFlow.
 6. Give the saved destination a recognizable name, such as `TPI YouTube` or
    `TPI Rumble`.
 
-The setup guide is shown on every destination card. StudioFlow does not require
-an OAuth account connection for this workflow.
+The setup guide is shown on every destination card. After a destination is
+saved, its card shows a green check mark and `Configured`, the platform name,
+and a masked server URL. This confirms that the reusable RTMP destination is
+ready; it does not mean that the destination is currently live. The stream key
+is never displayed. StudioFlow does not require an OAuth account connection
+for this workflow.
 
 ## Platform setup guides
 
