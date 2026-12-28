@@ -28,6 +28,9 @@ assert(!source.includes("Connect account"), "source removes automatic account co
 assert(source.includes("CheckCircle2"), "saved destinations expose a visible configured check mark");
 assert(source.includes('className="saved-destination-status"'), "saved destinations label the configured state");
 assert(source.includes("maskDestinationServerUrl"), "saved destinations mask stream server details without exposing the stream key");
+assert(source.includes("destination-platform-configured"), "destination setup cards show which platforms are already configured");
+assert(source.includes("savedDestinations.some((destination) => destination.platform === entry.platform)"), "destination setup cards hydrate configured platform state");
+assert(source.includes("a.rtmps.youtube.com/live2"), "YouTube uses a YouTube-specific server URL placeholder");
 const relayReadinessCheck = source.indexOf("const bridgeBaseUrl = await requireRtmpDeliveryReady();");
 const providerIngestRequest = source.indexOf("const ingestResponse = await fetch", relayReadinessCheck);
 assert(relayReadinessCheck >= 0 && providerIngestRequest > relayReadinessCheck, "streaming checks relay readiness before creating provider ingests");

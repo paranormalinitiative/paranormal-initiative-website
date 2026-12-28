@@ -920,11 +920,13 @@ function DestinationPlatformCard({
   entry,
   selected,
   onSelect,
+  configured = false,
   showAutomationLabel = false
 }: {
   entry: DestinationPlatformDefinition;
   selected: boolean;
   onSelect: () => void;
+  configured?: boolean;
   showAutomationLabel?: boolean;
 }) {
   return (
@@ -938,8 +940,9 @@ function DestinationPlatformCard({
       >
         <DestinationLogo entry={entry} />
         <strong>{entry.label}</strong>
-        <small>{showAutomationLabel && entry.automaticConnectionSupported ? "Setup guide · optional account connection" : "Setup guide"}</small>
+        <small>{configured ? "Configured" : showAutomationLabel && entry.automaticConnectionSupported ? "Setup guide · optional account connection" : "Setup guide"}</small>
       </button>
+      {configured && <span className="destination-platform-configured"><CheckCircle2 size={14} aria-hidden="true" /> Saved</span>}
       <a className="destination-platform-guide" href={entry.setupUrl} target="_blank" rel="noreferrer">How to set up</a>
     </div>
   );
@@ -3716,6 +3719,7 @@ export function App() {
       {destinationModal && (
         <DestinationModal
           initialConfig={editingDestination}
+          savedDestinations={destinations}
           onClose={() => {
             setEditingDestination(null);
             setDestinationModal(false);
@@ -15524,6 +15528,13 @@ function DestinationFormFields({
   setStreamLabel: (value: string) => void;
   showPlatformSelect?: boolean;
 }) {
+  const serverUrlPlaceholder = platform === "YouTube"
+    ? "rtmps://a.rtmps.youtube.com/live2"
+    : platform === "Facebook"
+      ? "rtmps://live-api-s.facebook.com:443/rtmp"
+      : platform === "Rumble"
+        ? "rtmp://live.rumble.com/live"
+        : "rtmps://your-platform.example/live";
   return (
     <>
       <label>Name<input value={destinationName} onChange={(event) => setDestinationName(event.target.value)} placeholder="e.g. Facebook — Crossroads of the Unknown" /></label>
@@ -15534,7 +15545,7 @@ function DestinationFormFields({
           </select>
         </label>
       )}
-      <label>RTMP server URL<input value={rtmpUrl} onChange={(event) => setRtmpUrl(event.target.value)} placeholder="rtmps://live-api-s.facebook.com:443/rtmp" /></label>
+      <label>RTMP server URL<input value={rtmpUrl} onChange={(event) => setRtmpUrl(event.target.value)} placeholder={serverUrlPlaceholder} /></label>
       <label>Stream key<input type="password" value={streamKey} onChange={(event) => setStreamKey(event.target.value)} placeholder="Paste the stream key" /></label>
       {platform === "Odysee" ? (
         <label>Stream label (optional)<input value={streamLabel} onChange={(event) => setStreamLabel(event.target.value)} placeholder="Optional Odysee stream label" /></label>
@@ -15599,10 +15610,12 @@ function buildConnectedDestinationConfig(
 
 function DestinationModal({
   initialConfig,
+  savedDestinations = [],
   onClose,
   onSave
 }: {
   initialConfig?: DestinationConfig | null;
+  savedDestinations?: DestinationConfig[];
   onClose: () => void;
   onSave: (config: DestinationConfig) => void;
 }) {
@@ -15629,11 +15642,21 @@ function DestinationModal({
             key={entry.platform}
             entry={entry}
             selected={platform === entry.platform}
+            configured={savedDestinations.some((destination) => destination.platform === entry.platform)}
             showAutomationLabel
             onSelect={() => {
+              const saved = savedDestinations.find((destination) => destination.platform === entry.platform);
               setPlatform(entry.platform);
-              setManualMode(!entry.automaticConnectionSupported);
-              if (entry.platform !== "Custom RTMP") setDestinationName((current) => current || entry.label);
+              setManualMode(Boolean(saved) || !entry.automaticConnectionSupported);
+              if (saved) {
+                setDestinationName(saved.destinationName);
+                setRtmpUrl(saved.rtmpUrl);
+                setStreamKey(saved.streamKey);
+                setInteractionUrl(saved.interactionUrl ?? "");
+                setStreamLabel(saved.streamLabel ?? "");
+              } else if (entry.platform !== "Custom RTMP") {
+                setDestinationName((current) => current || entry.label);
+              }
             }}
           />
         ))}
@@ -15722,7 +15745,7 @@ function RecordingModal({
   );
 }
 
-function AddDestinationInlineForm({ onSave }: { onSave: (config: DestinationConfig) => void }) {
+function AddDestinationInlineForm({ onSave, savedDestinations = [] }: { onSave: (config: DestinationConfig) => void; savedDestinations?: DestinationConfig[] }) {
   const [destinationName, setDestinationName] = useState("");
   const [platform, setPlatform] = useState<Destination | null>(null);
   const [rtmpUrl, setRtmpUrl] = useState("");
@@ -15740,9 +15763,19 @@ function AddDestinationInlineForm({ onSave }: { onSave: (config: DestinationConf
             key={entry.platform}
             entry={entry}
             selected={platform === entry.platform}
+            configured={savedDestinations.some((destination) => destination.platform === entry.platform)}
             onSelect={() => {
+              const saved = savedDestinations.find((destination) => destination.platform === entry.platform);
               setPlatform(entry.platform);
-              if (entry.platform !== "Custom RTMP") setDestinationName((current) => current || entry.label);
+              if (saved) {
+                setDestinationName(saved.destinationName);
+                setRtmpUrl(saved.rtmpUrl);
+                setStreamKey(saved.streamKey);
+                setInteractionUrl(saved.interactionUrl ?? "");
+                setStreamLabel(saved.streamLabel ?? "");
+              } else if (entry.platform !== "Custom RTMP") {
+                setDestinationName((current) => current || entry.label);
+              }
             }}
           />
         ))}
@@ -16051,6 +16084,7 @@ function CreateLiveStreamModal({
           </div>
           {addDestinationOpen && (
             <AddDestinationInlineForm
+              savedDestinations={savedDestinations}
               onSave={(config) => {
                 onAddDestination(config);
                 setSelectedIds((current) => new Set(current).add(config.id));
