@@ -1,21 +1,21 @@
 {
   "schemaVersion": 1,
-  "recordedDirective": "2026-12-27-STUDIOFLOW-RTMP-DESTINATIONS-AND-GREEN-ROOM",
-  "description": "Release baseline for the StudioFlow RTMP-first destination setup and Green Room documentation. Destination cards provide platform-specific setup links, remove the retired account-connection panel from the member setup flow, save reusable RTMP and RTMPS values, and preserve the existing Green Room/backstage workflow. Existing Voice FX, layout, avatar, microphone, destination relay, scene, Nova, deletion, and protected runtime behavior remains covered by the preceding baseline.",
+  "recordedDirective": "2026-12-27-STUDIOFLOW-CONFIGURED-DESTINATION-STATUS",
+  "description": "Release baseline for the StudioFlow RTMP-first destination setup, configured-state indicator, and Green Room documentation. Saved destination cards show a green configured check, platform name, masked server URL, and reusable-key status without exposing stream keys or implying that a destination is live. Existing Voice FX, layout, avatar, microphone, destination relay, scene, Nova, deletion, and protected runtime behavior remains covered by the preceding baseline.",
   "source": {
     "repository": "/Users/toddknipple/Documents/GitHub/paranormal-initiative-website",
     "directory": "creator-studio",
-    "approvedCommit": "04bd61bb6a255cab87a73e5679b3c1c82814c59e",
-    "previousApprovedCommit": "4e8e8b8db0fa54aac6a5836244a11b59aecd9022"
+    "approvedCommit": "c9c79843866fe0d9647c5c9ba5c8ac141f65142a",
+    "previousApprovedCommit": "04bd61bb6a255cab87a73e5679b3c1c82814c59e"
   },
   "expectedAssets": {
     "javaScript": {
-      "name": "index-C_rCNLJE.js",
-      "sha256": "4c34e2e98859bcd6bdc540b950641d72717fd20cee0cfaca94c0a565c49f1c05"
+      "name": "index-BYA93f9W.js",
+      "sha256": "46294a13c6e15227e7c52b9be5c8844f213caa319dd22aa57f730cd8b3f2fa95"
     },
     "css": {
-      "name": "index-DSbDWgl3.css",
-      "sha256": "3073a9b88aac3b6383c5e1f9ba8d84d6b200876b305bcbcc7844ce2b4d4a815e"
+      "name": "index-_B3r_PTS.css",
+      "sha256": "4ec88abd801b146756de2ba483da84d964d83b5420512f89342edcda5ce98a1b"
     }
   },
   "productionSchemaRequirements": {
