@@ -1257,6 +1257,17 @@ body.member-mode .member-floating-chat .member-chat-create {
     border-radius: 0;
 }
 
+/* Keep the first and last bubble visually separated from the Messenger frame.
+ * Real flex items are used instead of relying only on scroll padding so the
+ * bottom breathing room remains visible after the thread scrolls to its end. */
+.member-chat-messages::before,
+.member-chat-messages::after {
+    content: "";
+    display: block;
+    flex: 0 0 10px;
+    width: 100%;
+}
+
 .member-chat-message {
     width: min(100%, 560px);
     max-width: 100%;

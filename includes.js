@@ -180,7 +180,7 @@
     if (!document.querySelector("link[data-tpi-member-shell-css]")) {
       const stylesheet = document.createElement("link");
       stylesheet.rel = "stylesheet";
-      stylesheet.href = "/member-shell.css?v=65";
+      stylesheet.href = "/member-shell.css?v=66";
       stylesheet.dataset.tpiMemberShellCss = "1";
       document.head.appendChild(stylesheet);
     }
